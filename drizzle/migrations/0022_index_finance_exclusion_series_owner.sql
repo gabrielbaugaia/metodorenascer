@@ -1,0 +1,1 @@
+create index if not exists finance_exclusions_series_owner_idx on public.finance_series_exclusions (series_id, owner_id);

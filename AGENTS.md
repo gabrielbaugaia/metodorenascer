@@ -1,5 +1,6 @@
 # Project rules
 
+- BAÚ Finance is a private admin-owner module under `/admin/financeiro`: persist values as integer cents with separate competence and effective dates; enforce owner + admin RLS on every table, generate recurring occurrences idempotently, and never expose financial records in student screens.
 - Generate the sitemap before dev/build from public editorial routes and every published blog slug, using only public credentials and failing on fetch errors; omit lastmod because view-count updates do not prove significant content changes.
 - Sitemap scripts resolve draft preview addresses to the local public endpoint with public credentials only; browser preview addresses require editor login and fail in Node.
 - Capture and restore public route head metadata on unmount so blog/article metadata never leaks into the homepage or other screens.

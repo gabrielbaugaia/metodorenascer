@@ -44,6 +44,7 @@ const AdminCriarCliente = lazy(() => import("./pages/admin/AdminCriarCliente"));
 const AdminPlanos = lazy(() => import("./pages/admin/AdminPlanos"));
 const AdminMotor = lazy(() => import("./pages/admin/AdminMotor"));
 const AdminPagamentos = lazy(() => import("./pages/admin/AdminPagamentos"));
+const AdminFinanceiro = lazy(() => import("./pages/admin/AdminFinanceiro"));
 const CheckoutAsaas = lazy(() => import("./pages/CheckoutAsaas"));
 const AdminSuporteChats = lazy(() => import("./pages/admin/AdminSuporteChats"));
 const AdminMensagens = lazy(() => import("./pages/admin/AdminMensagens"));
@@ -196,6 +197,7 @@ const App = () => {
             <Route path="/admin/planos" element={<AdminGuard><AdminPlanos /></AdminGuard>} />
             <Route path="/admin/motor" element={<AdminGuard><AdminMotor /></AdminGuard>} />
             <Route path="/admin/pagamentos" element={<AdminGuard><AdminPagamentos /></AdminGuard>} />
+            <Route path="/admin/financeiro" element={<AdminGuard><AdminFinanceiro /></AdminGuard>} />
             <Route path="/admin/suporte" element={<AdminGuard><AdminSuporteChats /></AdminGuard>} />
             <Route path="/admin/suporte-chats" element={<AdminGuard><AdminSuporteChats /></AdminGuard>} />
             <Route path="/admin/mensagens" element={<AdminGuard><AdminMensagens /></AdminGuard>} />

@@ -141,6 +141,27 @@
       "when": 1795869288528,
       "tag": "0019_client_document_profile_review",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1795978162594,
+      "tag": "0020_create_bau_finance",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1795978440525,
+      "tag": "0021_finance_recurring_exclusions",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1795978458538,
+      "tag": "0022_index_finance_exclusion_series_owner",
+      "breakpoints": true
     }
   ]
 }

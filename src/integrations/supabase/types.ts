@@ -1273,6 +1273,273 @@ export type Database = {
         }
         Relationships: []
       }
+      finance_clients: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          notes: string | null
+          owner_id: string
+          profile_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          notes?: string | null
+          owner_id: string
+          profile_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          owner_id?: string
+          profile_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_clients_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "finance_clients_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      finance_month_settings: {
+        Row: {
+          created_at: string
+          month: string
+          opening_actual_cents: number
+          opening_expected_cents: number
+          owner_id: string
+          savings_goal_cents: number | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          month: string
+          opening_actual_cents?: number
+          opening_expected_cents?: number
+          owner_id: string
+          savings_goal_cents?: number | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          month?: string
+          opening_actual_cents?: number
+          opening_expected_cents?: number
+          owner_id?: string
+          savings_goal_cents?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_month_settings_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      finance_series: {
+        Row: {
+          active: boolean
+          category: string
+          client_id: string | null
+          created_at: string
+          description: string
+          due_day: number
+          end_month: string | null
+          expected_cents: number
+          id: string
+          kind: string
+          notes: string | null
+          owner_id: string
+          seed_key: string | null
+          start_month: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          category: string
+          client_id?: string | null
+          created_at?: string
+          description: string
+          due_day: number
+          end_month?: string | null
+          expected_cents: number
+          id?: string
+          kind: string
+          notes?: string | null
+          owner_id: string
+          seed_key?: string | null
+          start_month: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          category?: string
+          client_id?: string | null
+          created_at?: string
+          description?: string
+          due_day?: number
+          end_month?: string | null
+          expected_cents?: number
+          id?: string
+          kind?: string
+          notes?: string | null
+          owner_id?: string
+          seed_key?: string | null
+          start_month?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_series_client_id_owner_id_fkey"
+            columns: ["client_id", "owner_id"]
+            isOneToOne: false
+            referencedRelation: "finance_clients"
+            referencedColumns: ["id", "owner_id"]
+          },
+          {
+            foreignKeyName: "finance_series_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      finance_series_exclusions: {
+        Row: {
+          created_at: string
+          month: string
+          owner_id: string
+          series_id: string
+        }
+        Insert: {
+          created_at?: string
+          month: string
+          owner_id: string
+          series_id: string
+        }
+        Update: {
+          created_at?: string
+          month?: string
+          owner_id?: string
+          series_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_series_exclusions_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "finance_series_exclusions_series_id_owner_id_fkey"
+            columns: ["series_id", "owner_id"]
+            isOneToOne: false
+            referencedRelation: "finance_series"
+            referencedColumns: ["id", "owner_id"]
+          },
+        ]
+      }
+      finance_transactions: {
+        Row: {
+          actual_cents: number | null
+          actual_date: string | null
+          category: string
+          client_id: string | null
+          competence_month: string
+          created_at: string
+          description: string
+          due_date: string
+          expected_cents: number
+          id: string
+          kind: string
+          notes: string | null
+          owner_id: string
+          seed_key: string | null
+          series_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          actual_cents?: number | null
+          actual_date?: string | null
+          category: string
+          client_id?: string | null
+          competence_month: string
+          created_at?: string
+          description: string
+          due_date: string
+          expected_cents: number
+          id?: string
+          kind: string
+          notes?: string | null
+          owner_id: string
+          seed_key?: string | null
+          series_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          actual_cents?: number | null
+          actual_date?: string | null
+          category?: string
+          client_id?: string | null
+          competence_month?: string
+          created_at?: string
+          description?: string
+          due_date?: string
+          expected_cents?: number
+          id?: string
+          kind?: string
+          notes?: string | null
+          owner_id?: string
+          seed_key?: string | null
+          series_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_transactions_client_id_owner_id_fkey"
+            columns: ["client_id", "owner_id"]
+            isOneToOne: false
+            referencedRelation: "finance_clients"
+            referencedColumns: ["id", "owner_id"]
+          },
+          {
+            foreignKeyName: "finance_transactions_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "finance_transactions_series_id_owner_id_fkey"
+            columns: ["series_id", "owner_id"]
+            isOneToOne: false
+            referencedRelation: "finance_series"
+            referencedColumns: ["id", "owner_id"]
+          },
+        ]
+      }
       food_logs: {
         Row: {
           calories: number
@@ -5101,6 +5368,7 @@ export type Database = {
       claim_invite_link: { Args: { _slug: string }; Returns: string }
       cleanup_expired_pending_logins: { Args: never; Returns: undefined }
       cleanup_old_events: { Args: never; Returns: undefined }
+      finance_ensure_month: { Args: { p_month: string }; Returns: undefined }
       get_invite_link_status: {
         Args: { _slug: string }
         Returns: {

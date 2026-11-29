@@ -45,6 +45,7 @@ import {
   ChevronDown,
   MoreHorizontal,
   LineChart,
+  WalletCards,
 } from "lucide-react";
 import { ENABLE_HEALTH_METRICS } from "@/lib/healthConfig";
 import { supabase } from "@/integrations/supabase/client";
@@ -126,6 +127,7 @@ const adminSections: AdminSection[] = [
   {
     label: "VENDAS",
     items: [
+      { title: "Financeiro", url: "/admin/financeiro", icon: WalletCards },
       { title: "Planos", url: "/admin/commercial-plans", icon: CreditCard },
       { title: "Campanhas Trial", url: "/admin/trial-campaigns", icon: Gift },
       { title: "Métricas", url: "/admin/metricas", icon: BarChart3 },
