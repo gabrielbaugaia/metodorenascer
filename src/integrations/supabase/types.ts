@@ -1571,6 +1571,7 @@ export type Database = {
           seed_key: string | null
           series_id: string | null
           updated_at: string
+          wealth_category: string | null
         }
         Insert: {
           actual_cents?: number | null
@@ -1589,6 +1590,7 @@ export type Database = {
           seed_key?: string | null
           series_id?: string | null
           updated_at?: string
+          wealth_category?: string | null
         }
         Update: {
           actual_cents?: number | null
@@ -1607,6 +1609,7 @@ export type Database = {
           seed_key?: string | null
           series_id?: string | null
           updated_at?: string
+          wealth_category?: string | null
         }
         Relationships: [
           {
@@ -1629,6 +1632,151 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "finance_series"
             referencedColumns: ["id", "owner_id"]
+          },
+        ]
+      }
+      finance_wealth_categories: {
+        Row: {
+          category: string
+          created_at: string
+          id: string
+          opening_balance_cents: number
+          opening_balance_date: string | null
+          owner_id: string
+          target_cents: number | null
+          updated_at: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          id?: string
+          opening_balance_cents?: number
+          opening_balance_date?: string | null
+          owner_id: string
+          target_cents?: number | null
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          id?: string
+          opening_balance_cents?: number
+          opening_balance_date?: string | null
+          owner_id?: string
+          target_cents?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_wealth_categories_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      finance_wealth_movements: {
+        Row: {
+          amount_cents: number
+          category: string
+          created_at: string
+          id: string
+          kind: string
+          movement_date: string
+          notes: string | null
+          owner_id: string
+          updated_at: string
+        }
+        Insert: {
+          amount_cents: number
+          category: string
+          created_at?: string
+          id?: string
+          kind: string
+          movement_date: string
+          notes?: string | null
+          owner_id: string
+          updated_at?: string
+        }
+        Update: {
+          amount_cents?: number
+          category?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          movement_date?: string
+          notes?: string | null
+          owner_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_wealth_movements_category_owner_fk"
+            columns: ["category", "owner_id"]
+            isOneToOne: false
+            referencedRelation: "finance_wealth_categories"
+            referencedColumns: ["category", "owner_id"]
+          },
+          {
+            foreignKeyName: "finance_wealth_movements_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      finance_wealth_plans: {
+        Row: {
+          created_at: string
+          effective_month: string
+          emergency_bps: number
+          fixed_costs_bps: number
+          id: string
+          include_extra_income: boolean
+          investments_bps: number
+          leisure_bps: number
+          owner_id: string
+          reference_income_cents: number
+          travel_bps: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          effective_month: string
+          emergency_bps?: number
+          fixed_costs_bps?: number
+          id?: string
+          include_extra_income?: boolean
+          investments_bps?: number
+          leisure_bps?: number
+          owner_id: string
+          reference_income_cents?: number
+          travel_bps?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          effective_month?: string
+          emergency_bps?: number
+          fixed_costs_bps?: number
+          id?: string
+          include_extra_income?: boolean
+          investments_bps?: number
+          leisure_bps?: number
+          owner_id?: string
+          reference_income_cents?: number
+          travel_bps?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_wealth_plans_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }

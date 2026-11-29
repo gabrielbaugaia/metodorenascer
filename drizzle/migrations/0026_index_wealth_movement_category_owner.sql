@@ -1,0 +1,1 @@
+CREATE INDEX finance_wealth_movements_category_owner_idx ON public.finance_wealth_movements (category, owner_id);

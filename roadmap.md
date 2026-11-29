@@ -1,5 +1,12 @@
 # Roadmap — Planos de consultoria online
 
+## Pedido atual — Gestão Patrimonial no BAÚ Finance
+- [x] Criar persistência privada para planos de distribuição, saldos/metas por categoria e aportes/retiradas, com classificação das despesas existentes.
+- [x] Implementar cálculos exatos em centavos, recebidos confirmados, extras opcionais, saldo livre, alertas e histórico mensal.
+- [x] Criar a aba Gestão Patrimonial com edição mensal/futura, movimentos, metas, despesas vinculadas e evolução visual.
+- [x] Validar 24 testes, persistência da distribuição/meta, mudança de mês, bloqueio de retirada sem saldo, mobile e RLS administrativa; nenhum usuário temporário ou aporte fictício criado, sem publicar.
+- [ ] Exercitar edição/exclusão com um aporte real: aguarda um valor real autorizado por Gabriel; o CRUD está implementado, mas não foi alimentado com dados fictícios.
+
 ## Pedido atual — BAÚ Finance
 - [x] Criar tabelas financeiras privadas com proprietário, RLS administrativa e recorrências sem duplicação.
 - [x] Importar recebimentos previstos e despesas recorrentes de dezembro/2026, conferindo os totais informados.

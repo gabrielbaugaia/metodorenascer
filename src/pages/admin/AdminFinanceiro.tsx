@@ -12,6 +12,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { FinanceTransactionDialog } from "@/components/admin/finance/FinanceTransactionDialog";
 import { FinanceTransactionList } from "@/components/admin/finance/FinanceTransactionList";
 import { FinanceSavings } from "@/components/admin/finance/FinanceSavings";
+import { FinanceWealth } from "@/components/admin/finance/FinanceWealth";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -198,8 +199,8 @@ export default function AdminFinanceiro() {
 
         {loading ? <div className="flex justify-center py-24"><Loader2 className="h-7 w-7 animate-spin text-primary" /></div> : (
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
-              <TabsTrigger value="resumo">Resumo</TabsTrigger><TabsTrigger value="entradas">Entradas</TabsTrigger><TabsTrigger value="saidas">Saídas</TabsTrigger><TabsTrigger value="caixinhas">Caixinhas</TabsTrigger><TabsTrigger value="calendario">Calendário</TabsTrigger><TabsTrigger value="planejamento">Planejamento</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-7">
+              <TabsTrigger value="resumo">Resumo</TabsTrigger><TabsTrigger value="entradas">Entradas</TabsTrigger><TabsTrigger value="saidas">Saídas</TabsTrigger><TabsTrigger value="caixinhas">Caixinhas</TabsTrigger><TabsTrigger value="patrimonio">Gestão Patrimonial</TabsTrigger><TabsTrigger value="calendario">Calendário</TabsTrigger><TabsTrigger value="planejamento">Planejamento</TabsTrigger>
             </TabsList>
 
             <TabsContent value="resumo" className="space-y-7 pt-5">
@@ -236,6 +237,7 @@ export default function AdminFinanceiro() {
             <TabsContent value="entradas"><FinanceTransactionList kind="income" transactions={incomes} clients={clients} today={today} onNew={() => openNew("income")} onEdit={(transaction) => setDialog({ open: true, kind: "income", transaction })} onDelete={setDeleteTarget} onToggle={toggleSettlement} /></TabsContent>
             <TabsContent value="saidas"><FinanceTransactionList kind="expense" transactions={expenses} clients={clients} today={today} onNew={() => openNew("expense")} onEdit={(transaction) => setDialog({ open: true, kind: "expense", transaction })} onDelete={setDeleteTarget} onToggle={toggleSettlement} /></TabsContent>
             <TabsContent value="caixinhas"><FinanceSavings boxes={savingsBoxes} movements={savingsMovements} month={month} onChanged={load} /></TabsContent>
+            <TabsContent value="patrimonio"><FinanceWealth month={month} transactions={transactions} availableBalance={summary.availableBalance} onChanged={load} /></TabsContent>
 
             <TabsContent value="calendario" className="space-y-6 pt-5">
               <div className="surface overflow-hidden p-3 sm:p-5">

@@ -37,6 +37,7 @@ export interface FinanceTransaction {
   competence_month: string;
   actual_date: string | null;
   notes: string | null;
+  wealth_category?: "fixed_costs" | "leisure" | "travel" | null;
 }
 
 export interface FinanceMonthSettings {

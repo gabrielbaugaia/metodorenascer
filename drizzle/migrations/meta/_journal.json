@@ -176,6 +176,27 @@
       "when": 1795982465967,
       "tag": "0024_add_savings_opening_balance",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1795982924068,
+      "tag": "0025_create_wealth_management",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1795982932561,
+      "tag": "0026_index_wealth_movement_category_owner",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1795983046820,
+      "tag": "0027_refine_wealth_withdrawal_opening_date",
+      "breakpoints": true
     }
   ]
 }
