@@ -52,6 +52,7 @@ export interface FinanceSavingsBox {
   owner_id: string;
   name: string;
   target_cents: number | null;
+  opening_balance_cents: number;
   active: boolean;
   created_at: string;
   updated_at: string;
@@ -253,13 +254,14 @@ export function savingsMovementCents(movement: Pick<FinanceSavingsMovement, "kin
   return movement.kind === "deposit" ? movement.amount_cents : -movement.amount_cents;
 }
 
-export function getSavingsBoxBalance(movements: FinanceSavingsMovement[], boxId: string) {
-  return movements.reduce((total, movement) => movement.box_id === boxId ? total + savingsMovementCents(movement) : total, 0);
+export function getSavingsBoxBalance(movements: FinanceSavingsMovement[], boxId: string, openingBalanceCents = 0) {
+  return openingBalanceCents + movements.reduce((total, movement) => movement.box_id === boxId ? total + savingsMovementCents(movement) : total, 0);
 }
 
-export function calculateSavingsSummary(movements: FinanceSavingsMovement[], month: string) {
+export function calculateSavingsSummary(movements: FinanceSavingsMovement[], month: string, boxes: FinanceSavingsBox[] = []) {
   const nextMonth = shiftMonth(month, 1);
-  const totalSaved = movements.reduce((total, movement) => total + savingsMovementCents(movement), 0);
+  const openingBalances = boxes.reduce((total, box) => total + box.opening_balance_cents, 0);
+  const totalSaved = openingBalances + movements.reduce((total, movement) => total + savingsMovementCents(movement), 0);
   const monthNet = movements.reduce((total, movement) => {
     const inMonth = movement.movement_date >= month && movement.movement_date < nextMonth;
     return inMonth ? total + savingsMovementCents(movement) : total;
@@ -267,12 +269,17 @@ export function calculateSavingsSummary(movements: FinanceSavingsMovement[], mon
   return { totalSaved, monthNet };
 }
 
-export function buildSavingsChart(movements: FinanceSavingsMovement[], selectedMonth: string) {
+export function buildSavingsChart(movements: FinanceSavingsMovement[], selectedMonth: string, boxes: FinanceSavingsBox[] = []) {
   const firstMonth = shiftMonth(selectedMonth, -5);
-  let accumulated = movements.reduce((total, movement) => movement.movement_date < firstMonth ? total + savingsMovementCents(movement) : total, 0);
+  let accumulated = boxes.reduce((total, box) => box.created_at.slice(0, 10) < firstMonth ? total + box.opening_balance_cents : total, 0);
+  accumulated += movements.reduce((total, movement) => movement.movement_date < firstMonth ? total + savingsMovementCents(movement) : total, 0);
   return Array.from({ length: 6 }, (_, index) => {
     const month = shiftMonth(firstMonth, index);
     const nextMonth = shiftMonth(month, 1);
+    accumulated += boxes.reduce((total, box) => {
+      const createdDate = box.created_at.slice(0, 10);
+      return createdDate >= month && createdDate < nextMonth ? total + box.opening_balance_cents : total;
+    }, 0);
     accumulated += movements.reduce((total, movement) => {
       const inMonth = movement.movement_date >= month && movement.movement_date < nextMonth;
       return inMonth ? total + savingsMovementCents(movement) : total;

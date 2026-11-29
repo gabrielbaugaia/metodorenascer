@@ -1362,6 +1362,7 @@ export type Database = {
           created_at: string
           id: string
           name: string
+          opening_balance_cents: number
           owner_id: string
           target_cents: number | null
           updated_at: string
@@ -1371,6 +1372,7 @@ export type Database = {
           created_at?: string
           id?: string
           name: string
+          opening_balance_cents?: number
           owner_id: string
           target_cents?: number | null
           updated_at?: string
@@ -1380,6 +1382,7 @@ export type Database = {
           created_at?: string
           id?: string
           name?: string
+          opening_balance_cents?: number
           owner_id?: string
           target_cents?: number | null
           updated_at?: string

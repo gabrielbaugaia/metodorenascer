@@ -122,7 +122,7 @@ export default function AdminFinanceiro() {
   const summary = useMemo(() => calculateFinanceSummary(transactions, month, settings, today), [transactions, month, settings, today]);
   const chart = useMemo(() => buildFinanceChart(chartRows, month), [chartRows, month]);
   const projections = [30, 60, 90].map((days) => projectFinance(projectionRows, today, days as 30 | 60 | 90, summary.openingActual));
-  const savingsSummary = useMemo(() => calculateSavingsSummary(savingsMovements, month), [savingsMovements, month]);
+  const savingsSummary = useMemo(() => calculateSavingsSummary(savingsMovements, month, savingsBoxes), [savingsMovements, month, savingsBoxes]);
 
   const openNew = (kind: FinanceKind) => setDialog({ open: true, kind, transaction: null });
   const toggleSettlement = async (transaction: FinanceTransaction) => {

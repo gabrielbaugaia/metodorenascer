@@ -47,6 +47,7 @@ export function FinanceSavings({ boxes, movements, month, onChanged }: Props) {
   const [deleteMovement, setDeleteMovement] = useState<FinanceSavingsMovement | null>(null);
   const [name, setName] = useState("");
   const [target, setTarget] = useState("");
+  const [openingBalance, setOpeningBalance] = useState("0,00");
   const [movementKind, setMovementKind] = useState<FinanceSavingsMovementKind>("deposit");
   const [amount, setAmount] = useState("");
   const [movementDate, setMovementDate] = useState(todaySaoPaulo());
@@ -54,8 +55,8 @@ export function FinanceSavings({ boxes, movements, month, onChanged }: Props) {
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  const summary = useMemo(() => calculateSavingsSummary(movements, month), [movements, month]);
-  const chart = useMemo(() => buildSavingsChart(movements, month), [movements, month]);
+  const summary = useMemo(() => calculateSavingsSummary(movements, month, boxes), [movements, month, boxes]);
+  const chart = useMemo(() => buildSavingsChart(movements, month, boxes), [movements, month, boxes]);
   const monthMovements = useMemo(() => movements
     .filter((movement) => movement.movement_date.startsWith(month.slice(0, 7)))
     .sort((a, b) => b.movement_date.localeCompare(a.movement_date) || b.created_at.localeCompare(a.created_at)), [movements, month]);
@@ -64,6 +65,7 @@ export function FinanceSavings({ boxes, movements, month, onChanged }: Props) {
     if (!boxDialog.open) return;
     setName(boxDialog.box?.name ?? "");
     setTarget(centsToInput(boxDialog.box?.target_cents));
+    setOpeningBalance(centsToInput(boxDialog.box?.opening_balance_cents ?? 0));
   }, [boxDialog]);
 
   useEffect(() => {
@@ -81,12 +83,13 @@ export function FinanceSavings({ boxes, movements, month, onChanged }: Props) {
   const saveBox = async () => {
     if (!user) return;
     const targetCents = target.trim() ? parseCurrencyToCents(target) : null;
-    if (name.trim().length < 2 || (target.trim() && (targetCents === null || targetCents < 0))) {
-      toast.error("Informe um nome e uma meta válida.");
+    const openingBalanceCents = parseCurrencyToCents(openingBalance);
+    if (name.trim().length < 2 || openingBalanceCents === null || openingBalanceCents < 0 || (target.trim() && (targetCents === null || targetCents < 0))) {
+      toast.error("Informe um nome, um saldo inicial e uma meta válidos.");
       return;
     }
     setSaving(true);
-    const values = { name: name.trim(), target_cents: targetCents };
+    const values = { name: name.trim(), target_cents: targetCents, opening_balance_cents: openingBalanceCents };
     const { error } = boxDialog.box
       ? await supabase.from("finance_savings_boxes").update(values).eq("id", boxDialog.box.id)
       : await supabase.from("finance_savings_boxes").insert({ ...values, owner_id: user.id });
@@ -107,7 +110,7 @@ export function FinanceSavings({ boxes, movements, month, onChanged }: Props) {
       toast.error("Informe um valor e uma data válidos.");
       return;
     }
-    const currentBalance = getSavingsBoxBalance(movements, movementDialog.box.id);
+    const currentBalance = getSavingsBoxBalance(movements, movementDialog.box.id, movementDialog.box.opening_balance_cents);
     const previousContribution = movementDialog.movement ? savingsMovementCents(movementDialog.movement) : 0;
     const nextContribution = movementKind === "deposit" ? amountCents : -amountCents;
     const projectedBalance = currentBalance - previousContribution + nextContribution;
@@ -198,7 +201,7 @@ export function FinanceSavings({ boxes, movements, month, onChanged }: Props) {
         ) : (
           <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {boxes.map((box) => {
-              const balance = getSavingsBoxBalance(movements, box.id);
+              const balance = getSavingsBoxBalance(movements, box.id, box.opening_balance_cents);
               const monthNet = movements
                 .filter((movement) => movement.box_id === box.id && movement.movement_date.startsWith(month.slice(0, 7)))
                 .reduce((total, movement) => total + savingsMovementCents(movement), 0);
@@ -282,6 +285,7 @@ export function FinanceSavings({ boxes, movements, month, onChanged }: Props) {
         <DialogContent>
           <DialogHeader><DialogTitle>{boxDialog.box ? "Editar caixinha" : "Nova caixinha"}</DialogTitle><DialogDescription>Use um objetivo opcional para acompanhar o progresso sem alterar o caixa mensal.</DialogDescription></DialogHeader>
           <div className="space-y-2"><Label htmlFor="savings-box-name">Nome da caixinha</Label><Input id="savings-box-name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Ex.: Reserva de emergência" maxLength={80} /></div>
+          <div className="space-y-2"><Label htmlFor="savings-box-opening">Saldo inicial</Label><Input id="savings-box-opening" inputMode="decimal" value={openingBalance} onChange={(event) => setOpeningBalance(event.target.value)} placeholder="0,00" /><p className="text-xs text-muted-foreground">Valor que já estava guardado. Não conta como depósito do mês.</p></div>
           <div className="space-y-2"><Label htmlFor="savings-box-target">Meta (opcional)</Label><Input id="savings-box-target" inputMode="decimal" value={target} onChange={(event) => setTarget(event.target.value)} placeholder="0,00" /></div>
           <DialogFooter><Button variant="outline" onClick={() => setBoxDialog({ open: false, box: null })} disabled={saving}>Cancelar</Button><Button onClick={saveBox} disabled={saving}>{saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Salvar caixinha</Button></DialogFooter>
         </DialogContent>
@@ -289,7 +293,7 @@ export function FinanceSavings({ boxes, movements, month, onChanged }: Props) {
 
       <Dialog open={movementDialog.open} onOpenChange={(open) => setMovementDialog((current) => ({ ...current, open }))}>
         <DialogContent>
-          <DialogHeader><DialogTitle>{movementDialog.movement ? "Editar movimento" : movementKind === "deposit" ? "Guardar dinheiro" : "Retirar dinheiro"}</DialogTitle><DialogDescription>{movementDialog.box?.name} · saldo atual {formatBRL(movementDialog.box ? getSavingsBoxBalance(movements, movementDialog.box.id) : 0)}</DialogDescription></DialogHeader>
+          <DialogHeader><DialogTitle>{movementDialog.movement ? "Editar movimento" : movementKind === "deposit" ? "Guardar dinheiro" : "Retirar dinheiro"}</DialogTitle><DialogDescription>{movementDialog.box?.name} · saldo atual {formatBRL(movementDialog.box ? getSavingsBoxBalance(movements, movementDialog.box.id, movementDialog.box.opening_balance_cents) : 0)}</DialogDescription></DialogHeader>
           <div className="space-y-2"><Label htmlFor="savings-movement-kind">Tipo</Label><select id="savings-movement-kind" className={inputClass} value={movementKind} onChange={(event) => setMovementKind(event.target.value as FinanceSavingsMovementKind)}><option value="deposit">Depósito</option><option value="withdrawal">Retirada</option></select></div>
           <div className="space-y-2"><Label htmlFor="savings-movement-amount">Valor</Label><Input id="savings-movement-amount" inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0,00" /></div>
           <div className="space-y-2"><Label htmlFor="savings-movement-date">Data</Label><Input id="savings-movement-date" type="date" value={movementDate} onChange={(event) => setMovementDate(event.target.value)} /></div>

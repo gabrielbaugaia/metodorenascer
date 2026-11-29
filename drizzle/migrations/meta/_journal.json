@@ -169,6 +169,13 @@
       "when": 1795982190288,
       "tag": "0023_finance_savings_boxes",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1795982465967,
+      "tag": "0024_add_savings_opening_balance",
+      "breakpoints": true
     }
   ]
 }

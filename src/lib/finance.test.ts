@@ -11,6 +11,7 @@ import {
   parseCurrencyToCents,
   projectFinance,
   shiftMonth,
+  type FinanceSavingsBox,
   type FinanceSavingsMovement,
   type FinanceTransaction,
 } from "./finance";
@@ -140,6 +141,22 @@ const saving = (override: Partial<FinanceSavingsMovement>): FinanceSavingsMoveme
 });
 
 describe("BAÚ Finance — caixinhas de economia", () => {
+  test("saldo inicial de R$ 9.000 entra no total sem virar depósito do mês", () => {
+    const carro: FinanceSavingsBox = {
+      id: "carro",
+      owner_id: "owner",
+      name: "Carro — Itaú",
+      target_cents: null,
+      opening_balance_cents: 900000,
+      active: true,
+      created_at: "2026-11-29T20:00:00Z",
+      updated_at: "2026-11-29T20:00:00Z",
+    };
+    assert.equal(getSavingsBoxBalance([], "carro", carro.opening_balance_cents), 900000);
+    assert.deepEqual(calculateSavingsSummary([], "2026-11-01", [carro]), { totalSaved: 900000, monthNet: 0 });
+    assert.equal(buildSavingsChart([], "2026-11-01", [carro])[5].Total, 9000);
+  });
+
   test("depósitos somam centavos exatos ao saldo da caixinha", () => {
     const rows = [saving({ amount_cents: 10001 }), saving({ amount_cents: 25049 })];
     assert.equal(getSavingsBoxBalance(rows, "reserva"), 35050);
