@@ -1356,6 +1356,95 @@ export type Database = {
           },
         ]
       }
+      finance_savings_boxes: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          name: string
+          owner_id: string
+          target_cents: number | null
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name: string
+          owner_id: string
+          target_cents?: number | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id?: string
+          target_cents?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_savings_boxes_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      finance_savings_movements: {
+        Row: {
+          amount_cents: number
+          box_id: string
+          created_at: string
+          id: string
+          kind: string
+          movement_date: string
+          notes: string | null
+          owner_id: string
+          updated_at: string
+        }
+        Insert: {
+          amount_cents: number
+          box_id: string
+          created_at?: string
+          id?: string
+          kind: string
+          movement_date: string
+          notes?: string | null
+          owner_id: string
+          updated_at?: string
+        }
+        Update: {
+          amount_cents?: number
+          box_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          movement_date?: string
+          notes?: string | null
+          owner_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_savings_movements_box_id_owner_id_fkey"
+            columns: ["box_id", "owner_id"]
+            isOneToOne: false
+            referencedRelation: "finance_savings_boxes"
+            referencedColumns: ["id", "owner_id"]
+          },
+          {
+            foreignKeyName: "finance_savings_movements_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       finance_series: {
         Row: {
           active: boolean

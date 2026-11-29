@@ -162,6 +162,13 @@
       "when": 1795978458538,
       "tag": "0022_index_finance_exclusion_series_owner",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1795982190288,
+      "tag": "0023_finance_savings_boxes",
+      "breakpoints": true
     }
   ]
 }

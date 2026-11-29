@@ -6,6 +6,7 @@
 - [x] Criar Admin → Financeiro com resumo, entradas, saídas, calendário, planejamento, edição e persistência.
 - [x] Validar cálculos, recorrência, recarga e layout no iPhone/desktop; acesso protegido por AdminGuard e RLS proprietária, sem achados ativos na varredura.
 - [x] Publicar a versão oficial para uso do administrador baugabriel@icloud.com; rota oficial respondeu HTTP 200 após o deploy.
+- [x] Adicionar caixinhas de economia com saldos, metas, depósitos/retiradas e evolução mensal visível; persistência, edição, exclusão, cálculos em centavos, RLS proprietária e mobile validados com 15 testes e fluxo administrativo real; dados sintéticos removidos e nenhuma publicação automática.
 
 ## Pedido atual — anexos e cadastro do cliente
 - [x] Vincular valores revisados dos anexos ao cadastro com data e fonte, sem aplicar unidades ambíguas.

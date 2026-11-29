@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { CalendarDays, ChevronLeft, ChevronRight, Loader2, Plus, Save, WalletCards } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, Loader2, PiggyBank, Plus, Save, WalletCards } from "lucide-react";
 import { toast } from "sonner";
 import { ClientLayout } from "@/components/layout/ClientLayout";
 import { PageHeader } from "@/components/ui/page-header";
@@ -11,12 +11,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { FinanceTransactionDialog } from "@/components/admin/finance/FinanceTransactionDialog";
 import { FinanceTransactionList } from "@/components/admin/finance/FinanceTransactionList";
+import { FinanceSavings } from "@/components/admin/finance/FinanceSavings";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import {
   addDaysISO,
   buildFinanceChart,
   calculateFinanceSummary,
+  calculateSavingsSummary,
   centsToInput,
   currentMonthSaoPaulo,
   formatBRL,
@@ -29,6 +31,8 @@ import {
   type FinanceClient,
   type FinanceKind,
   type FinanceMonthSettings,
+  type FinanceSavingsBox,
+  type FinanceSavingsMovement,
   type FinanceTransaction,
 } from "@/lib/finance";
 
@@ -57,6 +61,8 @@ export default function AdminFinanceiro() {
   const [clients, setClients] = useState<FinanceClient[]>([]);
   const [profiles, setProfiles] = useState<ProfileOption[]>([]);
   const [settings, setSettings] = useState<FinanceMonthSettings | null>(null);
+  const [savingsBoxes, setSavingsBoxes] = useState<FinanceSavingsBox[]>([]);
+  const [savingsMovements, setSavingsMovements] = useState<FinanceSavingsMovement[]>([]);
   const [dialog, setDialog] = useState<DialogState>({ open: false, kind: "income", transaction: null });
   const [deleteTarget, setDeleteTarget] = useState<FinanceTransaction | null>(null);
   const [savingSettings, setSavingSettings] = useState(false);
@@ -72,7 +78,7 @@ export default function AdminFinanceiro() {
       const nextMonth = shiftMonth(month, 1);
       const chartStart = shiftMonth(month, -5);
       const projectionEnd = addDaysISO(today, 90);
-      const [competence, cash, chart, projection, monthSettings, payerRows, profileRows] = await Promise.all([
+      const [competence, cash, chart, projection, monthSettings, payerRows, profileRows, boxRows, movementRows] = await Promise.all([
         supabase.from("finance_transactions").select("*").eq("competence_month", month),
         supabase.from("finance_transactions").select("*").gte("actual_date", month).lt("actual_date", nextMonth),
         supabase.from("finance_transactions").select("*").gte("competence_month", chartStart).lt("competence_month", nextMonth),
@@ -80,8 +86,10 @@ export default function AdminFinanceiro() {
         supabase.from("finance_month_settings").select("*").eq("month", month).maybeSingle(),
         supabase.from("finance_clients").select("*").order("name"),
         supabase.from("profiles").select("id,full_name").is("archived_at", null).order("full_name").limit(500),
+        supabase.from("finance_savings_boxes").select("*").order("created_at"),
+        supabase.from("finance_savings_movements").select("*").order("movement_date", { ascending: false }),
       ]);
-      const error = competence.error || cash.error || chart.error || projection.error || monthSettings.error || payerRows.error || profileRows.error;
+      const error = competence.error || cash.error || chart.error || projection.error || monthSettings.error || payerRows.error || profileRows.error || boxRows.error || movementRows.error;
       if (error) throw error;
       const merged = new Map<string, FinanceTransaction>();
       [...(competence.data ?? []), ...(cash.data ?? [])].forEach((row) => merged.set(row.id, row as FinanceTransaction));
@@ -91,6 +99,8 @@ export default function AdminFinanceiro() {
       setSettings((monthSettings.data as FinanceMonthSettings | null) ?? null);
       setClients((payerRows.data ?? []) as FinanceClient[]);
       setProfiles((profileRows.data ?? []) as ProfileOption[]);
+      setSavingsBoxes((boxRows.data ?? []) as FinanceSavingsBox[]);
+      setSavingsMovements((movementRows.data ?? []) as FinanceSavingsMovement[]);
     } catch (error) {
       console.error("Finance load error", error);
       toast.error("Não foi possível carregar o financeiro.");
@@ -112,6 +122,7 @@ export default function AdminFinanceiro() {
   const summary = useMemo(() => calculateFinanceSummary(transactions, month, settings, today), [transactions, month, settings, today]);
   const chart = useMemo(() => buildFinanceChart(chartRows, month), [chartRows, month]);
   const projections = [30, 60, 90].map((days) => projectFinance(projectionRows, today, days as 30 | 60 | 90, summary.openingActual));
+  const savingsSummary = useMemo(() => calculateSavingsSummary(savingsMovements, month), [savingsMovements, month]);
 
   const openNew = (kind: FinanceKind) => setDialog({ open: true, kind, transaction: null });
   const toggleSettlement = async (transaction: FinanceTransaction) => {
@@ -187,8 +198,8 @@ export default function AdminFinanceiro() {
 
         {loading ? <div className="flex justify-center py-24"><Loader2 className="h-7 w-7 animate-spin text-primary" /></div> : (
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-2 sm:grid-cols-5">
-              <TabsTrigger value="resumo">Resumo</TabsTrigger><TabsTrigger value="entradas">Entradas</TabsTrigger><TabsTrigger value="saidas">Saídas</TabsTrigger><TabsTrigger value="calendario">Calendário</TabsTrigger><TabsTrigger value="planejamento" className="col-span-2 sm:col-span-1">Planejamento</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
+              <TabsTrigger value="resumo">Resumo</TabsTrigger><TabsTrigger value="entradas">Entradas</TabsTrigger><TabsTrigger value="saidas">Saídas</TabsTrigger><TabsTrigger value="caixinhas">Caixinhas</TabsTrigger><TabsTrigger value="calendario">Calendário</TabsTrigger><TabsTrigger value="planejamento">Planejamento</TabsTrigger>
             </TabsList>
 
             <TabsContent value="resumo" className="space-y-7 pt-5">
@@ -200,6 +211,10 @@ export default function AdminFinanceiro() {
                 <Metric label="Saldo previsto" value={summary.forecastBalance} detail="Saldo inicial previsto + entradas − saídas." />
                 <Metric label="Saldo disponível" value={summary.availableBalance} detail="Saldo inicial real + recebido − pago." tone={summary.availableBalance < 0 ? "danger" : "default"} />
               </div>
+              <button type="button" onClick={() => setActiveTab("caixinhas")} className="surface flex w-full flex-col gap-4 p-4 text-left transition-colors hover:border-primary/40 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+                <div className="flex min-w-0 items-center gap-3"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10"><PiggyBank className="h-5 w-5 text-primary" /></span><div><p className="metric-label">Total nas caixinhas</p><p className="mt-1 break-words text-2xl font-semibold tabular-nums text-success">{formatBRL(savingsSummary.totalSaved)}</p></div></div>
+                <div className="sm:text-right"><p className="text-sm font-medium">{savingsSummary.monthNet >= 0 ? "+" : "−"}{formatBRL(Math.abs(savingsSummary.monthNet))} neste mês</p><p className="mt-1 text-xs text-primary">Abrir caixinhas e evolução</p></div>
+              </button>
               <div className="surface p-4 sm:p-6">
                 <div className="mb-5"><h2 className="section-title">Receita x despesa</h2><p className="mt-1 text-sm text-muted-foreground">Valores previstas por competência, nos últimos seis meses.</p></div>
                 <div className="h-64 w-full" aria-label="Gráfico de receitas e despesas">
@@ -220,6 +235,7 @@ export default function AdminFinanceiro() {
 
             <TabsContent value="entradas"><FinanceTransactionList kind="income" transactions={incomes} clients={clients} today={today} onNew={() => openNew("income")} onEdit={(transaction) => setDialog({ open: true, kind: "income", transaction })} onDelete={setDeleteTarget} onToggle={toggleSettlement} /></TabsContent>
             <TabsContent value="saidas"><FinanceTransactionList kind="expense" transactions={expenses} clients={clients} today={today} onNew={() => openNew("expense")} onEdit={(transaction) => setDialog({ open: true, kind: "expense", transaction })} onDelete={setDeleteTarget} onToggle={toggleSettlement} /></TabsContent>
+            <TabsContent value="caixinhas"><FinanceSavings boxes={savingsBoxes} movements={savingsMovements} month={month} onChanged={load} /></TabsContent>
 
             <TabsContent value="calendario" className="space-y-6 pt-5">
               <div className="surface overflow-hidden p-3 sm:p-5">

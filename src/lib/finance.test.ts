@@ -2,12 +2,16 @@
 import { describe, test } from "node:test";
 import { strict as assert } from "node:assert";
 import {
+  buildSavingsChart,
   calculateFinanceSummary,
+  calculateSavingsSummary,
   dueDateForMonth,
   financeStatus,
+  getSavingsBoxBalance,
   parseCurrencyToCents,
   projectFinance,
   shiftMonth,
+  type FinanceSavingsMovement,
   type FinanceTransaction,
 } from "./finance";
 
@@ -119,5 +123,56 @@ describe("BAÚ Finance — moeda e recorrência", () => {
   test("mudança de mês preserva dezembro e janeiro corretamente", () => {
     assert.equal(shiftMonth("2026-12-01", 1), "2027-01-01");
     assert.equal(shiftMonth("2027-01-01", -1), "2026-12-01");
+  });
+});
+
+const saving = (override: Partial<FinanceSavingsMovement>): FinanceSavingsMovement => ({
+  id: crypto.randomUUID(),
+  owner_id: "owner",
+  box_id: "reserva",
+  kind: "deposit",
+  amount_cents: 10000,
+  movement_date: "2026-11-10",
+  notes: null,
+  created_at: "2026-11-10T12:00:00Z",
+  updated_at: "2026-11-10T12:00:00Z",
+  ...override,
+});
+
+describe("BAÚ Finance — caixinhas de economia", () => {
+  test("depósitos somam centavos exatos ao saldo da caixinha", () => {
+    const rows = [saving({ amount_cents: 10001 }), saving({ amount_cents: 25049 })];
+    assert.equal(getSavingsBoxBalance(rows, "reserva"), 35050);
+  });
+
+  test("retirada reduz o saldo sem misturar caixinhas diferentes", () => {
+    const rows = [
+      saving({ amount_cents: 50000 }),
+      saving({ kind: "withdrawal", amount_cents: 12500 }),
+      saving({ box_id: "viagem", amount_cents: 9000 }),
+    ];
+    assert.equal(getSavingsBoxBalance(rows, "reserva"), 37500);
+    assert.equal(getSavingsBoxBalance(rows, "viagem"), 9000);
+  });
+
+  test("resumo mensal usa depósitos menos retiradas e preserva o acumulado", () => {
+    const rows = [
+      saving({ amount_cents: 20000, movement_date: "2026-11-10" }),
+      saving({ amount_cents: 30000, movement_date: "2026-12-05" }),
+      saving({ kind: "withdrawal", amount_cents: 5000, movement_date: "2026-12-20" }),
+    ];
+    assert.deepEqual(calculateSavingsSummary(rows, "2026-12-01"), { totalSaved: 45000, monthNet: 25000 });
+  });
+
+  test("gráfico começa com economias anteriores e acumula cada mês", () => {
+    const rows = [
+      saving({ amount_cents: 10000, movement_date: "2026-06-15" }),
+      saving({ amount_cents: 20000, movement_date: "2026-11-05" }),
+      saving({ amount_cents: 30000, movement_date: "2026-12-05" }),
+    ];
+    const chart = buildSavingsChart(rows, "2026-12-01");
+    assert.equal(chart[0].Total, 100);
+    assert.equal(chart[4].Total, 300);
+    assert.equal(chart[5].Total, 600);
   });
 });

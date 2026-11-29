@@ -47,6 +47,30 @@ export interface FinanceMonthSettings {
   savings_goal_cents: number | null;
 }
 
+export interface FinanceSavingsBox {
+  id: string;
+  owner_id: string;
+  name: string;
+  target_cents: number | null;
+  active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export type FinanceSavingsMovementKind = "deposit" | "withdrawal";
+
+export interface FinanceSavingsMovement {
+  id: string;
+  owner_id: string;
+  box_id: string;
+  kind: FinanceSavingsMovementKind;
+  amount_cents: number;
+  movement_date: string;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 export const INCOME_CATEGORIES = [
   ["personal", "Personal"],
   ["salario", "Salário"],
@@ -221,6 +245,42 @@ export function buildFinanceChart(transactions: FinanceTransaction[], selectedMo
       label: new Date(`${month}T12:00:00Z`).toLocaleDateString("pt-BR", { month: "short", timeZone: "UTC" }).replace(".", ""),
       Receitas: sum(rows, (row) => row.kind === "income", "expected_cents") / 100,
       Despesas: sum(rows, (row) => row.kind === "expense", "expected_cents") / 100,
+    };
+  });
+}
+
+export function savingsMovementCents(movement: Pick<FinanceSavingsMovement, "kind" | "amount_cents">) {
+  return movement.kind === "deposit" ? movement.amount_cents : -movement.amount_cents;
+}
+
+export function getSavingsBoxBalance(movements: FinanceSavingsMovement[], boxId: string) {
+  return movements.reduce((total, movement) => movement.box_id === boxId ? total + savingsMovementCents(movement) : total, 0);
+}
+
+export function calculateSavingsSummary(movements: FinanceSavingsMovement[], month: string) {
+  const nextMonth = shiftMonth(month, 1);
+  const totalSaved = movements.reduce((total, movement) => total + savingsMovementCents(movement), 0);
+  const monthNet = movements.reduce((total, movement) => {
+    const inMonth = movement.movement_date >= month && movement.movement_date < nextMonth;
+    return inMonth ? total + savingsMovementCents(movement) : total;
+  }, 0);
+  return { totalSaved, monthNet };
+}
+
+export function buildSavingsChart(movements: FinanceSavingsMovement[], selectedMonth: string) {
+  const firstMonth = shiftMonth(selectedMonth, -5);
+  let accumulated = movements.reduce((total, movement) => movement.movement_date < firstMonth ? total + savingsMovementCents(movement) : total, 0);
+  return Array.from({ length: 6 }, (_, index) => {
+    const month = shiftMonth(firstMonth, index);
+    const nextMonth = shiftMonth(month, 1);
+    accumulated += movements.reduce((total, movement) => {
+      const inMonth = movement.movement_date >= month && movement.movement_date < nextMonth;
+      return inMonth ? total + savingsMovementCents(movement) : total;
+    }, 0);
+    return {
+      month,
+      label: new Date(`${month}T12:00:00Z`).toLocaleDateString("pt-BR", { month: "short", timeZone: "UTC" }).replace(".", ""),
+      Total: accumulated / 100,
     };
   });
 }
