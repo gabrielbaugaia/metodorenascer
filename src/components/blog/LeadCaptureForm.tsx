@@ -11,9 +11,9 @@ interface LeadCaptureFormProps {
   postId: string;
   title: string;
   description: string;
-  documentUrl?: string;
-  documentName?: string;
-  ctaText?: string;
+  documentUrl?: string | undefined;
+  documentName?: string | undefined;
+  ctaText?: string | undefined;
 }
 
 export function LeadCaptureForm({ 

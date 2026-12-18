@@ -5,7 +5,7 @@ import { Check, ShieldCheck } from "lucide-react";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useAuth } from "@/hooks/useAuth";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { MAX_ELITE_FUNDADOR_MEMBERS, PLAN_TYPES } from "@/lib/planConstants";
@@ -201,7 +201,7 @@ export function PricingSection() {
                 <ul className="space-y-2 mb-6 flex-1">
                   {plan.features.map((feature) => (
                     <li key={feature} className="flex items-start gap-2">
-                      <Check className="w-4 h-4 text-foreground flex-shrink-0 mt-0.5" />
+                      <Check className="w-4 h-4 text-foreground shrink-0 mt-0.5" />
                       <span className="text-xs text-muted-foreground">
                         {feature}
                       </span>

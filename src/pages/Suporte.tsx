@@ -173,8 +173,8 @@ export default function Suporte() {
         
         // Calculate days until next check-in (30 days cycle)
         let diasParaProximoCheckin: number | null = null;
-        if (ultimoCheckin.data_checkin) {
-          const lastCheckinDate = new Date(ultimoCheckin.data_checkin);
+        if (ultimoCheckin!.data_checkin) {
+          const lastCheckinDate = new Date(ultimoCheckin!.data_checkin);
           const nextCheckinDate = new Date(lastCheckinDate);
           nextCheckinDate.setDate(nextCheckinDate.getDate() + 30);
           const today = new Date();
@@ -183,9 +183,9 @@ export default function Suporte() {
         }
 
         setCheckinInfo({
-          ultimoCheckin: ultimoCheckin.data_checkin,
-          pesoAtual: ultimoCheckin.peso_atual,
-          pesoInicial: primeiroCheckin.peso_atual,
+          ultimoCheckin: ultimoCheckin!.data_checkin,
+          pesoAtual: ultimoCheckin!.peso_atual,
+          pesoInicial: primeiroCheckin!.peso_atual,
           totalCheckins: checkinsData.length,
           diasParaProximoCheckin
         });
@@ -402,7 +402,7 @@ export default function Suporte() {
         await supabase
           .from("admin_support_alerts")
           .insert({
-            user_id: user?.id,
+            user_id: user?.id!,
             conversa_id: conversaId,
             alert_type: "new_message",
             urgency_level: "normal",

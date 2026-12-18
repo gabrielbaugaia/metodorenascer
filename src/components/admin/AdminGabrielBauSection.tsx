@@ -72,7 +72,7 @@ export function AdminGabrielBauSection({ clientId }: AdminGabrielBauSectionProps
   // Calculate scores for each day
   const scored = allLogs.map((log, i) => {
     const prev = i > 0 ? allLogs[i - 1] : null;
-    const score = calcScore(log, prev);
+    const score = calcScore(log, prev!);
     const { classification, statusText } = classify(score);
     return { ...log, score, classification, statusText };
   });
@@ -94,12 +94,12 @@ export function AdminGabrielBauSection({ clientId }: AdminGabrielBauSectionProps
         {/* Score Atual + Tendência */}
         <div className="flex flex-wrap items-center gap-6">
           <div className="flex items-center gap-3">
-            <span className="text-3xl font-bold text-foreground">{latest.score}</span>
+            <span className="text-3xl font-bold text-foreground">{latest!.score}</span>
             <span className="text-muted-foreground text-sm">/100</span>
           </div>
-          <StatusBadge classification={latest.classification} statusText={latest.statusText} />
+          <StatusBadge classification={latest!.classification} statusText={latest!.statusText} />
           <TrendIndicator trend={trend} text={trendText} />
-          <span className="text-xs text-muted-foreground">Último: {latest.date}</span>
+          <span className="text-xs text-muted-foreground">Último: {latest!.date}</span>
         </div>
 
         {/* Tabela Histórico */}

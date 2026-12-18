@@ -96,7 +96,7 @@ export function AssessmentCompare({ items, studentName }: { items: AssessmentRow
     setPicked((p) => {
       const kept = p.filter((id) => usable.some((x) => x.id === id));
       if (kept.length === 2) return kept;
-      return usable.length >= 2 ? [usable[0].id, usable[usable.length - 1].id] : kept;
+      return usable.length >= 2 ? [usable[0]!.id, usable[usable.length - 1]!.id] : kept;
     });
   }, [usable]);
   if (usable.length < 2) return <div className="surface p-6 text-sm text-muted-foreground">A comparação aparece a partir da segunda avaliação.</div>;

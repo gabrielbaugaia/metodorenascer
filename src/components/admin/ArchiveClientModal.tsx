@@ -28,11 +28,11 @@ interface ArchiveClientModalProps {
   /** IDs to archive (single or batch) */
   clientIds: string[];
   /** For single mode, optional name shown in confirmation */
-  clientName?: string;
+  clientName?: string | undefined;
   /** Mode: 'archive' marks archived, 'restore' clears, 'delete' permanently removes */
   mode: "archive" | "restore" | "delete";
   /** Email required to confirm permanent deletion (single only) */
-  clientEmail?: string;
+  clientEmail?: string | undefined;
   onComplete: () => void;
 }
 

@@ -121,8 +121,8 @@ export function PrescriptionConfigPanel() {
       const next = structuredClone(prev);
       const keys = path.split(".");
       let node: Record<string, unknown> = next.defaults as unknown as Record<string, unknown>;
-      for (let i = 0; i < keys.length - 1; i++) node = node[keys[i]] as Record<string, unknown>;
-      node[keys[keys.length - 1]] = Number.isFinite(n) ? n : 0;
+      for (let i = 0; i < keys.length - 1; i++) node = node[keys[i]!] as Record<string, unknown>;
+      node[keys[keys.length - 1]!] = Number.isFinite(n) ? n : 0;
       return next;
     });
   };

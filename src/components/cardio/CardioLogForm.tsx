@@ -42,7 +42,7 @@ export function CardioLogForm({ onSubmit, isSubmitting, userId }: Props) {
   const today = new Date().toISOString().split("T")[0];
   const [form, setForm] = useState<CardioFormData>({
     cardio_type: "rua",
-    session_date: today,
+    session_date: today!,
     duration_minutes: "",
     distance_km: "",
     calories_burned: "",
@@ -67,7 +67,7 @@ export function CardioLogForm({ onSubmit, isSubmitting, userId }: Props) {
     try {
       const reader = new FileReader();
       const base64 = await new Promise<string>((resolve) => {
-        reader.onload = () => resolve((reader.result as string).split(",")[1]);
+        reader.onload = () => resolve((reader.result as string).split(",")[1]!);
         reader.readAsDataURL(file);
       });
 
@@ -115,7 +115,7 @@ export function CardioLogForm({ onSubmit, isSubmitting, userId }: Props) {
     // Reset
     setForm({
       cardio_type: "rua",
-      session_date: today,
+      session_date: today!,
       duration_minutes: "",
       distance_km: "",
       calories_burned: "",

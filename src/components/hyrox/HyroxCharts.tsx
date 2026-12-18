@@ -28,7 +28,7 @@ function Chart({ title, data, dataKey, fmt, bar }: { title: string; data: Record
               <LineChart data={data}>
                 <CartesianGrid stroke="hsl(var(--border))" vertical={false} />
                 <XAxis dataKey="label" tick={axis} />
-                <YAxis tick={axis} domain={["auto", "auto"]} tickFormatter={fmt} reversed={!!fmt} />
+                <YAxis tick={axis} domain={["auto", "auto"]} {...(fmt ? { tickFormatter: fmt } : {})} reversed={!!fmt} />
                 <Tooltip {...tip} formatter={(v: number) => (fmt ? fmt(v) : v)} />
                 <Line dataKey={dataKey} stroke="hsl(var(--primary))" strokeWidth={2} isAnimationActive={false} />
               </LineChart>

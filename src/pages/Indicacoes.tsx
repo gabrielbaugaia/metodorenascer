@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { ClientLayout } from "@/components/layout/ClientLayout";
@@ -98,7 +98,7 @@ export default function Indicacoes() {
           referred_name: profilesData?.find(p => p.id === r.referred_user_id)?.full_name || "Usuário",
         }));
 
-        setReferrals(enrichedReferrals);
+        setReferrals(enrichedReferrals as unknown as Referral[]);
       } else {
         setReferrals([]);
       }

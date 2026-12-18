@@ -9,10 +9,10 @@ import { CheckCircle2, ArrowRight, ArrowLeft } from "lucide-react";
 export interface CooperData {
   distancia_m: number;
   test_date: string;
-  local?: string;
-  temperatura?: number;
-  notas?: string;
-  screenshotFile?: File | null;
+  local?: string | undefined;
+  temperatura?: number | undefined;
+  notas?: string | undefined;
+  screenshotFile?: File | null | undefined;
 }
 
 interface Props {
@@ -69,7 +69,7 @@ export function Vo2MaxCooperForm({ onSubmit, onBack }: Props) {
     if (!d || d <= 0) return;
     onSubmit({
       distancia_m: d,
-      test_date: date,
+      test_date: date!,
       local: local || undefined,
       temperatura: temp ? Number(temp) : undefined,
       notas: notas || undefined,

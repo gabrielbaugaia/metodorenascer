@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,10 +21,10 @@ const digits = (v: string) => v.replace(/\D/g, "");
 export default function CheckoutAsaas() {
   const [params] = useSearchParams();
   const initial = getConsultoriaPlan(params.get("plano"));
-  const [plan, setPlan] = useState<string>(initial.slug);
-  const [mode, setMode] = useState<string>(initial.modes[0] ?? "subscription");
+  const [plan, setPlan] = useState<string>(initial!.slug);
+  const [mode, setMode] = useState<string>(initial!.modes[0] ?? "subscription");
   const selectedPlan = getConsultoriaPlan(plan);
-  const allowed = selectedPlan.modes;
+  const allowed = selectedPlan!.modes;
   const [form, setForm] = useState({ name: "", email: "", cpf: "", phone: "" });
   const [loading, setLoading] = useState(false);
   const key = useMemo(() => crypto.randomUUID(), [plan, mode]);
@@ -44,7 +44,8 @@ export default function CheckoutAsaas() {
     setLoading(false);
     if (error || !data?.url) return toast.error(data?.error || "Não foi possível gerar a cobrança. Tente novamente.");
     window.location.href = data.url;
-  };
+  return undefined;
+};
 
   return (
     <main className="min-h-[100dvh] bg-background text-foreground px-4 py-10">
@@ -82,7 +83,7 @@ export default function CheckoutAsaas() {
           <p className="text-sm text-muted-foreground">
             {plan === "start" && promo
               ? `Cartão de crédito recorrente. R$ ${promo.price} por mês enquanto a assinatura estiver ativa (restam ${promo.remaining} de ${promo.limit} vagas). Cancelamento com aviso de 30 dias.`
-              : selectedPlan.payment}
+              : selectedPlan!.payment}
           </p>
 
           <div className="grid gap-4">

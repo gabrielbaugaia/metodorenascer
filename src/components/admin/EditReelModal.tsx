@@ -23,15 +23,15 @@ export interface EditableReel {
   show_description: boolean;
   category: string;
   muscle_groups: string[] | null;
-  thumbnail_url?: string | null;
+  thumbnail_url?: string | null | undefined;
 }
 
 interface EditReelModalProps {
   reel: EditableReel | null;
-  videoUrl?: string;
+  videoUrl?: string | undefined;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSaved?: () => void;
+  onSaved?: (() => void) | undefined;
 }
 
 interface AiResponse {
@@ -60,8 +60,8 @@ interface PreviewProps {
   showDescription: boolean;
   category: string;
   groups: string[];
-  videoUrl?: string;
-  posterUrl?: string | null;
+  videoUrl?: string | undefined;
+  posterUrl?: string | null | undefined;
 }
 
 function ReelPreviewCard({ title, description, showDescription, category, groups, videoUrl, posterUrl }: PreviewProps) {

@@ -94,7 +94,7 @@ export function useBehaviorProfile() {
 
       const wins: MicroWin[] = [
         { type: "workout", label: "Treino", done: (workoutRes.data?.length ?? 0) > 0 },
-        { type: "sleep", label: "Registro de sono", done: (dayLogRes.data?.length ?? 0) > 0 && dayLogRes.data![0].sleep_hours != null },
+        { type: "sleep", label: "Registro de sono", done: (dayLogRes.data?.length ?? 0) > 0 && dayLogRes.data![0]!.sleep_hours != null },
         { type: "mental", label: "Check-in mental", done: (cogRes.data?.length ?? 0) > 0 },
         { type: "nutrition", label: "Nutrição", done: (foodRes.data?.length ?? 0) > 0 },
       ];

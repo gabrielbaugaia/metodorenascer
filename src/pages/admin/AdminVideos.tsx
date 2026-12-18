@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdminCheck } from "@/hooks/useAdminCheck";
 import { supabase } from "@/integrations/supabase/client";
@@ -508,7 +508,7 @@ export default function AdminVideos() {
                       <TableRow key={video.id}>
                         <TableCell className="font-medium">
                           <div className="flex items-center gap-2">
-                            <Video className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                            <Video className="h-4 w-4 text-muted-foreground shrink-0" />
                             <span className="truncate max-w-[200px]">{video.exercise_name}</span>
                           </div>
                         </TableCell>

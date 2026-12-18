@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
@@ -8,7 +8,7 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Footer } from "@/components/Footer";
 import { Menu, X as CloseIcon } from "lucide-react";
-import { Link as RouterLink } from "react-router-dom";
+import { Link as RouterLink } from "@/lib/router-compat";
 import { useState as useMenuState } from "react";
 import { PUBLIC_APP_URL } from "@/lib/appConfig";
 import { capturePublicMetadata } from "@/lib/publicMetadata";
@@ -120,7 +120,7 @@ export default function Blog() {
         .order('published_at', { ascending: false });
 
       if (error) throw error;
-      setPosts(data || []);
+      setPosts((data || []) as unknown as BlogPost[]);
     } catch (error) {
       console.error('Error fetching posts:', error);
     } finally {

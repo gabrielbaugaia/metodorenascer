@@ -8,7 +8,7 @@ export function AnamneseProgress({ currentStep, totalSteps, stepLabels }: Anamne
   const progressPercent = (currentStep / totalSteps) * 100;
 
   return (
-    <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-sm pb-4 border-b border-border/50 mb-6">
+    <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-xs pb-4 border-b border-border/50 mb-6">
       <div className="flex items-center justify-between mb-2">
         <span className="text-sm font-medium text-foreground">
           Etapa {currentStep} de {totalSteps}

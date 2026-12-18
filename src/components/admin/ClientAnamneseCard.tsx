@@ -25,46 +25,46 @@ import { createBodyPhotosSignedUrl } from "@/lib/bodyPhotos";
 interface Profile {
   full_name: string;
   email: string;
-  weight?: number;
-  height?: number;
-  age?: number;
-  sexo?: string;
-  goals?: string;
-  injuries?: string;
-  availability?: string;
-  nivel_experiencia?: string;
-  restricoes_medicas?: string;
-  objetivos_detalhados?: any;
-  medidas?: any;
-  data_nascimento?: string;
-  telefone?: string;
+  weight?: number | undefined;
+  height?: number | undefined;
+  age?: number | undefined;
+  sexo?: string | undefined;
+  goals?: string | undefined;
+  injuries?: string | undefined;
+  availability?: string | undefined;
+  nivel_experiencia?: string | undefined;
+  restricoes_medicas?: string | undefined;
+  objetivos_detalhados?: any | undefined;
+  medidas?: any | undefined;
+  data_nascimento?: string | undefined;
+  telefone?: string | undefined;
   // New fields
-  whatsapp?: string;
-  objetivo_principal?: string;
-  ja_treinou_antes?: boolean;
-  local_treino?: string;
-  dias_disponiveis?: string;
-  nivel_condicionamento?: string;
-  pratica_aerobica?: boolean;
-  escada_sem_cansar?: string;
-  condicoes_saude?: string;
-  toma_medicamentos?: boolean;
-  refeicoes_por_dia?: string;
-  bebe_agua_frequente?: boolean;
-  restricoes_alimentares?: string;
-  qualidade_sono?: string;
-  nivel_estresse?: string;
-  consome_alcool?: string;
-  fuma?: string;
-  foto_frente_url?: string;
-  foto_lado_url?: string;
-  foto_costas_url?: string;
-  observacoes_adicionais?: string;
+  whatsapp?: string | undefined;
+  objetivo_principal?: string | undefined;
+  ja_treinou_antes?: boolean | undefined;
+  local_treino?: string | undefined;
+  dias_disponiveis?: string | undefined;
+  nivel_condicionamento?: string | undefined;
+  pratica_aerobica?: boolean | undefined;
+  escada_sem_cansar?: string | undefined;
+  condicoes_saude?: string | undefined;
+  toma_medicamentos?: boolean | undefined;
+  refeicoes_por_dia?: string | undefined;
+  bebe_agua_frequente?: boolean | undefined;
+  restricoes_alimentares?: string | undefined;
+  qualidade_sono?: string | undefined;
+  nivel_estresse?: string | undefined;
+  consome_alcool?: string | undefined;
+  fuma?: string | undefined;
+  foto_frente_url?: string | undefined;
+  foto_lado_url?: string | undefined;
+  foto_costas_url?: string | undefined;
+  observacoes_adicionais?: string | undefined;
 }
 
 interface ClientAnamneseCardProps {
   profile: Profile;
-  currentWeight?: number | null;
+  currentWeight?: number | null | undefined;
 }
 
 export function ClientAnamneseCard({ profile, currentWeight }: ClientAnamneseCardProps) {

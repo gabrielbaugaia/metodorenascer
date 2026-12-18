@@ -135,7 +135,7 @@ export function V2PricingSection() {
             <ul className="flex-1 mb-9 space-y-0">
               {p.items.map((item) => (
                 <li key={item} className="flex items-start gap-3 font-body-v2 text-[13px] text-foreground/80 leading-[1.55] py-[7px] border-b border-border last:border-none">
-                  <span className="font-mono-v2 text-[11px] text-foreground flex-shrink-0 mt-0.5">→</span>
+                  <span className="font-mono-v2 text-[11px] text-foreground shrink-0 mt-0.5">→</span>
                   {item}
                 </li>
               ))}

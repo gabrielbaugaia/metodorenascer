@@ -18,7 +18,7 @@ export function StatusBadge({ classification, statusText }: StatusBadgeProps) {
       <span
         className={cn(
           "px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest border",
-          styles[classification] ?? styles.MODERADO
+          styles[classification] ?? styles["MODERADO"]
         )}
       >
         {classification}

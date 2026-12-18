@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdminCheck } from "@/hooks/useAdminCheck";
 import { supabase } from "@/integrations/supabase/client";
@@ -103,7 +103,7 @@ export default function AdminCriarCliente() {
       });
 
       if (!validation.success) {
-        toast.error(validation.error.errors[0].message);
+        toast.error(validation.error.errors[0]!.message);
         setLoading(false);
         return;
       }

@@ -35,7 +35,7 @@ interface Props {
   onSaved: () => Promise<void>;
 }
 
-const inputClass = "flex h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const inputClass = "flex h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
 export function FinanceTransactionDialog({ open, onOpenChange, kind, month, transaction, clients, profiles, onSaved }: Props) {
   const { user } = useAuth();

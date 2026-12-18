@@ -1,5 +1,6 @@
+import { uniqueChannelName } from "@/lib/realtimeChannel";
 import { useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,7 +13,7 @@ export function AssessmentPublishedListener({ userId }: { userId: string }) {
 
   useEffect(() => {
     const channel = supabase
-      .channel(`assessments-${userId}`)
+      .channel(uniqueChannelName(`assessments-${userId}`))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "physical_assessments", filter: `user_id=eq.${userId}` },

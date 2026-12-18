@@ -1,5 +1,6 @@
+import { uniqueChannelName } from "@/lib/realtimeChannel";
 import { useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -39,7 +40,7 @@ export function HyroxReminders({ userId }: { userId: string }) {
   });
   useEffect(() => {
     const ch = supabase
-      .channel(`hyrox-reminders-${userId}`)
+      .channel(uniqueChannelName(`hyrox-reminders-${userId}`))
       .on(
         "postgres_changes",
         {

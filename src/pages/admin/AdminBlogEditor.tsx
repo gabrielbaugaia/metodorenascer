@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { ClientLayout } from "@/components/layout/ClientLayout";
@@ -167,7 +167,7 @@ export default function AdminBlogEditor() {
         lead_capture_description: leadCaptureDescription || null,
         lead_document_url: leadDocumentUrl || null,
         lead_cta_text: leadCtaText || 'Baixar Agora',
-        author_id: user?.id
+        author_id: user?.id ?? null
       };
 
       if (isNew) {
@@ -294,7 +294,7 @@ export default function AdminBlogEditor() {
     setGeneratingCoverAI(true);
     try {
       const selectedStyle = COVER_AI_STYLES.find(s => s.id === coverAIStyle);
-      const stylePrompt = selectedStyle?.prompt || COVER_AI_STYLES[0].prompt;
+      const stylePrompt = selectedStyle?.prompt || COVER_AI_STYLES[0]!.prompt;
       
       let fullPrompt: string;
       
@@ -381,7 +381,7 @@ export default function AdminBlogEditor() {
 
       if (data.content && data.content[0]) {
         const newContent = [...content];
-        newContent[index] = { ...newContent[index], content: data.content[0].content };
+        newContent[index] = { ...newContent[index]!, content: data.content[0].content };
         setContent(newContent);
         toast.success("Seção reescrita!");
       }
@@ -758,7 +758,7 @@ export default function AdminBlogEditor() {
                     <div className="space-y-3">
                       <div className="relative h-40 rounded-lg overflow-hidden">
                         <Skeleton className="w-full h-full" />
-                        <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/50 backdrop-blur-sm">
+                        <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/50 backdrop-blur-xs">
                           <Loader2 className="h-8 w-8 animate-spin text-foreground mb-2" />
                           <span className="text-sm font-medium text-foreground">Gerando imagem IA...</span>
                           <span className="text-xs text-muted-foreground mt-1">Isso pode levar alguns segundos</span>

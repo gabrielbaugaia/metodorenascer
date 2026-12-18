@@ -15,7 +15,7 @@ interface BenefitRule {
   benefit_type: "discount_percent" | "consultation" | "custom";
   label: string;
   description: string;
-  value?: number;
+  value?: number | undefined;
 }
 
 interface Campaign {
@@ -88,14 +88,14 @@ export function ReferralCampaignManager() {
 
   const updateRule = (idx: number, updates: Partial<BenefitRule>) => {
     const updated = [...rules];
-    updated[idx] = { ...updated[idx], ...updates };
+    updated[idx] = { ...updated[idx]!, ...updates };
     if (updates.benefit_type === "discount_percent") {
-      updated[idx].label = `${updated[idx].value || 10}% de desconto`;
-    } else if (updates.benefit_type === "consultation" && !updated[idx].label) {
-      updated[idx].label = "Consulta 30min com Gabriel Baú";
+      updated[idx]!.label = `${updated[idx]!.value || 10}% de desconto`;
+    } else if (updates.benefit_type === "consultation" && !updated[idx]!.label) {
+      updated[idx]!.label = "Consulta 30min com Gabriel Baú";
     }
-    if (updates.value !== undefined && updated[idx].benefit_type === "discount_percent") {
-      updated[idx].label = `${updates.value}% de desconto`;
+    if (updates.value !== undefined && updated[idx]!.benefit_type === "discount_percent") {
+      updated[idx]!.label = `${updates.value}% de desconto`;
     }
     setRules(updated);
   };

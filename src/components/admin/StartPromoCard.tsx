@@ -27,7 +27,8 @@ export function StartPromoCard() {
     if (error) return toast.error("Não foi possível alterar.");
     toast.success(p.active ? "Condição desligada." : "Condição ligada.");
     load();
-  };
+  return undefined;
+};
 
   return (
     <section className="surface rounded-xl border border-border p-5 flex flex-wrap items-center justify-between gap-3" aria-label="Condição Start">

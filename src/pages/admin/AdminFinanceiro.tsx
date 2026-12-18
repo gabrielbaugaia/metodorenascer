@@ -135,7 +135,8 @@ export default function AdminFinanceiro() {
     if (error) return toast.error("Não foi possível atualizar a situação.");
     toast.success(settled ? "Confirmação desfeita." : transaction.kind === "income" ? "Recebimento confirmado." : "Pagamento confirmado.");
     await load();
-  };
+  return undefined;
+};
   const remove = async () => {
     if (!deleteTarget || !user) return;
     if (deleteTarget.series_id) {
@@ -151,7 +152,8 @@ export default function AdminFinanceiro() {
     toast.success("Lançamento excluído.");
     setDeleteTarget(null);
     await load();
-  };
+  return undefined;
+};
   const saveSettings = async () => {
     if (!user) return;
     const expected = parseCurrencyToCents(openingExpected);
@@ -172,12 +174,13 @@ export default function AdminFinanceiro() {
     if (error) return toast.error("Não foi possível salvar o planejamento.");
     toast.success("Planejamento salvo.");
     await load();
-  };
+  return undefined;
+};
 
   const calendarCells = useMemo(() => {
     const [year, monthNumber] = month.split("-").map(Number);
-    const firstWeekday = new Date(Date.UTC(year, monthNumber - 1, 1, 12)).getUTCDay();
-    const days = new Date(Date.UTC(year, monthNumber, 0, 12)).getUTCDate();
+    const firstWeekday = new Date(Date.UTC(year!, monthNumber! - 1, 1, 12)).getUTCDay();
+    const days = new Date(Date.UTC(year!, monthNumber!, 0, 12)).getUTCDate();
     return [...Array.from({ length: firstWeekday }, () => null), ...Array.from({ length: days }, (_, index) => index + 1)];
   }, [month]);
 
@@ -204,7 +207,7 @@ export default function AdminFinanceiro() {
             </TabsList>
 
             <TabsContent value="resumo" className="space-y-7 pt-5">
-              <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border/80 bg-border shadow-sm xl:grid-cols-3">
+              <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border/80 bg-border shadow-xs xl:grid-cols-3">
                 <Metric label="Receita prevista" value={summary.incomeExpected} detail={`Faltante: ${formatBRL(summary.incomeOutstanding)} · atraso: ${formatBRL(summary.incomeOverdue)}`} />
                 <Metric label="Receita realizada" value={summary.incomeReceived} detail="Confirmações pela data efetiva neste mês." tone="success" />
                 <Metric label="Despesas previstas" value={summary.expenseExpected} detail={`Faltante: ${formatBRL(summary.expenseOutstanding)} · atraso: ${formatBRL(summary.expenseOverdue)}`} />

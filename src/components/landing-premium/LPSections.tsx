@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 import { supabase } from "@/integrations/supabase/client";
@@ -755,7 +755,7 @@ export function LPFaq() {
                   {f.q}
                 </span>
                 <span
-                  className="lp-mono text-[18px] lp-accent flex-shrink-0 transition-transform duration-500"
+                  className="lp-mono text-[18px] lp-accent shrink-0 transition-transform duration-500"
                   style={{ transform: open === i ? "rotate(45deg)" : "rotate(0deg)" }}
                 >
                   +

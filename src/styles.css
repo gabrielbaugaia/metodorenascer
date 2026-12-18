@@ -1,0 +1,702 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design tokens are HSL triplets (e.g. --primary: 33 35% 51%) because the app reads them
+ * directly as hsl(var(--token)) in components, PDFs and scoped palettes
+ * (.quiz-renascer, .consultoria-plans, .lp-root). @theme inline maps them to utilities.
+ */
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-ring-offset-background: hsl(var(--background));
+  --color-sidebar: hsl(var(--sidebar-background));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+  --color-success: hsl(var(--success));
+  --color-success-foreground: hsl(var(--success-foreground));
+  --color-warning: hsl(var(--warning));
+  --color-warning-foreground: hsl(var(--warning-foreground));
+  --color-error: hsl(var(--error));
+  --color-error-foreground: hsl(var(--error-foreground));
+
+  --font-sans: "Manrope", "Inter", sans-serif;
+  --font-display: "Manrope", "Inter", sans-serif;
+  --font-display-v2: "Bebas Neue", sans-serif;
+  --font-body-v2: "DM Sans", sans-serif;
+  --font-mono-v2: "Space Mono", monospace;
+
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-slide-in-left: slide-in-left 0.3s ease-out forwards;
+
+  @keyframes accordion-down {
+    from { height: 0; }
+    to { height: var(--radix-accordion-content-height); }
+  }
+  @keyframes accordion-up {
+    from { height: var(--radix-accordion-content-height); }
+    to { height: 0; }
+  }
+  @keyframes slide-in-left {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+}
+
+/* Tailwind v3 container config: centered, 2rem padding, capped only at 1400px. */
+@utility container {
+  margin-inline: auto;
+  padding-inline: 2rem;
+  max-width: none;
+  @media (width >= 1400px) {
+    max-width: 1400px;
+  }
+}
+
+/* Tailwind v3 behaviour kept: buttons show the pointer cursor. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Internal app sizing: contain content, not hidden controls or clipped text. */
+.app-content { overflow-wrap: anywhere; }
+.app-content :where(.grid) > * { min-width: 0; }
+.app-dialog {
+  width: calc(100% - 2rem);
+  max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-wrap: anywhere;
+}
+.app-dialog :where(.grid) > * { min-width: 0; }
+
+/* Isolated public consultancy palette; protected screens retain their theme. */
+.consultoria-plans {
+  --background: 220 30% 4%;
+  --foreground: 40 27% 93%;
+  --card: 220 24% 7%;
+  --card-foreground: 40 27% 93%;
+  --border: 220 24% 16%;
+  --muted-foreground: 40 6% 65%;
+  --primary: 33 35% 51%;
+  --primary-foreground: 220 30% 4%;
+  --secondary: 220 24% 10%;
+  --ring: 33 35% 51%;
+}
+
+@layer base {
+  :root {
+    /* Gabriel Baú Consultoria — canvas editorial claro */
+    --background: 40 31% 94%;
+    --foreground: 220 8% 7%;
+    --card: 40 33% 97%;
+    --card-foreground: 220 8% 7%;
+    --popover: 40 33% 97%;
+    --popover-foreground: 220 8% 7%;
+    --primary: 33 35% 51%;
+    --primary-foreground: 40 33% 97%;
+    --secondary: 38 27% 92%;
+    --secondary-foreground: 220 8% 7%;
+    --muted: 38 24% 91%;
+    --muted-foreground: 216 4% 45%;
+    --accent: 33 40% 59%;
+    --accent-foreground: 220 8% 7%;
+
+    --destructive: 4 62% 52%;
+    --destructive-foreground: 40 33% 97%;
+    --border: 36 14% 83%;
+    --input: 36 14% 83%;
+    --ring: 33 35% 51%;
+
+    --radius: 1rem;
+
+    /* Semantic status tokens */
+    --success: 158 40% 45%;
+    --success-foreground: 40 33% 97%;
+    --warning: 38 55% 58%;
+    --warning-foreground: 220 8% 7%;
+    --error: 4 62% 52%;
+    --error-foreground: 40 27% 96%;
+    --brand-gold: 33 40% 59%;
+
+    /* Elevation */
+    --shadow-soft: 0 1px 2px hsl(220 10% 10% / 0.05), 0 8px 24px hsl(220 10% 10% / 0.035);
+    --shadow-elevated: 0 24px 60px -32px hsl(220 12% 10% / 0.22);
+
+    /* Sidebar */
+    --sidebar-background: 216 24% 4%;
+    --sidebar-foreground: 40 27% 93%;
+    --sidebar-primary: 33 35% 51%;
+    --sidebar-primary-foreground: 220 30% 4%;
+    --sidebar-accent: 215 25% 9%;
+    --sidebar-accent-foreground: 40 27% 93%;
+    --sidebar-border: 214 18% 14%;
+    --sidebar-ring: 33 35% 51%;
+  }
+
+  .dark {
+    --background: 216 24% 4%;
+    --foreground: 40 27% 93%;
+    --card: 214 23% 9%;
+    --card-foreground: 40 27% 93%;
+    --popover: 220 32% 9%;
+    --popover-foreground: 40 27% 93%;
+    --primary: 33 35% 51%;
+    --primary-foreground: 220 30% 4%;
+    --secondary: 214 18% 11%;
+    --secondary-foreground: 40 27% 93%;
+    --muted: 214 18% 11%;
+    --muted-foreground: 216 8% 68%;
+    --accent: 33 40% 59%;
+    --accent-foreground: 220 30% 4%;
+    --destructive: 4 62% 52%;
+    --destructive-foreground: 40 27% 96%;
+    --border: 214 18% 16%;
+    --input: 214 18% 14%;
+    --ring: 33 35% 51%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    overflow-x: hidden;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Manrope', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    font-weight: 400;
+    letter-spacing: 0;
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+
+  h1, h2, h3, h4, h5, h6, .font-display {
+    font-family: 'Manrope', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  h1 { @apply text-3xl md:text-4xl leading-tight; }
+  h2 { @apply text-2xl md:text-[1.75rem] leading-snug; }
+  h3 { @apply text-xl md:text-[1.375rem] leading-snug; }
+}
+
+
+@layer components {
+  /* Minimal progress bar */
+  .progress-bar {
+    @apply h-1.5 rounded-full bg-muted overflow-hidden;
+  }
+
+  .progress-bar-fill {
+    @apply h-full rounded-full bg-primary transition-all duration-700 ease-out;
+  }
+
+  .premium-card,
+  .surface {
+    @apply rounded-2xl border border-border/80 bg-card text-card-foreground;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .surface-quiet {
+    @apply rounded-2xl border border-border/70 bg-secondary/55 text-foreground;
+  }
+
+  .surface-dark {
+    @apply rounded-2xl border border-sidebar-border bg-sidebar text-sidebar-foreground;
+  }
+
+  .section-block { @apply space-y-5 md:space-y-6; }
+  .section-title { @apply text-xl md:text-[1.75rem] font-bold leading-tight text-foreground; }
+  .display-title { @apply text-3xl md:text-4xl font-bold leading-tight text-foreground; }
+  .eyebrow-label { @apply text-xs font-semibold uppercase text-primary; letter-spacing: 0.14em; }
+  .metric-label { @apply text-xs font-semibold uppercase text-muted-foreground; letter-spacing: 0.08em; }
+  .metric-value { @apply mt-2 text-2xl md:text-3xl font-bold leading-none text-foreground tabular-nums; }
+  .metric-strip { @apply grid overflow-hidden rounded-2xl border border-border/80 bg-card divide-y divide-border/70; box-shadow: var(--shadow-soft); }
+  .metric-strip-item { @apply min-w-0 p-5 md:p-6; }
+  .status-label { @apply inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold; }
+  .status-label-neutral { @apply border-border bg-secondary text-secondary-foreground; }
+  .status-label-accent { @apply border-primary/30 bg-primary/10 text-primary; }
+  .status-label-success { @apply border-success/30 bg-success/10 text-success; }
+  .status-label-warning { @apply border-warning/30 bg-warning/10 text-foreground; }
+  .status-label-danger { @apply border-destructive/30 bg-destructive/10 text-destructive; }
+
+  @media (min-width: 768px) {
+    .metric-strip { @apply divide-y-0 divide-x; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  }
+
+  /* Legacy compat — silently resolve to standard styles */
+  .glass-card {
+    @apply bg-card border border-border rounded-2xl;
+  }
+
+  .glass-card-hover {
+    @apply bg-card border border-border rounded-2xl transition-colors duration-200;
+  }
+
+  .glass-card-hover:hover {
+    border-color: hsl(var(--primary) / 0.3);
+  }
+
+  .text-gradient {
+    color: hsl(var(--primary));
+  }
+
+  .btn-fire {
+    @apply bg-primary text-primary-foreground font-semibold uppercase tracking-wide;
+  }
+
+  .section-dark {
+    background: hsl(var(--background));
+  }
+
+  .section-graphite {
+    background: hsl(var(--card));
+  }
+
+  .section-light {
+    background: hsl(216 33% 97%);
+  }
+
+  .section-light h2,
+  .section-light h3,
+  .section-light .text-foreground {
+    color: hsl(0 0% 10%);
+  }
+
+  .section-light p,
+  .section-light span:not(.text-primary),
+  .section-light .text-muted-foreground {
+    color: hsl(0 0% 35%);
+  }
+
+  .section-light .text-primary {
+    color: hsl(var(--primary));
+  }
+
+  .card-dashboard {
+    @apply bg-card border border-border rounded-2xl p-6;
+  }
+
+  .badge-earned {
+    @apply inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium bg-primary text-primary-foreground;
+  }
+
+  .animate-slide-up {
+    animation: slideUp 0.6s ease-out forwards;
+  }
+}
+
+@layer utilities {
+  /* Clean, theme-aware compatibility for legacy light surfaces. */
+  .bg-white { background-color: hsl(var(--card)); color: hsl(var(--card-foreground)); }
+
+  .bg-white .text-white,
+  .bg-white.text-white,
+  .bg-white .text-black,
+  .bg-white.text-black,
+  .text-white.bg-white,
+  .text-black.bg-white {
+    color: hsl(var(--card-foreground));
+  }
+
+  .bg-white .border-gray-200,
+  .bg-white .border-gray-300 {
+    border-color: hsl(var(--border));
+  }
+
+  /* Legacy typo kept visually safe across older screens. */
+  .text-foreground-foreground {
+    color: hsl(var(--primary-foreground));
+  }
+
+  .bg-foreground .text-foreground-foreground,
+  .bg-primary .text-foreground-foreground {
+    color: hsl(var(--primary-foreground));
+  }
+
+  /* Gold identity accent for iconography and small visual markers. */
+  .text-brand-gold,
+  .lucide.text-primary,
+  svg.text-primary {
+    color: hsl(var(--brand-gold));
+  }
+
+  .bg-brand-gold {
+    background-color: hsl(var(--brand-gold));
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .animate-bounce-in {
+    animation: bounceIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+  }
+
+  .animate-scale-in {
+    animation: scaleIn 0.3s ease-out forwards;
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 0.3s ease-out forwards;
+  }
+
+  .animate-slide-in-right {
+    animation: slideInRight 0.3s ease-out forwards;
+  }
+
+  .animate-pulse-subtle {
+    animation: pulseSubtle 3s ease-in-out infinite;
+  }
+
+  /* Safe-area for iOS */
+  .safe-area-inset-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes bounceIn {
+  0% { transform: scale(0); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes scaleIn {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(20px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes pulseSubtle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+@keyframes confetti {
+  0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+  100% { transform: translateY(-100px) rotate(720deg) scale(0); opacity: 0; }
+}
+
+.animate-confetti {
+  animation: confetti 1s ease-out forwards;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--background));
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground));
+}
+
+/* HowItWorks icon animations */
+@keyframes iconBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes iconSwing {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+@keyframes iconPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+@keyframes iconFloat {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(2px, -2px); }
+}
+@keyframes iconSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes arrowSlide {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+}
+@keyframes scoreGlow {
+  0% { transform: scale(1); filter: drop-shadow(0 0 0 transparent); }
+  50% { transform: scale(1.03); filter: drop-shadow(0 0 16px var(--glow-color, hsl(14 100% 62%))); }
+  100% { transform: scale(1); filter: drop-shadow(0 0 0 transparent); }
+}
+@keyframes confettiFall {
+  0% { opacity: 1; transform: translateY(0) translateX(0) rotate(0deg); }
+  20% { opacity: 1; transform: translateY(-18px) translateX(var(--x-drift, 0px)) rotate(90deg); }
+  100% { opacity: 0; transform: translateY(55px) translateX(var(--x-drift, 0px)) rotate(270deg); }
+}
+.animate-scoreGlow {
+  animation: scoreGlow 800ms ease-in-out;
+}
+
+/* ============================================
+   Quiz Renascer — escopo isolado (.quiz-renascer)
+   Paleta dourada + tipografia serif premium.
+   Não afeta resto do app.
+   ============================================ */
+.quiz-renascer {
+  --background: 0 0% 4%;
+  --foreground: 40 10% 92%;
+  --card: 0 0% 7%;
+  --card-foreground: 40 10% 92%;
+  --popover: 0 0% 7%;
+  --popover-foreground: 40 10% 92%;
+  --primary: 14 100% 62%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 0 0% 12%;
+  --secondary-foreground: 40 10% 92%;
+  --muted: 0 0% 15%;
+  --muted-foreground: 0 0% 55%;
+  --accent: 14 100% 62%;
+  --accent-foreground: 0 0% 100%;
+  --border: 0 0% 16%;
+  --input: 0 0% 16%;
+  --ring: 14 100% 62%;
+  --radius: 2px;
+  font-family: 'Inter', sans-serif;
+}
+
+.quiz-renascer .font-serif-display {
+  font-family: 'Cormorant Garamond', serif;
+}
+
+.quiz-renascer .eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.35em;
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: hsl(var(--primary));
+}
+
+@keyframes quizPulseSubtle {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}
+.quiz-renascer .animate-pulse-subtle {
+  animation: quizPulseSubtle 2.5s ease-in-out infinite;
+}
+
+@keyframes quizFadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.quiz-renascer .animate-fade-in-up {
+  animation: quizFadeInUp 0.5s ease-out forwards;
+}
+
+/* ============================================================
+ * LANDING PREMIUM — namespace .lp-root (isolated tokens & utilities)
+ * ============================================================ */
+/* Fraunces + Inter Tight are loaded with a <link> in src/routes/__root.tsx head(). */
+
+.lp-root {
+  --lp-bg: #0B0B0B;
+  --lp-surface: #161616;
+  --lp-text: #F5F5F5;
+  --lp-muted: #A7A7A7;
+  --lp-accent: #FFFFFF;
+  font-family: 'Inter Tight', 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.01em;
+}
+.lp-root .lp-display { font-family: 'Fraunces', 'Times New Roman', serif; font-weight: 400; font-feature-settings: 'ss01'; }
+.lp-root .lp-body { font-family: 'Inter Tight', 'Inter', system-ui, sans-serif; font-weight: 300; }
+.lp-root .lp-mono { font-family: 'Space Mono', ui-monospace, monospace; font-weight: 400; }
+.lp-root .lp-text { color: var(--lp-text); }
+.lp-root .lp-muted { color: var(--lp-muted); }
+.lp-root .lp-accent { color: var(--lp-accent); }
+.lp-root .lp-accent-bg { background-color: var(--lp-accent); }
+
+.lp-root .lp-btn-primary {
+  display: inline-block;
+  background: var(--lp-accent);
+  color: #000;
+  padding: 18px 32px;
+  border: 1px solid var(--lp-accent);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  text-align: center;
+  white-space: nowrap;
+}
+.lp-root .lp-btn-primary:hover {
+  background: transparent;
+  color: var(--lp-accent);
+  transform: translateY(-1px);
+  box-shadow: 0 16px 40px -12px rgba(255,255,255,0.2);
+}
+.lp-root .lp-btn-ghost {
+  display: inline-block;
+  background: transparent;
+  color: var(--lp-muted);
+  padding: 18px 32px;
+  border: 1px solid rgba(167,167,167,0.25);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  text-align: center;
+  white-space: nowrap;
+}
+.lp-root .lp-btn-ghost:hover {
+  color: var(--lp-text);
+  border-color: var(--lp-text);
+}
+
+.lp-root .lp-plan {
+  background: linear-gradient(160deg, rgba(22,22,22,0.6), rgba(11,11,11,0.4));
+  border: 1px solid rgba(167,167,167,0.1);
+  backdrop-filter: blur(20px);
+}
+.lp-root .lp-plan:hover { border-color: rgba(167,167,167,0.25); }
+.lp-root .lp-plan-featured {
+  background: linear-gradient(160deg, rgba(22,22,22,0.9), rgba(11,11,11,0.7));
+  border: 1px solid rgba(255,90,31,0.4);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 30px 80px -20px rgba(255,255,255,0.1), inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.lp-root .lp-plan-featured:hover { border-color: var(--lp-accent); }
+
+@keyframes lpFadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.lp-root .lp-fade-up {
+  animation: lpFadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.lp-root *::selection { background: var(--lp-accent); color: #000; }
+
+/* GabrielBau Branding */
+.text-gradient {
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: inherit !important;
+}
+
+/* ============================================================
+ * GABRIEL BAÚ CONSULTORIA — Design System (app interno)
+ * Superfícies discretas, respiro amplo, acento bronze sutil.
+ * ============================================================ */
+@layer components {
+  .eyebrow-label {
+    @apply text-[11px] uppercase tracking-[0.22em] text-muted-foreground font-medium;
+  }
+
+  .display-title {
+    font-family: 'Fraunces', serif;
+    @apply text-3xl md:text-[2.5rem] leading-[1.1] tracking-tight text-foreground font-normal;
+  }
+
+  .surface {
+    @apply rounded-xl border border-border/70 bg-card;
+  }
+
+  .surface-quiet {
+    @apply rounded-xl border border-border/50 bg-secondary/40;
+  }
+
+  .surface-hover {
+    @apply transition-colors duration-200 ease-out hover:border-primary/35;
+  }
+
+  /* Microinterações discretas: 180-250ms, sem glow/bounce */
+  .interactive-soft {
+    @apply transition-all duration-200 ease-out hover:border-primary/30 hover:bg-secondary/40;
+  }
+
+  .progress-smooth {
+    transition: width 220ms cubic-bezier(0.33, 1, 0.68, 1);
+  }
+
+
+  .section-block {
+    @apply space-y-4 md:space-y-5;
+  }
+
+  .section-title {
+    font-family: 'Fraunces', serif;
+    @apply text-xl md:text-2xl text-foreground font-normal tracking-tight;
+  }
+
+  .hairline {
+    @apply h-px w-full bg-border/70;
+  }
+
+  .metric-value {
+    font-family: 'Fraunces', serif;
+    @apply text-2xl md:text-3xl text-foreground font-normal tabular-nums;
+  }
+
+  .metric-label {
+    @apply text-[11px] uppercase tracking-[0.18em] text-muted-foreground;
+  }
+}
+
+@layer utilities {
+  .text-accent-bronze { color: hsl(var(--brand-gold)); }
+  .border-bronze { border-color: hsl(var(--brand-gold) / 0.35); }
+}

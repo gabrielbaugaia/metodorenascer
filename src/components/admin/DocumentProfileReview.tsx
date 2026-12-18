@@ -22,7 +22,8 @@ export function DocumentProfileReview({ data, reviewedProfile, summary, date, ap
       setSaving(true); await onApply(selectedDate, patch);
     } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível aplicar os dados"); }
     finally { setSaving(false); }
-  };
+  return undefined;
+};
   return <div className="space-y-4 border-t pt-4">
     {rows.length > 0 && <details><summary className="cursor-pointer text-sm font-medium">Valores extraídos ({rows.length})</summary><dl className="mt-3 space-y-2 text-sm">{rows.map((r, i) => <div key={i} className="break-words"><dt className="text-muted-foreground">{r.name}</dt><dd>{r.value} {r.unit}</dd></div>)}</dl></details>}
     <p className="text-sm font-medium">{applied ? "Dados aplicados ao cadastro" : "Dados para o cadastro"}</p>

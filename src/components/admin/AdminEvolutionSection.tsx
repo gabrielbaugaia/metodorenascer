@@ -126,7 +126,7 @@ export function AdminEvolutionSection({
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      setCheckins(data || []);
+      setCheckins((data || []) as unknown as CheckIn[]);
 
       // Hydrate photos
       if (data && data.length > 0) {

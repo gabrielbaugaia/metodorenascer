@@ -25,7 +25,7 @@ function resolveSource(source: string | null | undefined): SourceType {
   return "indisponivel";
 }
 
-function SourceBadge({ source, subtitle }: { source: SourceType; subtitle?: string }) {
+function SourceBadge({ source, subtitle }: { source: SourceType; subtitle?: string | undefined }) {
   const labels: Record<SourceType, string> = {
     manual: "manual",
     auto: "automático",
@@ -48,12 +48,12 @@ function MetricCard({ icon: Icon, label, value, unit, color, source, subtitle, e
   icon: React.ElementType;
   label: string;
   value: string | number;
-  unit?: string;
+  unit?: string | undefined;
   color: string;
-  source?: SourceType;
-  subtitle?: string;
-  emptyValue?: boolean;
-  onClick?: () => void;
+  source?: SourceType | undefined;
+  subtitle?: string | undefined;
+  emptyValue?: boolean | undefined;
+  onClick?: (() => void) | undefined;
 }) {
   const isClickable = !!onClick && !emptyValue;
   return (
@@ -276,7 +276,7 @@ export function HealthDashboardTab({ todayData, dailyData, formatSleep, onConnec
                     <div>
                       <p className="text-xs text-muted-foreground">VFC (HRV)</p>
                       <p className="text-lg font-bold">
-                        {hrvValues[0].toFixed(0)} <span className="text-xs font-normal text-muted-foreground">ms</span>
+                        {hrvValues[0]!.toFixed(0)} <span className="text-xs font-normal text-muted-foreground">ms</span>
                       </p>
                       <p className="text-[10px] text-muted-foreground">
                         7d: {avg(hrvValues)} · 21d: {avg(hrvValues21d) ?? "—"} ms
@@ -341,7 +341,7 @@ export function HealthDashboardTab({ todayData, dailyData, formatSleep, onConnec
                     <div>
                       <p className="text-xs text-muted-foreground">VFC ao Dormir</p>
                       <p className="text-lg font-bold">
-                        {sleepingHrvValues[0].toFixed(0)} <span className="text-xs font-normal text-muted-foreground">ms</span>
+                        {sleepingHrvValues[0]!.toFixed(0)} <span className="text-xs font-normal text-muted-foreground">ms</span>
                       </p>
                       <p className="text-[10px] text-muted-foreground">
                         7d: {avg(sleepingHrvValues)} · 21d: {avg(sleepingHrvValues21d) ?? "—"} ms

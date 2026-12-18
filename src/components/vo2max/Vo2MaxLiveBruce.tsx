@@ -67,13 +67,13 @@ export function Vo2MaxLiveBruce({ onFinish, onBack }: Props) {
   // Detecta virada de estágio → feedback
   useEffect(() => {
     if (session.status !== "running") return;
-    if (stage.e !== lastStageRef.current && lastStageRef.current !== 0) {
+    if (stage!.e !== lastStageRef.current && lastStageRef.current !== 0) {
       beepDouble();
       vibrate([200, 100, 200]);
       setPulseKey((k) => k + 1);
     }
-    lastStageRef.current = stage.e;
-  }, [stage.e, session.status]);
+    lastStageRef.current = stage!.e;
+  }, [stage!.e, session.status]);
 
   // Wake lock + cleanup
   useEffect(() => {
@@ -99,7 +99,7 @@ export function Vo2MaxLiveBruce({ onFinish, onBack }: Props) {
     vibrate([300, 150, 300, 150, 500]);
     onFinish({
       total_minutes: total / 60,
-      estagio_max: stage.e,
+      estagio_max: stage!.e,
       pausas: session.pauses,
     });
   };
@@ -155,10 +155,10 @@ export function Vo2MaxLiveBruce({ onFinish, onBack }: Props) {
           Estágio Atual
         </p>
         <p className="text-4xl font-black text-foreground mt-1">
-          {stage.e}
+          {stage!.e}
         </p>
         <p className="text-sm font-medium text-foreground mt-1">
-          {stage.v.toFixed(1)} km/h · inclinação {stage.i}%
+          {stage!.v.toFixed(1)} km/h · inclinação {stage!.i}%
         </p>
       </div>
 
@@ -185,7 +185,7 @@ export function Vo2MaxLiveBruce({ onFinish, onBack }: Props) {
       {/* Progresso estágio atual */}
       <div className="space-y-1.5">
         <div className="flex justify-between text-[11px] text-muted-foreground">
-          <span>Progresso do estágio {stage.e}</span>
+          <span>Progresso do estágio {stage!.e}</span>
           <span className="tabular-nums">
             {formatClock(elapsedInStage)} / 03:00
           </span>

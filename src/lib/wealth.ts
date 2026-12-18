@@ -109,10 +109,10 @@ export function allocateExact(totalCents: number, percentagesBps: number[]): num
   const raw = percentagesBps.map((bps) => totalCents * bps / 10000);
   const allocated = raw.map(Math.floor);
   let remainder = totalCents - allocated.reduce((total, value) => total + value, 0);
-  const order = raw.map((value, index) => ({ index, fraction: value - allocated[index] }))
+  const order = raw.map((value, index) => ({ index, fraction: value - allocated[index]! }))
     .sort((a, b) => b.fraction - a.fraction || a.index - b.index);
   for (let index = 0; remainder > 0; index = (index + 1) % order.length) {
-    allocated[order[index].index] += 1;
+    allocated[order[index]!.index]! += 1;
     remainder -= 1;
   }
   return allocated;
@@ -210,9 +210,9 @@ export function calculateWealthMonth({
     const spent = expenses.filter((expense) => expense.wealth_category === category && inMonth(expense.actual_date, month)).reduce((total, expense) => total + (expense.actual_cents ?? 0), 0);
     const balance = balanceAt(category, settings, movements, expenses, nextMonth);
     const target = settings?.target_cents ?? (category === "emergency" ? DEFAULT_EMERGENCY_TARGET_CENTS : null);
-    categories[category] = { referenceTarget: reference[index], suggested: suggested[index], deposits, withdrawals, spent, balance, target };
+    categories[category] = { referenceTarget: reference[index]!, suggested: suggested[index]!, deposits, withdrawals, spent, balance, target };
     totalRealBalance += balance;
-    if (spent > reference[index]) alerts.push(`${label}: despesas pagas acima da meta de referência em ${formatBRL(spent - reference[index])}.`);
+    if (spent > reference[index]!) alerts.push(`${label}: despesas pagas acima da meta de referência em ${formatBRL(spent - reference[index]!)}.`);
     if (balance < 0) alerts.push(`${label}: saldo real negativo; revise aportes, retiradas ou despesas vinculadas.`);
   });
 

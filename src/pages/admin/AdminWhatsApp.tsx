@@ -1,3 +1,4 @@
+import { uniqueChannelName } from "@/lib/realtimeChannel";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ClientLayout } from "@/components/layout/ClientLayout";
@@ -145,7 +146,7 @@ export default function AdminWhatsApp() {
   // Realtime
   useEffect(() => {
     const channel = supabase
-      .channel("wa-admin")
+      .channel(uniqueChannelName("wa-admin"))
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "whatsapp_messages" },
@@ -253,7 +254,7 @@ export default function AdminWhatsApp() {
                                 {c.display_name || c.phone_e164}
                               </p>
                               {c.unread && (
-                                <span className="w-2 h-2 rounded-full bg-foreground flex-shrink-0" />
+                                <span className="w-2 h-2 rounded-full bg-foreground shrink-0" />
                               )}
                             </div>
                             <p className="text-xs text-muted-foreground truncate mt-0.5">

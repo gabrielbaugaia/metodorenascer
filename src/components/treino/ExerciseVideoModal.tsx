@@ -20,8 +20,8 @@ interface Exercise {
   sets: number;
   reps: string;
   rest: string;
-  videoUrl?: string;
-  tips?: string;
+  videoUrl?: string | undefined;
+  tips?: string | undefined;
 }
 
 interface SetLog {
@@ -90,7 +90,7 @@ export function ExerciseVideoModal({
   useEffect(() => {
     if (!sessionActive || !exercise) return;
     const lastInSession = completedSets.length > 0
-      ? completedSets[completedSets.length - 1].weightKg
+      ? completedSets[completedSets.length - 1]!.weightKg
       : lastWeight;
     setInputWeight(String(lastInSession || 0));
     setInputReps(String(defaultReps));

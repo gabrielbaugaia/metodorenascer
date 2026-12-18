@@ -149,9 +149,9 @@ export function PrescriptionShadowMode() {
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
               <div className="grid gap-2 sm:grid-cols-3">
-                <div><span className="text-muted-foreground">Confiança: </span>{result.plan.confidence}</div>
-                <div><span className="text-muted-foreground">Frequência sugerida: </span>{result.plan.weeklyFrequency}x/semana</div>
-                <div><span className="text-muted-foreground">Séries diretas/semana: </span>{result.plan.totalDirectSets}</div>
+                <div><span className="text-muted-foreground">Confiança: </span>{result.plan["confidence"]}</div>
+                <div><span className="text-muted-foreground">Frequência sugerida: </span>{result.plan["weeklyFrequency"]}x/semana</div>
+                <div><span className="text-muted-foreground">Séries diretas/semana: </span>{result.plan["totalDirectSets"]}</div>
               </div>
               {result.currentProtocol && (
                 <p className="text-xs text-muted-foreground">
@@ -164,11 +164,11 @@ export function PrescriptionShadowMode() {
                   {result.gate.reasons.map((r, i) => <li key={i}>{r}</li>)}
                 </ul>
               )}
-              {Array.isArray(result.plan.overridesApplied) && result.plan.overridesApplied.length > 0 && (
+              {Array.isArray(result.plan["overridesApplied"]) && result.plan["overridesApplied"].length > 0 && (
                 <div className="rounded-lg border border-brand-gold/30 bg-brand-gold/5 p-3">
                   <p className="text-xs uppercase tracking-wide text-brand-gold mb-1">Decisões humanas aplicadas</p>
                   <ul className="list-disc pl-5 space-y-1 text-muted-foreground text-xs">
-                    {result.plan.overridesApplied.map((o: string, i: number) => <li key={i}>{o}</li>)}
+                    {result.plan["overridesApplied"].map((o: string, i: number) => <li key={i}>{o}</li>)}
                   </ul>
                 </div>
               )}

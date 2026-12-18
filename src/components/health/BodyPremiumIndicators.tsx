@@ -45,7 +45,7 @@ export function BodyPremiumIndicators({ userId }: Props) {
       for (let i = 0; i < 7; i++) {
         const d = new Date();
         d.setDate(d.getDate() - (6 - i));
-        map.set(d.toISOString().split("T")[0], {});
+        map.set(d.toISOString().split("T")[0]!, {});
       }
 
       // Manual first (lower priority)

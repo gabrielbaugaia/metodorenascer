@@ -47,7 +47,7 @@ const fmt = (n: number) => (Math.round(n * 100) / 100).toLocaleString("pt-BR");
 
 export function parseConcentration(reference: string | null | undefined): string {
   const match = (reference ?? "").match(/(\d+(?:[.,]\d+)?)\s*mg\s*\/\s*ml/i);
-  return match ? match[1].replace(",", ".") : "";
+  return match ? match[1]!.replace(",", ".") : "";
 }
 
 export type DoseSummary = { mlPerWeek: number | null; mlPerApplication: number | null; totalMl: number | null; vials: number | null; ampoules: number | null };

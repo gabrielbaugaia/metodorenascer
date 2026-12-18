@@ -45,16 +45,16 @@ function parseRestToSeconds(rest: string): number {
   // "1:30" format
   const colonMatch = trimmed.match(/^(\d+):(\d+)$/);
   if (colonMatch) {
-    return parseInt(colonMatch[1]) * 60 + parseInt(colonMatch[2]);
+    return parseInt(colonMatch[1]!) * 60 + parseInt(colonMatch[2]!);
   }
 
   // "2min" or "2 min"
   const minMatch = trimmed.match(/^(\d+)\s*min/);
-  if (minMatch) return parseInt(minMatch[1]) * 60;
+  if (minMatch) return parseInt(minMatch[1]!) * 60;
 
   // "60s" or "60"
   const secMatch = trimmed.match(/^(\d+)\s*s?$/);
-  if (secMatch) return parseInt(secMatch[1]);
+  if (secMatch) return parseInt(secMatch[1]!);
 
   return 60;
 }

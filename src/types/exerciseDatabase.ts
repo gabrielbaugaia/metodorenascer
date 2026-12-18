@@ -155,7 +155,7 @@ export function getMuscleGroupsFromExercise(exercise: ExerciseFromDb): string[] 
 
 // Legacy function for backwards compatibility - returns first group only
 export function getMuscleGroupFromExercise(exercise: ExerciseFromDb): string {
-  return getMuscleGroupsFromExercise(exercise)[0];
+  return getMuscleGroupsFromExercise(exercise)[0]!;
 }
 
 // GIF base URL - uses configurable API or default ExerciseDB

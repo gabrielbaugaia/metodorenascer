@@ -368,7 +368,7 @@ export function MuscleGroupModal({
   const content = (
     <div className="flex flex-col h-full overflow-hidden">
       <Tabs defaultValue="active" className="flex-1 flex flex-col min-h-0 overflow-hidden">
-        <TabsList className="grid w-full grid-cols-3 mb-4 flex-shrink-0">
+        <TabsList className="grid w-full grid-cols-3 mb-4 shrink-0">
           <TabsTrigger value="active" className="flex items-center gap-1">
             <CheckCircle className="h-3 w-3" />
             <span className="hidden sm:inline">Ativos</span>
@@ -407,7 +407,7 @@ export function MuscleGroupModal({
         </div>
       </Tabs>
 
-      <div className="flex flex-col sm:flex-row gap-2 mt-4 pt-4 border-t flex-shrink-0">
+      <div className="flex flex-col sm:flex-row gap-2 mt-4 pt-4 border-t shrink-0">
         <Button
           variant="outline"
           onClick={() => {
@@ -459,7 +459,7 @@ export function MuscleGroupModal({
     return (
       <Drawer open={open} onOpenChange={onClose}>
         <DrawerContent className="h-[90vh] flex flex-col">
-          <DrawerHeader className="pb-2 flex-shrink-0">
+          <DrawerHeader className="pb-2 shrink-0">
             <DrawerTitle className="flex items-center gap-2">
               {group}
               <Badge variant="outline">{groupGifs.length} exercícios</Badge>
@@ -476,7 +476,7 @@ export function MuscleGroupModal({
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl h-[85vh] !grid grid-rows-[auto_1fr] overflow-hidden">
-        <DialogHeader className="flex-shrink-0">
+        <DialogHeader className="shrink-0">
           <DialogTitle className="flex items-center gap-2">
             GIFs de {group}
             <Badge variant="outline">{groupGifs.length} exercícios</Badge>

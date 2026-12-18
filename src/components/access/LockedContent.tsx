@@ -115,7 +115,7 @@ function UpgradePrompt({ module, isTrialing, trialDaysLeft, onClick }: UpgradePr
 
 interface LockedOverlayProps {
   module: ModuleName;
-  message?: string;
+  message?: string | undefined;
   onClick: () => void;
 }
 

@@ -59,7 +59,7 @@ export function useAchievements() {
 
       if (types) setAchievements(types);
       if (userAch) {
-        setUserAchievements(userAch);
+        setUserAchievements(userAch as unknown as UserAchievement[]);
         // Calculate total points
         const points = userAch.reduce((sum, ua) => {
           const ach = types?.find(a => a.id === ua.achievement_id);
@@ -98,9 +98,9 @@ export function useAchievements() {
           user_id: user.id,
           current_streak: 1,
           longest_streak: 1,
-          last_activity_date: today,
+          last_activity_date: today ?? null,
         });
-        setStreak({ current_streak: 1, longest_streak: 1, last_activity_date: today });
+        setStreak({ current_streak: 1, longest_streak: 1, last_activity_date: today! });
       } else {
         const lastDate = existing.last_activity_date;
         
@@ -126,7 +126,7 @@ export function useAchievements() {
           .update({
             current_streak: newStreak,
             longest_streak: newLongest,
-            last_activity_date: today,
+            last_activity_date: today ?? null,
             updated_at: new Date().toISOString(),
           })
           .eq("user_id", user.id);
@@ -134,7 +134,7 @@ export function useAchievements() {
         setStreak({
           current_streak: newStreak,
           longest_streak: newLongest,
-          last_activity_date: today,
+          last_activity_date: today!,
         });
 
         // Check for streak achievements

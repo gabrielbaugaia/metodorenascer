@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { ClientLayout } from "@/components/layout/ClientLayout";
 import {
@@ -99,7 +99,7 @@ export default function AdminBlog() {
       if (postsResult.error) throw postsResult.error;
       if (leadsResult.error) throw leadsResult.error;
 
-      setPosts(postsResult.data || []);
+      setPosts((postsResult.data || []) as unknown as BlogPost[]);
       setLeads(leadsResult.data || []);
     } catch (error) {
       console.error('Error fetching data:', error);

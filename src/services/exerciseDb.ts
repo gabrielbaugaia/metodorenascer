@@ -396,8 +396,8 @@ export async function searchExercise(exerciseName: string): Promise<ExerciseDbEx
     
     if (data.success && data.data.exercises.length > 0) {
       const exercise = data.data.exercises[0];
-      exerciseCache.set(cacheKey, exercise);
-      return exercise;
+      exerciseCache.set(cacheKey, exercise!);
+      return exercise!;
     }
     
     // Try with first two words if full search failed
@@ -416,8 +416,8 @@ export async function searchExercise(exerciseName: string): Promise<ExerciseDbEx
         const fallbackData: SearchResponse = await fallbackResponse.json();
         if (fallbackData.success && fallbackData.data.exercises.length > 0) {
           const exercise = fallbackData.data.exercises[0];
-          exerciseCache.set(cacheKey, exercise);
-          return exercise;
+          exerciseCache.set(cacheKey, exercise!);
+          return exercise!;
         }
       }
     }

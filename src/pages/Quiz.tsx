@@ -1,5 +1,6 @@
+import type { TablesUpdate } from "@/integrations/supabase/types";
 import { useState, useCallback, useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import gabrielBauPhoto from "@/assets/gabriel-bau-quiz.jpeg";
 import { Check, ChevronRight, Shield, Award, Activity, Brain, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -146,9 +147,9 @@ const Quiz = () => {
       const quizAnswers: Record<string, { question: string; answer: string; score: number }> = {};
       answers.forEach((score, i) => {
         const q = questions[i];
-        const opt = q.options.find((o) => o.score === score);
-        quizAnswers[q.key] = {
-          question: q.question,
+        const opt = q!.options.find((o) => o.score === score);
+        quizAnswers[q!.key] = {
+          question: q!.question,
           answer: opt?.text ?? "",
           score,
         };
@@ -185,10 +186,10 @@ const Quiz = () => {
     async (status: "viewed_offer" | "clicked_checkout") => {
       if (!leadId) return;
       const patch: Record<string, unknown> = { status };
-      if (status === "viewed_offer") patch.viewed_offer_at = new Date().toISOString();
-      if (status === "clicked_checkout") patch.clicked_checkout_at = new Date().toISOString();
+      if (status === "viewed_offer") patch["viewed_offer_at"] = new Date().toISOString();
+      if (status === "clicked_checkout") patch["clicked_checkout_at"] = new Date().toISOString();
       try {
-        await supabase.from("quiz_leads").update(patch).eq("id", leadId);
+        await supabase.from("quiz_leads").update(patch as TablesUpdate<"quiz_leads">).eq("id", leadId);
       } catch (err) {
         console.warn("Lead status update failed (non-blocking):", err);
       }
@@ -264,11 +265,11 @@ const Quiz = () => {
             </div>
 
             <h2 className="font-serif-display text-[clamp(1.4rem,4vw,2rem)] font-light leading-tight mb-8">
-              {questions[step - 1].question}
+              {questions[step - 1]!.question}
             </h2>
 
             <div className="flex flex-col gap-3">
-              {questions[step - 1].options.map((opt, i) => (
+              {questions[step - 1]!.options.map((opt, i) => (
                 <button
                   key={i}
                   onClick={() => handleAnswer(opt.score)}
@@ -362,7 +363,7 @@ const Quiz = () => {
                 disabled={submitting}
                 maxLength={100}
                 autoComplete="name"
-                className="w-full border border-border bg-card px-4 py-3.5 rounded-sm text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-foreground transition-colors"
+                className="w-full border border-border bg-card px-4 py-3.5 rounded-sm text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-foreground transition-colors"
               />
               <input
                 type="email"
@@ -373,7 +374,7 @@ const Quiz = () => {
                 maxLength={200}
                 autoComplete="email"
                 inputMode="email"
-                className="w-full border border-border bg-card px-4 py-3.5 rounded-sm text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-foreground transition-colors"
+                className="w-full border border-border bg-card px-4 py-3.5 rounded-sm text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-foreground transition-colors"
               />
               <input
                 type="tel"
@@ -384,7 +385,7 @@ const Quiz = () => {
                 maxLength={20}
                 autoComplete="tel"
                 inputMode="tel"
-                className="w-full border border-border bg-card px-4 py-3.5 rounded-sm text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-foreground transition-colors"
+                className="w-full border border-border bg-card px-4 py-3.5 rounded-sm text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-foreground transition-colors"
               />
 
               <button

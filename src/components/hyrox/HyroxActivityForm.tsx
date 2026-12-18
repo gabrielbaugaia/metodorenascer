@@ -86,10 +86,10 @@ export function HyroxActivityForm({
           discomfort: form.discomfort,
           notes: form.notes,
           station_notes: form.station_notes,
-          set_entries: entries as unknown as Json,
+          set_entries: entries as unknown as NonNullable<Json>,
           station_entries: (activity.kind === "hyrox"
             ? stations.filter((x) => x.time_s || x.distance_m || x.reps || x.load_kg || x.pauses)
-            : []) as unknown as Json,
+            : []) as unknown as NonNullable<Json>,
         })
         .eq("id", activity.id);
       if (error) throw error;
@@ -143,7 +143,7 @@ export function HyroxActivityForm({
     >
       <DialogContent className="max-w-3xl max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{workout?.name ?? kindLabel[activity.kind]}</DialogTitle>
+          <DialogTitle>{workout?.name ?? kindLabel[activity.kind as keyof typeof kindLabel]}</DialogTitle>
         </DialogHeader>
         <div className="space-y-6">
           <div className="grid sm:grid-cols-3 gap-4">

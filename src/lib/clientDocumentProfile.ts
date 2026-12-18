@@ -28,7 +28,7 @@ export function documentDates(text: string): string[] {
 export function profileSuggestions(data: unknown, date: string): Partial<Record<ProfileField, string>> {
   const result: Partial<Record<ProfileField, string>> = {};
   for (const item of extractedValues(data)) {
-    const name = normalized(item.name.split(/[—–]/)[0]);
+    const name = normalized(item.name.split(/[—–]/)[0]!);
     const spec = documentProfileFields.find(f => f.match.test(name));
     if (!spec || !spec.units.some(u => u === normalized(item.unit))) continue;
     const dates = documentDates(item.name);
@@ -38,8 +38,8 @@ export function profileSuggestions(data: unknown, date: string): Partial<Record<
     const index = ordered.indexOf(date);
     if (dates.length && (index < 0 || parts.length !== ordered.length)) continue;
     const raw = dates.length ? parts[index] : parts.length === 1 ? parts[0] : "";
-    if (!/^\d+(?:[.,]\d+)?$/.test(raw)) continue;
-    let value = Number(raw.replace(",", "."));
+    if (!/^\d+(?:[.,]\d+)?$/.test(raw!)) continue;
+    let value = Number(raw!.replace(",", "."));
     if (spec.key === "height" && normalized(item.unit) === "m") value *= 100;
     if (value <= 0 || (spec.key === "height" && (value < 50 || value > 250))) continue;
     // Duplicate measurements require explicit review instead of choosing one.

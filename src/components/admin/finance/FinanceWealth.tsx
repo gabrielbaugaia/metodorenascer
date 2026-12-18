@@ -41,7 +41,7 @@ interface Props {
 type MovementDialogState = { open: boolean; category: WealthCategory; kind: WealthMovementKind; movement: WealthMovement | null };
 type CategoryDialogState = { open: boolean; category: WealthCategory };
 
-const inputClass = "flex h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const inputClass = "flex h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
 function WealthMetric({ label, value, detail, danger = false }: { label: string; value: number; detail: string; danger?: boolean }) {
   return <div className="min-w-0 bg-card p-4 sm:p-5"><p className="metric-label">{label}</p><p className={`mt-2 break-words text-xl font-semibold tabular-nums sm:text-2xl ${danger ? "text-destructive" : "text-foreground"}`}>{formatBRL(value)}</p><p className="mt-2 text-xs leading-relaxed text-muted-foreground">{detail}</p></div>;
@@ -120,7 +120,7 @@ export function FinanceWealth({ month, transactions, availableBalance, onChanged
     if (!user) return;
     const reference = parseCurrencyToCents(referenceIncome);
     const parsed = WEALTH_CATEGORIES.map(([category]) => parsePercentageToBps(percentages[category]));
-    if (reference === null || reference < 0 || parsed.some((value) => value === null || value < 0) || parsed.reduce((total, value) => total + (value ?? 0), 0) !== 10000) {
+    if (reference === null || reference < 0 || parsed.some((value) => value === null || value < 0) || parsed.reduce((total, value) => total! + (value ?? 0), 0) !== 10000) {
       toast.error("Informe a referência e percentuais válidos que somem exatamente 100%.");
       return;
     }
@@ -145,7 +145,8 @@ export function FinanceWealth({ month, transactions, availableBalance, onChanged
     if (reversionFailed) toast.error("A distribuição foi salva, mas não foi possível limitar a alteração a este mês.");
     else toast.success(scope === "single" ? "Distribuição aplicada somente a este mês." : "Distribuição aplicada deste mês em diante.");
     await load();
-  };
+  return undefined;
+};
 
   const openCategory = (category: WealthCategory) => {
     const settings = categorySettings.find((item) => item.category === category);
@@ -170,7 +171,8 @@ export function FinanceWealth({ month, transactions, availableBalance, onChanged
     toast.success("Saldo e meta atualizados.");
     setCategoryDialog((current) => ({ ...current, open: false }));
     await load();
-  };
+  return undefined;
+};
 
   const openMovement = (category: WealthCategory, kind: WealthMovementKind, movement: WealthMovement | null = null) => {
     setMovementKind(movement?.kind ?? kind);
@@ -203,7 +205,8 @@ export function FinanceWealth({ month, transactions, availableBalance, onChanged
     toast.success(movementKind === "deposit" ? "Aporte real registrado." : "Retirada registrada.");
     setMovementDialog((current) => ({ ...current, open: false, movement: null }));
     await load();
-  };
+  return undefined;
+};
 
   const confirmDeleteMovement = async () => {
     if (!deleteMovement) return;
@@ -214,14 +217,16 @@ export function FinanceWealth({ month, transactions, availableBalance, onChanged
     toast.success("Movimento excluído.");
     setDeleteMovement(null);
     await load();
-  };
+  return undefined;
+};
 
   const classifyExpense = async (id: string, category: string) => {
     const { error } = await supabase.from("finance_transactions").update({ wealth_category: category || null }).eq("id", id);
     if (error) return toast.error("Não foi possível classificar a despesa.");
     toast.success("Classificação atualizada sem duplicar a despesa.");
     await Promise.all([load(), onChanged()]);
-  };
+  return undefined;
+};
 
   if (loading) return <div className="flex justify-center py-24"><Loader2 className="h-7 w-7 animate-spin text-primary" /></div>;
 

@@ -30,7 +30,7 @@ export function AchievementsGrid({ achievements, userAchievements, totalPoints }
   // Group by category
   const groupedAchievements = achievements.reduce((acc, ach) => {
     if (!acc[ach.category]) acc[ach.category] = [];
-    acc[ach.category].push(ach);
+    acc[ach.category]!.push(ach);
     return acc;
   }, {} as Record<string, Achievement[]>);
 
@@ -45,7 +45,7 @@ export function AchievementsGrid({ achievements, userAchievements, totalPoints }
   return (
     <div className="space-y-6">
       {/* Points summary */}
-      <div className="flex items-center justify-between bg-card/50 backdrop-blur-sm border border-border/50 rounded-xl p-4">
+      <div className="flex items-center justify-between bg-card/50 backdrop-blur-xs border border-border/50 rounded-xl p-4">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-full bg-primary/20 flex items-center justify-center">
             <Trophy className="h-5 w-5 text-primary" />

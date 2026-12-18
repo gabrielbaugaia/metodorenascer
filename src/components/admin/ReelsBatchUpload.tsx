@@ -293,29 +293,29 @@ export function ReelsBatchUpload({ onUploaded }: ReelsBatchUploadProps) {
       const draft = targets[i];
       setBulkAi({ running: true, current: i + 1, total: targets.length });
       try {
-        updateDraft(draft.id, { status: "suggesting", error: undefined });
+        updateDraft(draft!.id, { status: "suggesting", error: undefined });
         // eslint-disable-next-line no-await-in-loop
-        const { frames } = await captureKeyFrames(draft.file);
+        const { frames } = await captureKeyFrames(draft!.file);
         // eslint-disable-next-line no-await-in-loop
         const { data, error } = await supabase.functions.invoke("reels-suggest-title", {
           body: {
             frames,
-            category: draft.category,
-            muscleGroups: draft.muscleGroups.length ? draft.muscleGroups : undefined,
+            category: draft!.category,
+            muscleGroups: draft!.muscleGroups.length ? draft!.muscleGroups : undefined,
           },
         });
         if (error) throw error;
         const result = data as AiResponse;
         if (result.title) {
-          updateDraft(draft.id, (prev) => applyAiResult(prev, result));
+          updateDraft(draft!.id, (prev) => applyAiResult(prev, result));
           ok++;
         } else {
-          updateDraft(draft.id, { status: "idle" });
+          updateDraft(draft!.id, { status: "idle" });
           fail++;
         }
       } catch (err) {
         console.error("bulk title err", err);
-        updateDraft(draft.id, { status: "idle", error: "IA falhou" });
+        updateDraft(draft!.id, { status: "idle", error: "IA falhou" });
         fail++;
       }
     }
@@ -337,35 +337,35 @@ export function ReelsBatchUpload({ onUploaded }: ReelsBatchUploadProps) {
       const draft = targets[i];
       setBulkDesc({ running: true, current: i + 1, total: targets.length });
       try {
-        updateDraft(draft.id, { status: "describing", error: undefined });
+        updateDraft(draft!.id, { status: "describing", error: undefined });
         // eslint-disable-next-line no-await-in-loop
-        const { frames } = await captureKeyFrames(draft.file);
+        const { frames } = await captureKeyFrames(draft!.file);
         // eslint-disable-next-line no-await-in-loop
         const { data, error } = await supabase.functions.invoke("reels-suggest-title", {
           body: {
             frames,
             mode: "description_only",
-            category: draft.category,
-            muscleGroups: draft.muscleGroups.length ? draft.muscleGroups : undefined,
-            currentTitle: draft.title || undefined,
+            category: draft!.category,
+            muscleGroups: draft!.muscleGroups.length ? draft!.muscleGroups : undefined,
+            currentTitle: draft!.title || undefined,
           },
         });
         if (error) throw error;
         const result = data as AiResponse;
         if (result.description) {
-          updateDraft(draft.id, (prev) => ({
+          updateDraft(draft!.id, (prev) => ({
             status: "idle",
             description: result.description!,
             showDescription: prev.showDescription || true,
           }));
           ok++;
         } else {
-          updateDraft(draft.id, { status: "idle" });
+          updateDraft(draft!.id, { status: "idle" });
           fail++;
         }
       } catch (err) {
         console.error("bulk description err", err);
-        updateDraft(draft.id, { status: "idle", error: "IA falhou" });
+        updateDraft(draft!.id, { status: "idle", error: "IA falhou" });
         fail++;
       }
     }

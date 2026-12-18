@@ -27,7 +27,7 @@ export type Schedule = {
   weekday: number;
   time: string;
   kind: "strength" | "running" | "hyrox";
-  workout_key?: string;
+  workout_key?: string | undefined;
 };
 export type ProgramConfig = {
   phases: { name: string; guidance: string }[];
@@ -37,9 +37,9 @@ export type ProgramConfig = {
   goal: string;
   external_notes: string;
   safety: string;
-  duration_days?: 30 | 60 | 90;
-  special_periods?: SpecialPeriod[];
-  trainer_guidance?: string;
+  duration_days?: 30 | 60 | 90 | undefined;
+  special_periods?: SpecialPeriod[] | undefined;
+  trainer_guidance?: string | undefined;
 };
 export type SpecialPeriod = {
   start: string;

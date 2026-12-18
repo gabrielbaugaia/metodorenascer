@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { 
   ArrowLeft, 
   Plus, 
@@ -112,11 +112,11 @@ export default function AdminCommercialPlans() {
 
       if (error) throw error;
       
-      setPlans(data?.map(p => ({
+      setPlans((data?.map(p => ({
         ...p,
         features: Array.isArray(p.features) ? p.features as string[] : [],
         modules_access: (p.modules_access as Record<string, string>) || {}
-      })) || []);
+      })) || []) as unknown as CommercialPlan[]);
     } catch (error) {
       console.error('Error fetching plans:', error);
       toast.error('Erro ao carregar planos');

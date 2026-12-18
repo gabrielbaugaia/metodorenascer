@@ -1,0 +1,370 @@
+{
+ "functions": [
+  {
+   "name": "admin-create-user",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "admin-delete-user",
+   "classification": "internal-only",
+   "signal": "called from 3 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "admin-reset-password",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "admin-update-email",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-mentor",
+   "classification": "custom response",
+   "signal": "streams the reply (text/event-stream); called from 1 src file — server-route candidate",
+   "outcome": "left"
+  },
+  {
+   "name": "analyze-body-composition",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "analyze-evolution",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "analyze-meal-photo",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "analyze-movement",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "asaas-checkout",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "asaas-manage",
+   "classification": "internal-only",
+   "signal": "called from 2 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "asaas-webhook",
+   "classification": "webhook receiver",
+   "signal": "validates the Asaas webhook token header; no src callers",
+   "outcome": "left"
+  },
+  {
+   "name": "audit-prescription",
+   "classification": "unknown",
+   "signal": "no src call sites and no signature signal",
+   "outcome": "left"
+  },
+  {
+   "name": "audit-treino",
+   "classification": "unknown",
+   "signal": "no src call sites and no signature signal",
+   "outcome": "left"
+  },
+  {
+   "name": "auth-email-hook",
+   "classification": "webhook receiver",
+   "signal": "auth email hook with signature verification; no src callers",
+   "outcome": "left"
+  },
+  {
+   "name": "check-free-expiration",
+   "classification": "cron target",
+   "signal": "scheduled-job shape (expiration sweep), no src callers; schedule lives in the database",
+   "outcome": "left"
+  },
+  {
+   "name": "check-protocol-renewal",
+   "classification": "cron target",
+   "signal": "scheduled-job shape (renewal sweep), no src callers; schedule lives in the database",
+   "outcome": "left"
+  },
+  {
+   "name": "check-subscription",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "check-user-activity",
+   "classification": "cron target",
+   "signal": "scheduled-job body, no src callers; schedule lives in the database",
+   "outcome": "left"
+  },
+  {
+   "name": "classify-behavior",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "clean-youtube-urls",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "cleanup-old-conversations",
+   "classification": "cron target",
+   "signal": "scheduled-job shape (cleanup sweep), no src callers; schedule lives in the database",
+   "outcome": "left"
+  },
+  {
+   "name": "complete-guest-checkout",
+   "classification": "unknown",
+   "signal": "no src call sites and no signature signal",
+   "outcome": "left"
+  },
+  {
+   "name": "compute-mental-wellness",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "compute-sis-score",
+   "classification": "internal-only",
+   "signal": "called from 4 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "create-checkout",
+   "classification": "internal-only",
+   "signal": "called from 3 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "customer-portal",
+   "classification": "internal-only",
+   "signal": "called from 2 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "extract-body-assessment",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "extract-fitness-data",
+   "classification": "internal-only",
+   "signal": "called from 4 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "finalize-checkout",
+   "classification": "unknown",
+   "signal": "no src call sites and no signature signal",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-blog-image",
+   "classification": "internal-only",
+   "signal": "called from 2 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-blog-post",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-protocol",
+   "classification": "internal-only",
+   "signal": "called from 4 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-recipe",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "health-sync",
+   "classification": "unknown",
+   "signal": "external caller: native connector app posts to the fixed URL (verify_jwt=false), besides src callers",
+   "outcome": "left"
+  },
+  {
+   "name": "mqo-analyze",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "mqo-generate-protocol",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "process-automated-messages",
+   "classification": "cron target",
+   "signal": "body handles scheduled/cron invocation (service-role caller); schedule lives in the database",
+   "outcome": "left"
+  },
+  {
+   "name": "process-gif-queue",
+   "classification": "cron target",
+   "signal": "body handles scheduled/cron invocation; schedule lives in the database",
+   "outcome": "left"
+  },
+  {
+   "name": "read-client-document",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "reels-suggest-title",
+   "classification": "internal-only",
+   "signal": "called from 3 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "search-exercise-gif",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "send-adaptive-push",
+   "classification": "cron target",
+   "signal": "scheduled-job body, no src callers; schedule lives in the database",
+   "outcome": "left"
+  },
+  {
+   "name": "send-invitation",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "send-password-reset",
+   "classification": "unknown",
+   "signal": "no src call sites and no signature signal",
+   "outcome": "left"
+  },
+  {
+   "name": "send-push",
+   "classification": "unknown",
+   "signal": "external callers: invoked by 3 other edge functions by URL, besides src callers",
+   "outcome": "left"
+  },
+  {
+   "name": "send-urgent-support-alert",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "send-welcome-credentials",
+   "classification": "unknown",
+   "signal": "external caller: invoked by another edge function by URL; no src callers",
+   "outcome": "left"
+  },
+  {
+   "name": "simulate-prescription",
+   "classification": "internal-only",
+   "signal": "called from 2 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "stripe-webhook",
+   "classification": "webhook receiver",
+   "signal": "verifies stripe-signature header; no src callers",
+   "outcome": "left"
+  },
+  {
+   "name": "submit-external-anamnese",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "suggest-exercise-name",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "sync-exercise-gifs",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "sync-stripe-subscription",
+   "classification": "cron target",
+   "signal": "body handles scheduled/cron invocation; schedule lives in the database",
+   "outcome": "left"
+  },
+  {
+   "name": "transcribe-manual-protocol",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "update-protocol-gifs",
+   "classification": "unknown",
+   "signal": "no src call sites and no signature signal",
+   "outcome": "left"
+  },
+  {
+   "name": "validate-body-photo",
+   "classification": "internal-only",
+   "signal": "called from 2 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "verify-admin",
+   "classification": "unknown",
+   "signal": "no src call sites and no signature signal",
+   "outcome": "left"
+  },
+  {
+   "name": "weekly-support-report",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-send",
+   "classification": "internal-only",
+   "signal": "called from 1 src file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-webhook",
+   "classification": "webhook receiver",
+   "signal": "verifies webhook signature/verify token; no src callers",
+   "outcome": "left"
+  }
+ ]
+}

@@ -1,5 +1,6 @@
+import { uniqueChannelName } from "@/lib/realtimeChannel";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdminCheck } from "@/hooks/useAdminCheck";
 import { supabase } from "@/integrations/supabase/client";
@@ -69,9 +70,9 @@ import { ptBR } from "date-fns/locale";
 interface Mensagem {
   role: string;
   content: string;
-  timestamp?: string;
-  editedAt?: string;
-  admin_name?: string;
+  timestamp?: string | undefined;
+  editedAt?: string | undefined;
+  admin_name?: string | undefined;
 }
 
 interface Conversa {
@@ -105,15 +106,15 @@ const getConversationStatus = (conversa: Conversa): ConversationStatus => {
   const lastUpdate = new Date(conversa.updated_at || conversa.created_at || Date.now());
   const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
   
-  if (lastMsg.role === 'admin') {
+  if (lastMsg!.role === 'admin') {
     return { label: 'Intervenção Admin', color: 'blue', icon: User };
   }
   
-  if (lastMsg.role === 'assistant') {
+  if (lastMsg!.role === 'assistant') {
     return { label: 'Resposta automática · Equipe GB', color: 'green', icon: CheckCircle2 };
   }
   
-  if (lastMsg.role === 'user') {
+  if (lastMsg!.role === 'user') {
     if (lastUpdate < fiveMinutesAgo) {
       return { label: 'Requer Intervenção', color: 'red', icon: AlertTriangle };
     }
@@ -181,7 +182,7 @@ export default function AdminSuporteChats() {
       
       // Subscribe to realtime updates
       const channel = supabase
-        .channel('admin-conversas')
+        .channel(uniqueChannelName('admin-conversas'))
         .on(
           'postgres_changes',
           {
@@ -199,7 +200,8 @@ export default function AdminSuporteChats() {
         supabase.removeChannel(channel);
       };
     }
-  }, [isAdmin]);
+  return undefined;
+}, [isAdmin]);
 
   const fetchConversas = async () => {
     try {
@@ -263,7 +265,7 @@ export default function AdminSuporteChats() {
       const { error } = await supabase
         .from("conversas")
         .update({ 
-          mensagens: updatedMensagens as unknown as Json,
+          mensagens: updatedMensagens as unknown as NonNullable<Json>,
           updated_at: new Date().toISOString(),
           status: 'admin_intervention'
         })
@@ -293,7 +295,7 @@ export default function AdminSuporteChats() {
     try {
       const updatedMensagens = [...selectedConversa.mensagens];
       updatedMensagens[editingMessage.index] = {
-        ...updatedMensagens[editingMessage.index],
+        ...updatedMensagens[editingMessage.index]!,
         content: editingMessage.content,
         editedAt: new Date().toISOString()
       };
@@ -301,7 +303,7 @@ export default function AdminSuporteChats() {
       const { error } = await supabase
         .from("conversas")
         .update({ 
-          mensagens: updatedMensagens as unknown as Json,
+          mensagens: updatedMensagens as unknown as NonNullable<Json>,
           updated_at: new Date().toISOString()
         })
         .eq("id", selectedConversa.id);
@@ -333,7 +335,7 @@ export default function AdminSuporteChats() {
       const { error } = await supabase
         .from("conversas")
         .update({ 
-          mensagens: updatedMensagens as unknown as Json,
+          mensagens: updatedMensagens as unknown as NonNullable<Json>,
           updated_at: new Date().toISOString()
         })
         .eq("id", selectedConversa.id);
@@ -386,7 +388,7 @@ export default function AdminSuporteChats() {
       const { error } = await supabase
         .from("conversas")
         .update({ 
-          mensagens: [] as unknown as Json,
+          mensagens: [] as unknown as NonNullable<Json>,
           updated_at: new Date().toISOString(),
           status: 'active'
         })
@@ -449,7 +451,7 @@ export default function AdminSuporteChats() {
         await supabase
           .from("conversas")
           .update({
-            mensagens: [...msgs, newMsg] as unknown as Json,
+            mensagens: [...msgs, newMsg] as unknown as NonNullable<Json>,
             updated_at: new Date().toISOString(),
             status: 'admin_intervention'
           })
@@ -460,7 +462,7 @@ export default function AdminSuporteChats() {
           .insert({
             user_id: selectedClient.id,
             tipo: "admin_direct",
-            mensagens: [newMsg] as unknown as Json,
+            mensagens: [newMsg] as unknown as NonNullable<Json>,
             status: "admin_intervention"
           });
       }
@@ -485,7 +487,7 @@ export default function AdminSuporteChats() {
       return "Sem mensagens";
     }
     const last = mensagens[mensagens.length - 1];
-    return last.content?.substring(0, 50) + (last.content?.length > 50 ? "..." : "") || "Sem conteúdo";
+    return last!.content?.substring(0, 50) + (last!.content?.length > 50 ? "..." : "") || "Sem conteúdo";
   };
 
   const getMessageCount = (mensagens: Conversa['mensagens']) => {
@@ -657,7 +659,7 @@ export default function AdminSuporteChats() {
                           <span>{getMessageCount(conversa.mensagens)} msgs</span>
                         </div>
                       </div>
-                      <ChevronRight className="h-5 w-5 text-muted-foreground flex-shrink-0 mt-1" />
+                      <ChevronRight className="h-5 w-5 text-muted-foreground shrink-0 mt-1" />
                     </div>
                   </div>
                 );
@@ -760,7 +762,7 @@ export default function AdminSuporteChats() {
                     variant="outline" 
                     size="sm" 
                     onClick={() => setConfirmClearSingle(true)}
-                    className="text-destructive hover:text-destructive flex-shrink-0"
+                    className="text-destructive hover:text-destructive shrink-0"
                   >
                     <Eraser className="h-4 w-4 md:mr-2" />
                     <span className="hidden md:inline">Limpar</span>
@@ -810,7 +812,7 @@ export default function AdminSuporteChats() {
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="absolute -right-2 -top-2 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity bg-background border shadow-sm"
+                              className="absolute -right-2 -top-2 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity bg-background border shadow-xs"
                             >
                               <MoreVertical className="h-3 w-3" />
                             </Button>

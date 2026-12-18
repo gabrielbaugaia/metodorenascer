@@ -11,7 +11,7 @@ interface Props {
   vo2: number;
   classification: Classification;
   testDate: string;
-  local?: string;
+  local?: string | undefined;
   onSave: () => void;
   onShowHistory: () => void;
   isSaving: boolean;

@@ -116,7 +116,7 @@ export function generateHormonalReportPdf({ profile, client, study, exams, table
   if (Object.values(study).some((value) => value.trim())) {
     section("Base de estudo e referências");
     for (const [title, value] of [["Tema", study.topic], ["Substância de referência (não é indicação)", study.substance], ["Notas de estudo", study.notes], ["Referências consultadas", study.references]]) {
-      if (value.trim()) { text(title, 10, true); text(value); }
+      if (value!.trim()) { text(title!, 10, true); text(value!); }
     }
   }
   section("Aviso e confidencialidade");

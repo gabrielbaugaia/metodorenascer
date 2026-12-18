@@ -27,7 +27,8 @@ export function AsaasSubscriptionCard() {
     if (error || data?.error) return toast.error("Não foi possível cancelar agora.");
     toast.success("Assinatura cancelada.");
     load();
-  };
+  return undefined;
+};
 
   const d = (v: string | null) => (v ? new Date(v + "T12:00:00").toLocaleDateString("pt-BR") : "—");
   return (

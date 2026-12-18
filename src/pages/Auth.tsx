@@ -1,6 +1,6 @@
 import logoGb from "@/assets/logo-gb.png.asset.json";
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdminCheck } from "@/hooks/useAdminCheck";
@@ -44,7 +44,7 @@ export default function Auth() {
     try {
       const validation = authSchema.safeParse({ email, password });
       if (!validation.success) {
-        toast.error(validation.error.errors[0].message);
+        toast.error(validation.error.errors[0]!.message);
         setLoading(false);
         return;
       }

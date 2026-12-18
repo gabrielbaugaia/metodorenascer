@@ -22,7 +22,7 @@ export function PostureLegend({ annotations }: { annotations: PostureAnnotation[
   </li>)}</ol>;
 }
 
-type Photo = { id: string; kind: string; url?: string };
+type Photo = { id: string; kind: string; url?: string | undefined };
 export function PostureAnnotationEditor({ media, annotations, disabled, onChange }: { media: Photo[]; annotations: PostureAnnotation[]; disabled: boolean; onChange: (items: PostureAnnotation[]) => void }) {
   const [moving, setMoving] = useState<{ id: string; point: number } | null>(null);
   const update = (id: string, patch: Partial<PostureAnnotation>) => onChange(annotations.map(a => a.id === id ? { ...a, ...patch } : a));

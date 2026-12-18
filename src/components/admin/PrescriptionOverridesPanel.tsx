@@ -60,12 +60,12 @@ export function PrescriptionOverridesPanel() {
       .maybeSingle()
       .then(({ data }) => {
         const row = data as Record<string, any> | null;
-        setLocks((row?.muscle_locks as Partial<Record<MuscleKey, MuscleLock>>) || {});
-        setLockedFrequency(row?.locked_frequency ? String(row.locked_frequency) : "");
-        setExcluded((row?.excluded_exercises || []).join(", "));
-        setLockedExercises((row?.locked_exercises || []).join(", "));
-        setDeload(row?.deload_directive || "");
-        setNotes(row?.notes || "");
+        setLocks((row?.["muscle_locks"] as Partial<Record<MuscleKey, MuscleLock>>) || {});
+        setLockedFrequency(row?.["locked_frequency"] ? String(row["locked_frequency"]) : "");
+        setExcluded((row?.["excluded_exercises"] || []).join(", "));
+        setLockedExercises((row?.["locked_exercises"] || []).join(", "));
+        setDeload(row?.["deload_directive"] || "");
+        setNotes(row?.["notes"] || "");
       });
   }, [studentId]);
 

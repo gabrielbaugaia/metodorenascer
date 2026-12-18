@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/hooks/useAuth";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useAdminCheck } from "@/hooks/useAdminCheck";
@@ -134,7 +134,7 @@ export default function Dashboard() {
   const [showWeeklyCheckin, setShowWeeklyCheckin] = useState(false);
   const [showDailyLog, setShowDailyLog] = useState(false);
   const [canDoWeeklyCheckin, setCanDoWeeklyCheckin] = useState(false);
-  const [pendingPaymentInfo, setPendingPaymentInfo] = useState<{ planType: string; planName: string; priceId?: string } | null>(null);
+  const [pendingPaymentInfo, setPendingPaymentInfo] = useState<{ planType: string; planName: string; priceId?: string | undefined } | null>(null);
   const [checkingPayment, setCheckingPayment] = useState(true);
   const [needsEvolutionPhotos, setNeedsEvolutionPhotos] = useState(false);
   const [daysSinceLastProtocol, setDaysSinceLastProtocol] = useState(0);
@@ -185,7 +185,7 @@ export default function Dashboard() {
           .limit(1)
           .maybeSingle();
         if (!lastProtocol) return;
-        const protocolDate = new Date(lastProtocol.created_at);
+        const protocolDate = new Date(lastProtocol.created_at!);
         const now = new Date();
         const daysSince = Math.floor((now.getTime() - protocolDate.getTime()) / (1000 * 60 * 60 * 24));
         setDaysSinceLastProtocol(daysSince);
@@ -248,7 +248,7 @@ export default function Dashboard() {
           .eq("id", user.id)
           .single();
         const hasEssentialData = !!(data?.age && data?.weight && data?.height && (data?.goals || data?.objetivo_principal));
-        if (data?.full_name) setFirstName(data.full_name.split(" ")[0]);
+        if (data?.full_name) setFirstName(data.full_name.split(" ")[0]!);
 
         const anamneseComplete = data?.anamnese_completa === true || hasEssentialData;
         if (!anamneseComplete && !isAdmin) {

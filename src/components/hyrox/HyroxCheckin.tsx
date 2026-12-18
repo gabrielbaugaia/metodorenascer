@@ -74,7 +74,8 @@ export function HyroxCheckin({
     } finally {
       setBusy(false);
     }
-  }
+  return undefined;
+}
 
   return (
     <section className="space-y-6">

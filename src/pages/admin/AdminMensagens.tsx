@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdminCheck } from "@/hooks/useAdminCheck";
@@ -181,7 +181,7 @@ export default function AdminMensagens() {
         target_audience: (msg.target_audience as unknown as TargetAudience) ?? { type: "all" }
       }));
       
-      setMessages(typedData);
+      setMessages(typedData as unknown as AutomatedMessage[]);
     } catch (error) {
       console.error("Erro ao carregar mensagens:", error);
       toast.error("Erro ao carregar mensagens");
@@ -497,7 +497,7 @@ export default function AdminMensagens() {
             <div className="grid gap-6">
           {messages.map((message) => {
             const config = triggerTypeLabels[message.trigger_type] || 
-              (message.is_custom ? triggerTypeLabels.custom : {
+              (message.is_custom ? triggerTypeLabels["custom"] : {
                 label: message.trigger_type,
                 icon: <MessageSquare className="h-5 w-5" />,
                 description: "",
@@ -511,16 +511,16 @@ export default function AdminMensagens() {
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-3 min-w-0">
                         <div className="p-2 bg-foreground/10 rounded-lg text-foreground shrink-0">
-                          {config.icon}
+                          {config!.icon}
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <CardTitle className="text-base sm:text-lg">{config.label}</CardTitle>
+                            <CardTitle className="text-base sm:text-lg">{config!.label}</CardTitle>
                             {message.is_custom && (
                               <Badge variant="secondary" className="text-xs">Personalizada</Badge>
                             )}
                           </div>
-                          <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2">{config.description}</p>
+                          <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2">{config!.description}</p>
                           {message.target_audience && message.is_custom && (
                             <Badge variant="outline" className="mt-1 text-xs">
                               <Users className="h-3 w-3 mr-1" />

@@ -49,26 +49,26 @@ function calculateReadiness(
   const today = data[0];
   let score = 100;
 
-  if (today.sleep_minutes < 300) {
+  if (today!.sleep_minutes < 300) {
     score -= 35;
-  } else if (today.sleep_minutes < 360) {
+  } else if (today!.sleep_minutes < 360) {
     score -= 20;
   }
 
   const restingHrs = data.map((d) => d.resting_hr).filter((v): v is number => v !== null);
   const hrvs = data.map((d) => d.hrv_ms).filter((v): v is number => v !== null);
 
-  if (today.resting_hr !== null && restingHrs.length > 0) {
+  if (today!.resting_hr !== null && restingHrs.length > 0) {
     const baselineHr = restingHrs.reduce((a, b) => a + b, 0) / restingHrs.length;
-    if (today.resting_hr > baselineHr + 5) score -= 15;
+    if (today!.resting_hr > baselineHr + 5) score -= 15;
   }
 
-  if (today.hrv_ms !== null && hrvs.length > 0) {
+  if (today!.hrv_ms !== null && hrvs.length > 0) {
     const baselineHrv = hrvs.reduce((a, b) => a + b, 0) / hrvs.length;
-    if (today.hrv_ms < baselineHrv * 0.85) score -= 15;
+    if (today!.hrv_ms < baselineHrv * 0.85) score -= 15;
   }
 
-  if (today.steps < 4000) score -= 5;
+  if (today!.steps < 4000) score -= 5;
 
   const hasRecentWorkout = recentWorkouts.length > 0;
   if (hasRecentWorkout) score -= 10;
@@ -77,7 +77,7 @@ function calculateReadiness(
   const hasHighIntensityRecent = recentWorkouts.some((w) =>
     highIntensityTypes.includes(w.type)
   );
-  if (hasHighIntensityRecent && today.sleep_minutes < 360) score -= 10;
+  if (hasHighIntensityRecent && today!.sleep_minutes < 360) score -= 10;
 
   score = Math.max(0, Math.min(100, score));
 
@@ -134,7 +134,7 @@ export function useHealthData() {
   const readiness = calculateReadiness(dailyData, recentWorkouts);
 
   const lastSync = dailyData.length > 0
-    ? { date: dailyData[0].updated_at, source: dailyData[0].source }
+    ? { date: dailyData[0]!.updated_at, source: dailyData[0]!.source }
     : null;
 
   return {

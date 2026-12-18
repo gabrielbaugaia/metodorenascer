@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ClientLayout } from "@/components/layout/ClientLayout";
 import { PageHeader } from "@/components/ui/page-header";
@@ -80,7 +80,8 @@ export default function AdminAvaliacoes() {
     if (error) return toast.error(error.message);
     await refresh();
     setEditingId(data.id);
-  };
+  return undefined;
+};
 
   const createCorrection = async (a: AssessmentRow) => {
     const reason = window.prompt("Motivo da correção (fica registrado no histórico):");
@@ -97,14 +98,16 @@ export default function AdminAvaliacoes() {
     toast.success("Nova versão criada como rascunho. A versão publicada continua preservada.");
     await refresh();
     setEditingId(data.id);
-  };
+  return undefined;
+};
 
   const setStatus = async (a: AssessmentRow, status: AssessmentRow["status"]) => {
     const { error } = await db.from("physical_assessments").update({ status }).eq("id", a.id);
     if (error) return toast.error(error.message);
     toast.success(status === "published" ? "Avaliação publicada para o aluno." : "Avaliação ocultada do aluno.");
     refresh();
-  };
+  return undefined;
+};
 
   return (
     <ClientLayout>
@@ -217,7 +220,7 @@ function DraftEditor({ a, onSaved, onClose, onPublish }: { a: AssessmentRow; onS
   const preview = useMemo(() => {
     if (!validation.parsed || !form.sex) return null;
     const p = validation.parsed;
-    return calculateAssessment({ sex: form.sex, age: p.age, weightKg: p.weight, heightCm: p.height, skinfolds: p.skinfolds, waistCm: p.circumferences.waist, hipCm: p.circumferences.hip });
+    return calculateAssessment({ sex: form.sex, age: p.age, weightKg: p.weight, heightCm: p.height, skinfolds: p.skinfolds, waistCm: p.circumferences["waist"], hipCm: p.circumferences["hip"] });
   }, [validation, form.sex]);
 
   const save = async (publish: boolean) => {
@@ -251,7 +254,8 @@ function DraftEditor({ a, onSaved, onClose, onPublish }: { a: AssessmentRow; onS
     setSaving(false);
     if (error) return toast.error(error.message);
     if (publish) onPublish(); else { toast.success("Rascunho salvo."); onSaved(); }
-  };
+  return undefined;
+};
 
   const field = (key: string, label: string, value: string, onChange: (v: string) => void, unit: string) => (
     <div className="space-y-1 min-w-0" key={key}>
@@ -274,13 +278,13 @@ function DraftEditor({ a, onSaved, onClose, onPublish }: { a: AssessmentRow; onS
           <div className="space-y-1">
             <Label htmlFor="assessed_at" className="text-xs">Data da avaliação</Label>
             <Input id="assessed_at" type="date" value={form.assessed_at} onChange={(e) => set({ assessed_at: e.target.value })} className="min-h-11" />
-            {errors.assessed_at && <p className="text-xs text-destructive">{errors.assessed_at}</p>}
+            {errors["assessed_at"] && <p className="text-xs text-destructive">{errors["assessed_at"]}</p>}
           </div>
           <div className="space-y-1">
             <Label htmlFor="birth_date" className="text-xs">Nascimento</Label>
             <Input id="birth_date" type="date" value={form.birth_date} onChange={(e) => set({ birth_date: e.target.value })} className="min-h-11" />
             {form.birth_date && form.assessed_at && <p className="text-xs text-muted-foreground">{ageAt(form.birth_date, form.assessed_at)} anos na data</p>}
-            {errors.birth_date && <p className="text-xs text-destructive">{errors.birth_date}</p>}
+            {errors["birth_date"] && <p className="text-xs text-destructive">{errors["birth_date"]}</p>}
           </div>
           <div className="space-y-1">
             <Label className="text-xs">Sexo biológico (equação)</Label>
@@ -288,7 +292,7 @@ function DraftEditor({ a, onSaved, onClose, onPublish }: { a: AssessmentRow; onS
               <SelectTrigger className="min-h-11"><SelectValue placeholder="Selecione" /></SelectTrigger>
               <SelectContent><SelectItem value="male">Masculino</SelectItem><SelectItem value="female">Feminino</SelectItem></SelectContent>
             </Select>
-            {errors.sex && <p className="text-xs text-destructive">{errors.sex}</p>}
+            {errors["sex"] && <p className="text-xs text-destructive">{errors["sex"]}</p>}
           </div>
           {field("weight", "Peso", form.weight, (v) => set({ weight: v }), "kg")}
           {field("height", "Altura", form.height, (v) => set({ height: v }), "cm")}
@@ -363,7 +367,8 @@ function PhotoUploader({ a }: { a: AssessmentRow }) {
     } finally {
       setBusy("");
     }
-  };
+  return undefined;
+};
 
   return (
     <section className="space-y-2">

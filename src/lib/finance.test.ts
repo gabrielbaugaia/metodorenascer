@@ -154,7 +154,7 @@ describe("BAÚ Finance — caixinhas de economia", () => {
     };
     assert.equal(getSavingsBoxBalance([], "carro", carro.opening_balance_cents), 900000);
     assert.deepEqual(calculateSavingsSummary([], "2026-11-01", [carro]), { totalSaved: 900000, monthNet: 0 });
-    assert.equal(buildSavingsChart([], "2026-11-01", [carro])[5].Total, 9000);
+    assert.equal(buildSavingsChart([], "2026-11-01", [carro])[5]!.Total, 9000);
   });
 
   test("depósitos somam centavos exatos ao saldo da caixinha", () => {
@@ -188,8 +188,8 @@ describe("BAÚ Finance — caixinhas de economia", () => {
       saving({ amount_cents: 30000, movement_date: "2026-12-05" }),
     ];
     const chart = buildSavingsChart(rows, "2026-12-01");
-    assert.equal(chart[0].Total, 100);
-    assert.equal(chart[4].Total, 300);
-    assert.equal(chart[5].Total, 600);
+    assert.equal(chart[0]!.Total, 100);
+    assert.equal(chart[4]!.Total, 300);
+    assert.equal(chart[5]!.Total, 600);
   });
 });

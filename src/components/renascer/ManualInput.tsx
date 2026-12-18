@@ -184,11 +184,11 @@ export function ManualInput({ dataMode, todayLog, onSaveSuccess }: ManualInputPr
       const screenshotPaths: (string | null)[] = [null, null, null];
       for (let i = 0; i < screenshotFiles.length && i < 3; i++) {
         const file = screenshotFiles[i];
-        const ext = file.name.split(".").pop() || "jpg";
+        const ext = file!.name.split(".").pop() || "jpg";
         const path = `${user.id}/${selectedDate}_${i + 1}.${ext}`;
         const { error: uploadErr } = await supabase.storage
           .from("fitness-screenshots")
-          .upload(path, file, { upsert: true });
+          .upload(path, file!, { upsert: true });
         if (uploadErr) {
           console.warn("Screenshot upload failed:", uploadErr);
         } else {
@@ -234,9 +234,9 @@ export function ManualInput({ dataMode, todayLog, onSaveSuccess }: ManualInputPr
         max_hr: maxHrVal,
         sedentary_hr: sedentaryHrVal,
       };
-      if (screenshotPaths[0]) upsertData.fitness_screenshot_path = screenshotPaths[0];
-      if (screenshotPaths[1]) upsertData.fitness_screenshot_path_2 = screenshotPaths[1];
-      if (screenshotPaths[2]) upsertData.fitness_screenshot_path_3 = screenshotPaths[2];
+      if (screenshotPaths[0]) upsertData["fitness_screenshot_path"] = screenshotPaths[0];
+      if (screenshotPaths[1]) upsertData["fitness_screenshot_path_2"] = screenshotPaths[1];
+      if (screenshotPaths[2]) upsertData["fitness_screenshot_path_3"] = screenshotPaths[2];
 
       const { error: e1 } = await supabase
         .from("manual_day_logs")
@@ -250,19 +250,19 @@ export function ManualInput({ dataMode, todayLog, onSaveSuccess }: ManualInputPr
         sleep_minutes: Math.round(sleep * 60),
         source: "manual",
       };
-      if (stepsVal !== null) healthData.steps = stepsVal;
-      if (activeCalsVal !== null) healthData.active_calories = activeCalsVal;
-      if (exerciseMinsVal !== null) healthData.exercise_minutes = exerciseMinsVal;
-      if (standingHrsVal !== null) healthData.standing_hours = standingHrsVal;
-      if (distanceKmVal !== null) healthData.distance_km = distanceKmVal;
-      if (restingHrVal !== null) healthData.resting_hr = restingHrVal;
-      if (hrvMsVal !== null) healthData.hrv_ms = hrvMsVal;
-      if (avgHrBpmVal !== null) healthData.avg_hr_bpm = avgHrBpmVal;
-      if (sleepingHrVal !== null) healthData.sleeping_hr = sleepingHrVal;
-      if (sleepingHrvVal !== null) healthData.sleeping_hrv = sleepingHrvVal;
-      if (minHrVal !== null) healthData.min_hr = minHrVal;
-      if (maxHrVal !== null) healthData.max_hr = maxHrVal;
-      if (sedentaryHrVal !== null) healthData.sedentary_hr = sedentaryHrVal;
+      if (stepsVal !== null) healthData["steps"] = stepsVal;
+      if (activeCalsVal !== null) healthData["active_calories"] = activeCalsVal;
+      if (exerciseMinsVal !== null) healthData["exercise_minutes"] = exerciseMinsVal;
+      if (standingHrsVal !== null) healthData["standing_hours"] = standingHrsVal;
+      if (distanceKmVal !== null) healthData["distance_km"] = distanceKmVal;
+      if (restingHrVal !== null) healthData["resting_hr"] = restingHrVal;
+      if (hrvMsVal !== null) healthData["hrv_ms"] = hrvMsVal;
+      if (avgHrBpmVal !== null) healthData["avg_hr_bpm"] = avgHrBpmVal;
+      if (sleepingHrVal !== null) healthData["sleeping_hr"] = sleepingHrVal;
+      if (sleepingHrvVal !== null) healthData["sleeping_hrv"] = sleepingHrvVal;
+      if (minHrVal !== null) healthData["min_hr"] = minHrVal;
+      if (maxHrVal !== null) healthData["max_hr"] = maxHrVal;
+      if (sedentaryHrVal !== null) healthData["sedentary_hr"] = sedentaryHrVal;
 
       const { error: e2 } = await supabase
         .from("health_daily")
@@ -466,7 +466,7 @@ export function ManualInput({ dataMode, todayLog, onSaveSuccess }: ManualInputPr
           max={100}
           step={5}
           value={[stress]}
-          onValueChange={([v]) => setStress(v)}
+          onValueChange={([v]) => setStress(v!)}
         />
       </div>
 
@@ -508,7 +508,7 @@ export function ManualInput({ dataMode, todayLog, onSaveSuccess }: ManualInputPr
               max={10}
               step={1}
               value={[rpe]}
-              onValueChange={([v]) => setRpe(v)}
+              onValueChange={([v]) => setRpe(v!)}
             />
           </div>
         )}

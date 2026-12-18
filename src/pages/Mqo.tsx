@@ -1,5 +1,6 @@
+import type { TablesUpdate } from "@/integrations/supabase/types";
 import { useState, useCallback } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "@/lib/router-compat";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdminCheck } from "@/hooks/useAdminCheck";
 import { supabase } from "@/integrations/supabase/client";
@@ -58,7 +59,7 @@ export default function Mqo() {
   const handleAnalysisChange = async (field: string, value: string) => {
     setAnalysis((prev) => ({ ...prev, [field]: value }));
     if (client) {
-      await supabase.from("mqo_clients").update({ [field]: value }).eq("id", client.id);
+      await supabase.from("mqo_clients").update({ [field]: value } as TablesUpdate<"mqo_clients">).eq("id", client.id);
     }
   };
 

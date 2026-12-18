@@ -5,7 +5,7 @@ import { angleFromPoints, movementPositionLabel, type AnglePoint, type MovementA
 import { Crosshair, RotateCcw, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
-type Media = { id: string; kind: string; position_key: string; url?: string };
+type Media = { id: string; kind: string; position_key: string; url?: string | undefined };
 export function AngleOverlay({ angle }: { angle: MovementAngle }) {
   return <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full text-primary pointer-events-none" aria-label={`${angle.label}: ${angle.degrees.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} graus`}>
     <polyline points={angle.points.map(p => `${p.x * 100},${p.y * 100}`).join(" ")} fill="none" stroke="currentColor" strokeWidth="0.6" />
@@ -28,7 +28,8 @@ export function MovementAngleEditor({ media, angles, onChange, disabled }: { med
     if (!current || degrees === null || !label.trim()) return toast.error("Nomeie a medida e marque três pontos distintos.");
     onChange([...angles, { id: crypto.randomUUID(), media_id: current.id, label: label.trim(), points, degrees, second, aspect_ratio: ratio, method: "manual_3_points" }]);
     reset(); setLabel("");
-  };
+  return undefined;
+};
   return <section className="space-y-4 border-t border-border pt-5">
     <h3 className="section-title">Ângulos dos testes</h3>
     <p className="text-xs text-muted-foreground">Ângulo projetado na imagem entre três pontos marcados pelo treinador. Não é medida tridimensional nem diagnóstico.</p>

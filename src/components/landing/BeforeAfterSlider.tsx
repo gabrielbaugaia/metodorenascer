@@ -37,7 +37,7 @@ export function BeforeAfterSlider({
 
   const handleTouchStart = (e: React.TouchEvent) => {
     setIsDragging(true);
-    handleMove(e.touches[0].clientX);
+    handleMove(e.touches[0]!.clientX);
   };
 
   useEffect(() => {
@@ -48,7 +48,7 @@ export function BeforeAfterSlider({
 
     const handleTouchMove = (e: TouchEvent) => {
       if (!isDragging) return;
-      handleMove(e.touches[0].clientX);
+      handleMove(e.touches[0]!.clientX);
     };
 
     const handleEnd = () => {
@@ -116,10 +116,10 @@ export function BeforeAfterSlider({
       </div>
 
       {/* Labels */}
-      <div className="absolute bottom-4 left-4 px-3 py-1 bg-black/70 backdrop-blur-sm rounded-full text-xs font-bold text-white">
+      <div className="absolute bottom-4 left-4 px-3 py-1 bg-black/70 backdrop-blur-xs rounded-full text-xs font-bold text-white">
         {beforeLabel}
       </div>
-      <div className="absolute bottom-4 right-4 px-3 py-1 bg-foreground/90 backdrop-blur-sm rounded-full text-xs font-bold text-white">
+      <div className="absolute bottom-4 right-4 px-3 py-1 bg-foreground/90 backdrop-blur-xs rounded-full text-xs font-bold text-white">
         {afterLabel}
       </div>
     </div>

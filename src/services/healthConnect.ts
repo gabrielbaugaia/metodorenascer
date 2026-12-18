@@ -199,10 +199,10 @@ export async function getHealthConnectWorkoutsWithFallback(): Promise<MockWorkou
     workouts.push({
       start_time: start.toISOString(),
       end_time: end.toISOString(),
-      type,
+      type: type!,
       calories: randomBetween(150, 500),
       source: 'health_connect',
-      external_id: generateExternalId(start.toISOString(), end.toISOString(), type, 'mock'),
+      external_id: generateExternalId(start.toISOString(), end.toISOString(), type!, 'mock'),
     });
   }
 

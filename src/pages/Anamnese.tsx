@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -262,7 +262,7 @@ export default function Anamnese() {
     
     const toMinutes = (time: string): number => {
       const [h, m] = time.split(":").map(Number);
-      return h * 60 + (m || 0);
+      return h! * 60 + (m || 0);
     };
     
     const acordaMin = toMinutes(horario_acorda);
@@ -597,7 +597,7 @@ export default function Anamnese() {
             <ScheduleAndPhotosFields 
               formData={formData} 
               userId={user.id}
-              userName={user.user_metadata?.full_name || user.email?.split('@')[0]}
+              userName={user.user_metadata?.["full_name"] || user.email?.split('@')[0]}
               onChange={handleFieldChange} 
             />
           )}

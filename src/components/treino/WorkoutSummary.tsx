@@ -21,7 +21,7 @@ export function WorkoutSummary({
   onClose,
 }: WorkoutSummaryProps) {
   return (
-    <div className="fixed inset-0 z-50 bg-background/95 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in">
+    <div className="fixed inset-0 z-50 bg-background/95 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
       <Card className="w-full max-w-md p-6 space-y-6">
         {/* Header */}
         <div className="text-center space-y-2">

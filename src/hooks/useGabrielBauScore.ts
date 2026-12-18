@@ -57,7 +57,7 @@ export function useGabrielBauScore(): GabrielBauScore {
   // Compute per-day scores for sparkline
   const scores7d = logs.map((log, i) => {
     const prev = i > 0 ? logs[i - 1] : null;
-    return { date: log.date, score: calcScore(log, prev) };
+    return { date: log.date, score: calcScore(log, prev!) };
   });
 
   const score = todayLog ? calcScore(todayLog, yesterdayLog) : 0;

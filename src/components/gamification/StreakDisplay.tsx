@@ -33,7 +33,7 @@ export function StreakDisplay({ currentStreak, longestStreak, compact = false }:
   }
 
   return (
-    <div className="bg-card/50 backdrop-blur-sm border border-border/50 rounded-xl p-4">
+    <div className="bg-card/50 backdrop-blur-xs border border-border/50 rounded-xl p-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className={cn(

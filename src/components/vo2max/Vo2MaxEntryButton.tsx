@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { FlaskConical } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 export function Vo2MaxEntryButton() {
   const navigate = useNavigate();

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdminCheck } from "@/hooks/useAdminCheck";
 import { ClientLayout } from "@/components/layout/ClientLayout";
@@ -42,7 +42,7 @@ interface Plan {
   features: string[];
   popular: boolean;
   active: boolean;
-  maxMembers?: number;
+  maxMembers?: number | undefined;
   description: string;
 }
 

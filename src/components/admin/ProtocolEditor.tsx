@@ -147,7 +147,7 @@ const ExerciseCard = ({
     {/* Layout with GIF preview */}
     <div className="flex flex-col md:flex-row gap-4">
       {/* GIF Preview */}
-      <div className="flex-shrink-0">
+      <div className="shrink-0">
         {exercise.video_url && isGifUrl(exercise.video_url) ? (
           <button
             type="button"

@@ -1,3 +1,4 @@
+import { uniqueChannelName } from "@/lib/realtimeChannel";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -48,7 +49,7 @@ export function GifSearchQueueCard({
     fetchQueueStatus();
 
     const channel = supabase
-      .channel('gif_search_queue_changes')
+      .channel(uniqueChannelName('gif_search_queue_changes'))
       .on(
         'postgres_changes',
         {

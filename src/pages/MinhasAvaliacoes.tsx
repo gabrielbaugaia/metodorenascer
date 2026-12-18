@@ -15,7 +15,7 @@ export default function MinhasAvaliacoes() {
   const items = data ?? [];
   const [selected, setSelected] = useState<string>("");
   useEffect(() => {
-    if (items.length && !items.some((x) => x.id === selected)) setSelected(items[items.length - 1].id);
+    if (items.length && !items.some((x) => x.id === selected)) setSelected(items[items.length - 1]!.id);
   }, [items, selected]);
   const current = items.find((x) => x.id === selected);
   const name = (user?.user_metadata as any)?.full_name || user?.email || "Aluno";

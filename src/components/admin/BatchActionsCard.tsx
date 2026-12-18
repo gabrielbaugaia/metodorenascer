@@ -181,7 +181,7 @@ export function BatchActionsCard({
           {/* Info Card */}
           <div className="p-4 rounded-lg border bg-muted/30">
             <div className="flex items-start gap-2">
-              <AlertTriangle className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+              <AlertTriangle className="h-4 w-4 text-primary mt-0.5 shrink-0" />
               <div>
                 <h4 className="font-medium text-sm">Como funciona</h4>
                 <p className="text-xs text-muted-foreground mt-1">

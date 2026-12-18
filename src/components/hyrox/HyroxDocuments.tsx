@@ -83,7 +83,8 @@ export function HyroxDocuments({
     } finally {
       setBusy(false);
     }
-  }
+  return undefined;
+}
   async function open(doc: Document) {
     const tab = window.open("about:blank", "_blank");
     if (tab) tab.opener = null;
@@ -96,7 +97,8 @@ export function HyroxDocuments({
     }
     if (tab) tab.location.href = data.signedUrl;
     else toast.error("Permita abrir documentos em uma nova janela.");
-  }
+  return undefined;
+}
   return (
     <div className="space-y-6">
       <h2 className="section-title">Documentos privados</h2>
@@ -109,7 +111,7 @@ export function HyroxDocuments({
             <div className="min-w-0 flex-1">
               <p className="font-medium break-words">{doc.title}</p>
               <p className="text-sm text-muted-foreground break-words">
-                {categories[doc.category]} · {doc.author}
+                {categories[doc.category as keyof typeof categories]} · {doc.author}
                 {doc.document_date ? ` · ${dateBR(doc.document_date)}` : ""}
               </p>
               {doc.category === "historical" && (

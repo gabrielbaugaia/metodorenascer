@@ -51,7 +51,7 @@ export function Vo2MaxLiveCooper({ onFinish, onBack }: Props) {
         triggeredRef.current.add(m);
         beepDouble();
         vibrate([150, 80, 150]);
-        setMilestone(MILESTONE_TEXT[m]);
+        setMilestone(MILESTONE_TEXT[m]!);
         setTimeout(() => setMilestone(null), 4000);
       }
     }

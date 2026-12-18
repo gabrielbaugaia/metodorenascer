@@ -91,7 +91,7 @@ export function useWorkoutTracking() {
           user_id: user.id,
           current_streak: 1,
           longest_streak: 1,
-          last_activity_date: today,
+          last_activity_date: today ?? null,
         });
         return { newStreak: 1, isNewRecord: true };
       } else {
@@ -120,7 +120,7 @@ export function useWorkoutTracking() {
           .update({
             current_streak: newStreak,
             longest_streak: newLongest,
-            last_activity_date: today,
+            last_activity_date: today ?? null,
             updated_at: new Date().toISOString(),
           })
           .eq("user_id", user.id);
@@ -243,10 +243,10 @@ export function useWorkoutTracking() {
       };
 
       if (totalDurationSeconds !== undefined) {
-        insertData.total_duration_seconds = totalDurationSeconds;
+        insertData["total_duration_seconds"] = totalDurationSeconds;
       }
       if (sessionId) {
-        insertData.session_id = sessionId;
+        insertData["session_id"] = sessionId;
       }
 
       const { error } = await supabase.from("workout_completions").insert(insertData as any);
@@ -350,7 +350,7 @@ export function useWorkoutTracking() {
     );
     
     for (let i = 0; i < sortedCompletions.length; i++) {
-      const completionDate = new Date(sortedCompletions[i].workout_date);
+      const completionDate = new Date(sortedCompletions[i]!.workout_date);
       completionDate.setHours(0, 0, 0, 0);
       
       const expectedDate = new Date(today);

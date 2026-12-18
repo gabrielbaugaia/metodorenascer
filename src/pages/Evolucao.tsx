@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { PageLoadingState } from "@/components/ui/page-states";
@@ -215,8 +215,8 @@ export default function Evolucao() {
       }
 
       if (checkinsResult.data) {
-        setCheckins(checkinsResult.data);
-        await hydrateCheckinPhotos(checkinsResult.data);
+        setCheckins(checkinsResult.data as unknown as CheckIn[]);
+        await hydrateCheckinPhotos(checkinsResult.data as unknown as CheckIn[]);
       }
     } catch (error) {
       console.error("Erro ao carregar dados:", error);
@@ -332,7 +332,7 @@ export default function Evolucao() {
 
     try {
       // Upload all photos (store paths)
-      const uploadedPaths: { frente?: string; lado?: string; costas?: string } = {};
+      const uploadedPaths: { frente?: string | undefined; lado?: string | undefined; costas?: string | undefined } = {};
 
       if (photos.frente) {
         uploadedPaths.frente = (await uploadPhoto(photos.frente, "frente")) || undefined;
@@ -558,7 +558,7 @@ export default function Evolucao() {
         <PageTutorialBanner pageId="evolucao" />
 
         {/* AI Analysis Modal/Card */}
-        {showAnalysis && aiAnalysis && (
+        {showAnalysis && !!aiAnalysis && (
           <Card className="border-foreground/50 w-full min-w-0 overflow-hidden">
             <CardHeader>
               <div className="flex items-center justify-between">

@@ -8,7 +8,12 @@ const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
 // Use Capacitor storage on native platforms for better session persistence
-const authStorage = Capacitor.isNativePlatform() ? (capacitorStorage as any) : localStorage;
+// SSR-safe: localStorage only exists in the browser; on the server the client keeps no session.
+const authStorage = Capacitor.isNativePlatform()
+  ? (capacitorStorage as any)
+  : typeof window !== "undefined"
+    ? window.localStorage
+    : undefined;
 
 export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: {

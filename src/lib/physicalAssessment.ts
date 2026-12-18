@@ -63,8 +63,8 @@ export function parseDecimal(input: string | number | null | undefined): number 
 export function ageAt(birthDate: string, onDate: string): number {
   const [by, bm, bd] = birthDate.split("-").map(Number);
   const [y, m, d] = onDate.split("-").map(Number);
-  let age = y - by;
-  if (m < bm || (m === bm && d < bd)) age--;
+  let age = y! - by!;
+  if (m! < bm! || (m === bm && d! < bd!)) age--;
   return age;
 }
 
@@ -74,8 +74,8 @@ export interface CalcInput {
   weightKg: number;
   heightCm: number;
   skinfolds: Partial<Record<SkinfoldKey, number>>;
-  waistCm?: number | null;
-  hipCm?: number | null;
+  waistCm?: number | null | undefined;
+  hipCm?: number | null | undefined;
 }
 
 export interface CalcResult {
@@ -172,13 +172,13 @@ export function validateForm(v: FormValues): ValidationOutput {
     return n;
   };
 
-  if (!v.assessed_at) errors.assessed_at = "Data da avaliação: obrigatória.";
-  if (!v.birth_date) errors.birth_date = "Data de nascimento: obrigatória para calcular a idade.";
-  if (!v.sex) errors.sex = "Sexo biológico: obrigatório para a equação.";
+  if (!v.assessed_at) errors["assessed_at"] = "Data da avaliação: obrigatória.";
+  if (!v.birth_date) errors["birth_date"] = "Data de nascimento: obrigatória para calcular a idade.";
+  if (!v.sex) errors["sex"] = "Sexo biológico: obrigatório para a equação.";
   let age = NaN;
   if (v.assessed_at && v.birth_date) {
     age = ageAt(v.birth_date, v.assessed_at);
-    if (age < LIMITS.age[0] || age > LIMITS.age[1]) errors.birth_date = "Idade na data da avaliação fora do intervalo (10–100).";
+    if (age < LIMITS.age[0] || age > LIMITS.age[1]) errors["birth_date"] = "Idade na data da avaliação fora do intervalo (10–100).";
   }
   const weight = range("weight", "Peso", v.weight, LIMITS.weight, true);
   const height = range("height", "Altura", v.height, LIMITS.height, true);
@@ -196,7 +196,7 @@ export function validateForm(v: FormValues): ValidationOutput {
   return {
     errors,
     canCalculate,
-    parsed: canCalculate ? { age, weight: weight!, height: height!, skinfolds, circumferences } : undefined,
+    ...(canCalculate ? { parsed: { age, weight: weight!, height: height!, skinfolds, circumferences } } : {}),
   };
 }
 

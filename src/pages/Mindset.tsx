@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { capacitorStorage } from "@/lib/capacitor-storage";
 import { PageLoadingState, PageEmptyState } from "@/components/ui/page-states";
 import { ClientLayout } from "@/components/layout/ClientLayout";

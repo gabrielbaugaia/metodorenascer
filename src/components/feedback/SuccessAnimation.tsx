@@ -28,7 +28,8 @@ export function SuccessAnimation({
       }, 2500);
       return () => clearTimeout(timer);
     }
-  }, [show, onComplete]);
+  return undefined;
+}, [show, onComplete]);
 
   if (!visible) return null;
 
@@ -51,7 +52,7 @@ export function SuccessAnimation({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none">
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-background/80 backdrop-blur-sm animate-fade-in" />
+      <div className="absolute inset-0 bg-background/80 backdrop-blur-xs animate-fade-in" />
 
       {/* Content */}
       <div className="relative z-10 flex flex-col items-center gap-4 animate-scale-in">

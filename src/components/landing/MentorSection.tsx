@@ -10,7 +10,7 @@ export const MentorSection = () => {
         <div className={`flex flex-col md:flex-row items-center justify-center gap-8 md:gap-12 max-w-4xl mx-auto transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
           
           {/* Photo with glow */}
-          <div className="relative flex-shrink-0">
+          <div className="relative shrink-0">
             <div className="absolute inset-0 bg-foreground/20 blur-3xl rounded-full scale-110" />
             <div className="relative w-48 h-48 md:w-64 md:h-64 lg:w-80 lg:h-80 rounded-lg overflow-hidden border border-foreground/30 shadow-2xl">
               <img 

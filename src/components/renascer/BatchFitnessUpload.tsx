@@ -95,7 +95,7 @@ export function BatchFitnessUpload({ open, onOpenChange }: BatchFitnessUploadPro
     for (let i = 0; i < files.length; i++) {
       try {
         const { data, error } = await supabase.functions.invoke("extract-fitness-data", {
-          body: { image_base64: files[i].preview },
+          body: { image_base64: files[i]!.preview },
         });
         if (error) throw error;
 
@@ -115,7 +115,7 @@ export function BatchFitnessUpload({ open, onOpenChange }: BatchFitnessUploadPro
                 standing_hours: null, distance_km: null, resting_hr: null,
                 hrv_ms: null, avg_hr_bpm: null, sleeping_hr: null,
                 sleeping_hrv: null, min_hr: null, max_hr: null, sedentary_hr: null,
-                file: files[i].file, base64: files[i].preview,
+                file: files[i]!.file, base64: files[i]!.preview,
                 dateAmbiguous: !!day.date_ambiguous, dateEditing: false,
               };
               (newDay as any)[metricType] = day.value;
@@ -162,8 +162,8 @@ export function BatchFitnessUpload({ open, onOpenChange }: BatchFitnessUploadPro
               min_hr: data?.min_hr ?? null,
               max_hr: data?.max_hr ?? null,
               sedentary_hr: data?.sedentary_hr ?? null,
-              file: files[i].file,
-              base64: files[i].preview,
+              file: files[i]!.file,
+              base64: files[i]!.preview,
               dateAmbiguous,
               dateEditing: false,
             });
@@ -244,19 +244,19 @@ export function BatchFitnessUpload({ open, onOpenChange }: BatchFitnessUploadPro
           date: day.date,
           source: "manual",
         };
-        if (day.steps != null) healthData.steps = day.steps;
-        if (day.active_calories != null) healthData.active_calories = day.active_calories;
-        if (day.exercise_minutes != null) healthData.exercise_minutes = day.exercise_minutes;
-        if (day.standing_hours != null) healthData.standing_hours = day.standing_hours;
-        if (day.distance_km != null) healthData.distance_km = day.distance_km;
-        if (day.resting_hr != null) healthData.resting_hr = day.resting_hr;
-        if (day.hrv_ms != null) healthData.hrv_ms = day.hrv_ms;
-        if (day.avg_hr_bpm != null) healthData.avg_hr_bpm = day.avg_hr_bpm;
-        if (day.sleeping_hr != null) healthData.sleeping_hr = day.sleeping_hr;
-        if (day.sleeping_hrv != null) healthData.sleeping_hrv = day.sleeping_hrv;
-        if (day.min_hr != null) healthData.min_hr = day.min_hr;
-        if (day.max_hr != null) healthData.max_hr = day.max_hr;
-        if (day.sedentary_hr != null) healthData.sedentary_hr = day.sedentary_hr;
+        if (day.steps != null) healthData["steps"] = day.steps;
+        if (day.active_calories != null) healthData["active_calories"] = day.active_calories;
+        if (day.exercise_minutes != null) healthData["exercise_minutes"] = day.exercise_minutes;
+        if (day.standing_hours != null) healthData["standing_hours"] = day.standing_hours;
+        if (day.distance_km != null) healthData["distance_km"] = day.distance_km;
+        if (day.resting_hr != null) healthData["resting_hr"] = day.resting_hr;
+        if (day.hrv_ms != null) healthData["hrv_ms"] = day.hrv_ms;
+        if (day.avg_hr_bpm != null) healthData["avg_hr_bpm"] = day.avg_hr_bpm;
+        if (day.sleeping_hr != null) healthData["sleeping_hr"] = day.sleeping_hr;
+        if (day.sleeping_hrv != null) healthData["sleeping_hrv"] = day.sleeping_hrv;
+        if (day.min_hr != null) healthData["min_hr"] = day.min_hr;
+        if (day.max_hr != null) healthData["max_hr"] = day.max_hr;
+        if (day.sedentary_hr != null) healthData["sedentary_hr"] = day.sedentary_hr;
 
         await supabase
           .from("health_daily")

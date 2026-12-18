@@ -37,7 +37,7 @@ interface Props {
 type BoxDialogState = { open: boolean; box: FinanceSavingsBox | null };
 type MovementDialogState = { open: boolean; box: FinanceSavingsBox | null; movement: FinanceSavingsMovement | null; kind: FinanceSavingsMovementKind };
 
-const inputClass = "flex h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const inputClass = "flex h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
 export function FinanceSavings({ boxes, movements, month, onChanged }: Props) {
   const { user } = useAuth();
@@ -148,7 +148,8 @@ export function FinanceSavings({ boxes, movements, month, onChanged }: Props) {
     toast.success("Caixinha e histórico excluídos.");
     setDeleteBox(null);
     await onChanged();
-  };
+  return undefined;
+};
 
   const confirmDeleteMovement = async () => {
     if (!deleteMovement) return;
@@ -165,7 +166,8 @@ export function FinanceSavings({ boxes, movements, month, onChanged }: Props) {
     toast.success("Movimento excluído.");
     setDeleteMovement(null);
     await onChanged();
-  };
+  return undefined;
+};
 
   return (
     <div className="space-y-6 pt-5">

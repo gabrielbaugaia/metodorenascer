@@ -12,9 +12,9 @@ export interface BruceData {
   total_minutes: number;
   sex: Sex;
   test_date: string;
-  local?: string;
-  notas?: string;
-  screenshotFile?: File | null;
+  local?: string | undefined;
+  notas?: string | undefined;
+  screenshotFile?: File | null | undefined;
 }
 
 interface Props {
@@ -107,7 +107,7 @@ export function Vo2MaxBruceForm({ onSubmit, onBack }: Props) {
     onSubmit({
       total_minutes: total,
       sex,
-      test_date: date,
+      test_date: date!,
       local: local || undefined,
       notas: notas || undefined,
       screenshotFile: file,

@@ -74,7 +74,7 @@ export function ManualSetLogger({
           const next = { ...prev };
           for (const name of Object.keys(next)) {
             if (map[name]) {
-              next[name] = next[name].map((s) => ({
+              next[name] = next[name]!.map((s) => ({
                 ...s,
                 weightKg: s.weightKg || String(map[name]),
               }));
@@ -89,8 +89,9 @@ export function ManualSetLogger({
     (exerciseName: string, setIdx: number, field: keyof SetEntry, value: string) => {
       setEntries((prev) => {
         const next = { ...prev };
-        next[exerciseName] = [...next[exerciseName]];
-        next[exerciseName][setIdx] = { ...next[exerciseName][setIdx], [field]: value };
+        const sets = [...next[exerciseName]!];
+        next[exerciseName] = sets;
+        sets[setIdx] = { ...sets[setIdx]!, [field]: value };
         return next;
       });
     },

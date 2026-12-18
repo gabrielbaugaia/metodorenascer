@@ -283,7 +283,7 @@ export function HealthMetricDetailDrawer({ open, onClose, metric, dailyData }: P
     label: format(parseISO(d.date), "dd/MM", { locale: ptBR }),
   }));
 
-  const currentValue = series.length > 0 ? series[0].value : null;
+  const currentValue = series.length > 0 ? series[0]!.value : null;
 
   // Trend: avg last 3 vs avg previous
   const last3 = series.slice(0, 3).map((s) => s.value);

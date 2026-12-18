@@ -53,7 +53,7 @@ function ageBracket(age: number): string {
 export function classify(vo2: number, age: number, sex: Sex): Classification {
   const table = sex === "M" ? TABLE_M : TABLE_F;
   const row = table[ageBracket(age)];
-  const [mf, f, r, b, e] = row;
+  const [mf, f, r, b, e] = row as [number, number, number, number, number];
   if (vo2 <= mf) return { label: "Muito Fraco", color: "destructive" };
   if (vo2 <= f)  return { label: "Fraco",       color: "destructive" };
   if (vo2 <= r)  return { label: "Regular",     color: "warning" };

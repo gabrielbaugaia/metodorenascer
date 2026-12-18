@@ -194,7 +194,7 @@ export async function generateEvolutionPdf(data: EvolutionPdfData): Promise<void
 
   addCompactField("Total Check-ins:", String(checkins.length), 0);
   if (sortedCheckins.length > 0) {
-    const period = `${format(new Date(sortedCheckins[0].created_at), "dd/MM/yy")} — ${format(new Date(sortedCheckins[sortedCheckins.length - 1].created_at), "dd/MM/yy")}`;
+    const period = `${format(new Date(sortedCheckins[0]!.created_at), "dd/MM/yy")} — ${format(new Date(sortedCheckins[sortedCheckins.length - 1]!.created_at), "dd/MM/yy")}`;
     addCompactField("Período:", period, rightCol);
   }
   yPos += 6;
@@ -254,7 +254,7 @@ export async function generateEvolutionPdf(data: EvolutionPdfData): Promise<void
     });
 
     for (let i = 1; i < points.length; i++) {
-      doc.line(points[i - 1].x, points[i - 1].y, points[i].x, points[i].y);
+      doc.line(points[i - 1]!.x, points[i - 1]!.y, points[i]!.x, points[i]!.y);
     }
 
     doc.setFillColor(...C.orange);

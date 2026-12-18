@@ -26,7 +26,8 @@ export function MiniConfetti({ active }: MiniConfettiProps) {
       const timer = setTimeout(() => setVisible(false), 1100);
       return () => clearTimeout(timer);
     }
-  }, [active]);
+  return undefined;
+}, [active]);
 
   if (!visible) return null;
 

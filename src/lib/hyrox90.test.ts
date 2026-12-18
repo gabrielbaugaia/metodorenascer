@@ -28,7 +28,7 @@ test("corrida segunda, quarta e sábado às 7h não define intensidade ou treino
     { weekday: 6, time: "07:00", kind: "running" },
   ]);
   assert.equal(rows.length, 38);
-  assert.equal(rows[0].planned_date, "2026-12-02");
+  assert.equal(rows[0]!.planned_date, "2026-12-02");
   assert.ok(
     rows.every((r) => r.workout_key === null && r.planned_time === "07:00"),
   );

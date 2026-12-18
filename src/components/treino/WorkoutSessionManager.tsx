@@ -17,9 +17,9 @@ interface Exercise {
   sets: number;
   reps: string;
   rest: string;
-  videoUrl?: string;
-  tips?: string;
-  completed?: boolean;
+  videoUrl?: string | undefined;
+  tips?: string | undefined;
+  completed?: boolean | undefined;
 }
 
 interface WorkoutSessionManagerProps {
@@ -193,7 +193,7 @@ export function WorkoutSessionManager({
       )}
 
       {/* Header with timer */}
-      <div className="flex items-center justify-between sticky top-0 z-40 bg-background/95 backdrop-blur-sm py-2 -mx-1 px-1">
+      <div className="flex items-center justify-between sticky top-0 z-40 bg-background/95 backdrop-blur-xs py-2 -mx-1 px-1">
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="icon" aria-label="Fechar" onClick={onCancel}>
             <ArrowLeft className="w-5 h-5" />

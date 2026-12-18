@@ -240,7 +240,7 @@ export async function exportComparisonPdf(before: AssessmentRow, after: Assessme
   const head = () => {
     setFill(doc, PDF_COLORS.graphite); doc.rect(M, y - 4, CW, 7, "F");
     setText(doc, PDF_COLORS.offWhite); doc.setFont("helvetica", "bold").setFontSize(8);
-    ["Indicador", dateBR(cmp.before.assessed_at), dateBR(cmp.after.assessed_at), "Diferença", "%"].forEach((t, i) => doc.text(t, cx[i] + (i ? 0 : 2), y + 0.5));
+    ["Indicador", dateBR(cmp.before.assessed_at), dateBR(cmp.after.assessed_at), "Diferença", "%"].forEach((t, i) => doc.text(t, cx[i]! + (i ? 0 : 2), y + 0.5));
     y += 7;
   };
   head();
@@ -248,10 +248,10 @@ export async function exportComparisonPdf(before: AssessmentRow, after: Assessme
     if (y > 272) { doc.addPage(); y = 22; head(); }
     if (i % 2 === 0) { setFill(doc, PDF_COLORS.offWhite); doc.rect(M, y - 4, CW, 6, "F"); }
     setText(doc, PDF_COLORS.text); doc.setFont("helvetica", "normal").setFontSize(8);
-    doc.text(`${r.metric.label}${r.metric.unit ? ` (${r.metric.unit})` : ""}`, cx[0] + 2, y);
-    doc.text(fmt(r.before, r.metric.digits), cx[1], y); doc.text(fmt(r.after, r.metric.digits), cx[2], y);
+    doc.text(`${r.metric.label}${r.metric.unit ? ` (${r.metric.unit})` : ""}`, cx[0]! + 2, y);
+    doc.text(fmt(r.before, r.metric.digits), cx[1]!, y); doc.text(fmt(r.after, r.metric.digits), cx[2]!, y);
     setText(doc, r.trend.tone === "good" ? PDF_COLORS.bronze : PDF_COLORS.text);
-    doc.text(signed(r.abs, r.metric.digits), cx[3], y); doc.text(r.pct == null ? "—" : `${signed(r.pct, 1)}%`, cx[4], y);
+    doc.text(signed(r.abs, r.metric.digits), cx[3]!, y); doc.text(r.pct == null ? "—" : `${signed(r.pct, 1)}%`, cx[4]!, y);
     y += 6;
   });
   y += 4;
@@ -291,8 +291,8 @@ export async function exportComparisonPdf(before: AssessmentRow, after: Assessme
       const items = [{ ph: a, d: cmp.before.assessed_at }, { ph: b, d: cmp.after.assessed_at }];
       for (let i = 0; i < 2; i++) {
         const x0 = M + i * (cellW + 6);
-        setText(doc, PDF_COLORS.muted); doc.setFont("helvetica", "normal").setFontSize(7.5).text(dateBR(items[i].d), x0, y + 5);
-        const img = items[i].ph?.url ? await loadImageOriented(items[i].ph!.url!) : null;
+        setText(doc, PDF_COLORS.muted); doc.setFont("helvetica", "normal").setFontSize(7.5).text(dateBR(items[i]!.d), x0, y + 5);
+        const img = items[i]!.ph?.url ? await loadImageOriented(items[i]!.ph!.url!) : null;
         if (img) { const r = Math.min(cellW / img.w, (cellH - 10) / img.h); const w = img.w * r, h = img.h * r; doc.addImage(img.data, "JPEG", x0 + (cellW - w) / 2, y + 8, w, h); }
         else { setDraw(doc, PDF_COLORS.hairline); doc.rect(x0, y + 8, cellW, cellH - 10); doc.text("Sem foto", x0 + cellW / 2, y + cellH / 2, { align: "center" }); }
       }

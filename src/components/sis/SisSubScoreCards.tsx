@@ -204,7 +204,7 @@ export function SisSubScoreCards({ mechanical, recovery, cognitive, consistency,
           open={openPillar === card.key}
           onClose={() => setOpenPillar(null)}
           card={card}
-          pillarInfo={PILLAR_INFO[card.key]}
+          pillarInfo={PILLAR_INFO[card.key]!}
           chartData={getChartData(card.key)}
         />
       ))}

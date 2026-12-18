@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
@@ -52,7 +52,7 @@ export default function Convite() {
         .rpc("get_referrer_name_by_code", { lookup_code: referralCode });
 
       if (name) {
-        setReferrerName(name.split(" ")[0]); // Primeiro nome
+        setReferrerName(name.split(" ")[0]!); // Primeiro nome
       }
     };
 
@@ -66,7 +66,7 @@ export default function Convite() {
     try {
       const validation = signupSchema.safeParse({ email, password, fullName });
       if (!validation.success) {
-        toast.error(validation.error.errors[0].message);
+        toast.error(validation.error.errors[0]!.message);
         setLoading(false);
         return;
       }

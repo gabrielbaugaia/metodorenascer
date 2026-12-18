@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Activity, ClipboardList, Download, FileCheck, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { ClientLayout } from "@/components/layout/ClientLayout";
 import { Button } from "@/components/ui/button";
@@ -46,7 +46,8 @@ export default function AdminAcompanhamentoHormonal() {
     if (!examName.trim()) return toast.error("Informe o nome do exame solicitado pelo médico.");
     setExams((current) => [...current, { id: crypto.randomUUID(), name: examName.trim(), date: "", done: false }]);
     setExamName("");
-  }
+  return undefined;
+}
 
   function exportReport() {
     const pdf = generateHormonalReportPdf({ profile, client, study, exams, table: prescriptionTable });

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { ClientLayout } from "@/components/layout/ClientLayout";
 import { PageHeader } from "@/components/ui/page-header";
@@ -76,14 +76,14 @@ export default function AdminEvolucaoFisica() {
                 <Button asChild variant="outline" size="sm" className="self-start min-h-11"><Link to={`/admin/avaliacoes?aluno=${student.id}`}>Abrir avaliações</Link></Button>
               </CardHeader>
               <CardContent>
-                <p className="text-xs text-muted-foreground mb-3">Da primeira ({dateBR(first.assessed_at)}) à última ({dateBR(last.assessed_at)}).</p>
+                <p className="text-xs text-muted-foreground mb-3">Da primeira ({dateBR(first!.assessed_at)}) à última ({dateBR(last!.assessed_at)}).</p>
                 <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {METRICS.filter((m) => KEY.includes(m.key)).map((m) => {
-                    const d = diff(m.get(first), m.get(last));
+                    const d = diff(m.get(first!), m.get(last!));
                     return (
                       <div key={m.key} className="rounded-lg border border-border p-3">
                         <dt className="text-xs text-muted-foreground">{m.label}</dt>
-                        <dd className="text-base font-semibold mt-0.5">{fmt(m.get(last), m.digits)} {m.unit}</dd>
+                        <dd className="text-base font-semibold mt-0.5">{fmt(m.get(last!), m.digits)} {m.unit}</dd>
                         <dd className="text-xs text-muted-foreground tabular-nums">{d.abs == null || items.length < 2 ? "—" : `${d.abs > 0 ? "+" : ""}${fmt(d.abs, m.digits)} ${m.unit}`}</dd>
                       </div>
                     );

@@ -1,5 +1,6 @@
+import type { TablesUpdate } from "@/integrations/supabase/types";
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "@/lib/router-compat";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdminCheck } from "@/hooks/useAdminCheck";
 import { supabase } from "@/integrations/supabase/client";
@@ -233,7 +234,7 @@ export default function AdminClienteDetalhes() {
         .maybeSingle();
 
       if (!error && data) {
-        setSubscription(data);
+        setSubscription(data as unknown as Subscription);
         setSelectedPlan(data.plan_type || "");
       }
     } catch (error) {
@@ -1243,7 +1244,7 @@ export default function AdminClienteDetalhes() {
 
                           const { error: updateErr } = await supabase
                             .from("profiles")
-                            .update({ [field]: path })
+                            .update({ [field]: path } as TablesUpdate<"profiles">)
                             .eq("id", id);
 
                           if (updateErr) throw updateErr;

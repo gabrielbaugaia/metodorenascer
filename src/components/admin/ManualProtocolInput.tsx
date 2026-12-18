@@ -30,7 +30,7 @@ export function ManualProtocolInput({ userId, onSuccess, onCancel }: ManualProto
         const result = reader.result as string;
         // Remove data URL prefix
         const base64 = result.split(",")[1];
-        resolve(base64);
+        resolve(base64!);
       };
       reader.onerror = reject;
       reader.readAsDataURL(file);

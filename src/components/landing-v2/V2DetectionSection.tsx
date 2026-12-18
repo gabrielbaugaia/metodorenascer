@@ -33,7 +33,7 @@ export function V2DetectionSection() {
             className={`bg-card border border-border p-8 grid grid-cols-[60px_1fr] gap-5 items-start hover:border-foreground transition-all duration-300 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}
             style={{ transitionDelay: `${i * 100}ms` }}
           >
-            <div className="w-[60px] h-[60px] bg-foreground/8 border border-foreground flex items-center justify-center text-[24px] flex-shrink-0">
+            <div className="w-[60px] h-[60px] bg-foreground/8 border border-foreground flex items-center justify-center text-[24px] shrink-0">
               {a.ico}
             </div>
             <div>

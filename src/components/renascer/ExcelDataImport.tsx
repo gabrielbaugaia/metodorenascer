@@ -70,7 +70,7 @@ function parseDate(val: unknown): string | null {
   const s = String(val).trim();
   if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
   const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-  if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+  if (m) return `${m[3]}-${m[2]!.padStart(2, "0")}-${m[1]!.padStart(2, "0")}`;
   return null;
 }
 
@@ -164,12 +164,12 @@ export function ExcelDataImport({ open, onOpenChange, targetUserId }: Props) {
     try {
       const buf = await file.arrayBuffer();
       const wb = XLSX.read(buf, { type: "array" });
-      const ws = wb.Sheets[wb.SheetNames[0]];
-      const json = XLSX.utils.sheet_to_json<Record<string, unknown>>(ws);
+      const ws = wb.Sheets[wb.SheetNames[0]!];
+      const json = XLSX.utils.sheet_to_json<Record<string, unknown>>(ws!);
 
       if (!json.length) { toast.error("Arquivo vazio"); return; }
 
-      const rawHeaders = Object.keys(json[0]);
+      const rawHeaders = Object.keys(json[0]!);
 
       // Detect HeartWatch granular format
       if (isHeartWatchGranular(rawHeaders)) {
@@ -252,23 +252,23 @@ export function ExcelDataImport({ open, onOpenChange, targetUserId }: Props) {
 
         // manual_day_logs upsert
         const logData: Record<string, unknown> = { user_id: userId, date: row.date };
-        if (row.sleep_hours != null) logData.sleep_hours = row.sleep_hours;
-        if (row.stress_level != null) logData.stress_level = row.stress_level;
-        if (row.energy_focus != null) logData.energy_focus = row.energy_focus;
-        if (row.trained_today != null) logData.trained_today = row.trained_today;
-        if (row.rpe != null) logData.rpe = row.rpe;
-        if (row.steps != null) logData.steps = row.steps;
-        if (row.active_calories != null) logData.active_calories = row.active_calories;
-        if (row.exercise_minutes != null) logData.exercise_minutes = row.exercise_minutes;
-        if (row.standing_hours != null) logData.standing_hours = row.standing_hours;
-        if (row.distance_km != null) logData.distance_km = row.distance_km;
-        if (row.resting_hr != null) logData.resting_hr = row.resting_hr;
-        if (row.hrv_ms != null) logData.hrv_ms = row.hrv_ms;
-        if (row.avg_hr_bpm != null) logData.avg_hr_bpm = row.avg_hr_bpm;
-        if (row.sleeping_hr != null) logData.sleeping_hr = row.sleeping_hr;
-        if (row.sedentary_hr != null) logData.sedentary_hr = row.sedentary_hr;
-        if (row.min_hr != null) logData.min_hr = row.min_hr;
-        if (row.max_hr != null) logData.max_hr = row.max_hr;
+        if (row.sleep_hours != null) logData["sleep_hours"] = row.sleep_hours;
+        if (row.stress_level != null) logData["stress_level"] = row.stress_level;
+        if (row.energy_focus != null) logData["energy_focus"] = row.energy_focus;
+        if (row.trained_today != null) logData["trained_today"] = row.trained_today;
+        if (row.rpe != null) logData["rpe"] = row.rpe;
+        if (row.steps != null) logData["steps"] = row.steps;
+        if (row.active_calories != null) logData["active_calories"] = row.active_calories;
+        if (row.exercise_minutes != null) logData["exercise_minutes"] = row.exercise_minutes;
+        if (row.standing_hours != null) logData["standing_hours"] = row.standing_hours;
+        if (row.distance_km != null) logData["distance_km"] = row.distance_km;
+        if (row.resting_hr != null) logData["resting_hr"] = row.resting_hr;
+        if (row.hrv_ms != null) logData["hrv_ms"] = row.hrv_ms;
+        if (row.avg_hr_bpm != null) logData["avg_hr_bpm"] = row.avg_hr_bpm;
+        if (row.sleeping_hr != null) logData["sleeping_hr"] = row.sleeping_hr;
+        if (row.sedentary_hr != null) logData["sedentary_hr"] = row.sedentary_hr;
+        if (row.min_hr != null) logData["min_hr"] = row.min_hr;
+        if (row.max_hr != null) logData["max_hr"] = row.max_hr;
 
         await supabase
           .from("manual_day_logs")
@@ -278,19 +278,19 @@ export function ExcelDataImport({ open, onOpenChange, targetUserId }: Props) {
         const healthData: Record<string, unknown> = {
           user_id: userId, date: row.date, source: "heartwatch",
         };
-        if (row.sleep_hours != null) healthData.sleep_minutes = Math.round(row.sleep_hours * 60);
-        if (row.steps != null) healthData.steps = row.steps;
-        if (row.active_calories != null) healthData.active_calories = row.active_calories;
-        if (row.exercise_minutes != null) healthData.exercise_minutes = row.exercise_minutes;
-        if (row.standing_hours != null) healthData.standing_hours = row.standing_hours;
-        if (row.distance_km != null) healthData.distance_km = row.distance_km;
-        if (row.resting_hr != null) healthData.resting_hr = row.resting_hr;
-        if (row.hrv_ms != null) healthData.hrv_ms = row.hrv_ms;
-        if (row.avg_hr_bpm != null) healthData.avg_hr_bpm = row.avg_hr_bpm;
-        if (row.sleeping_hr != null) healthData.sleeping_hr = row.sleeping_hr;
-        if (row.sedentary_hr != null) healthData.sedentary_hr = row.sedentary_hr;
-        if (row.min_hr != null) healthData.min_hr = row.min_hr;
-        if (row.max_hr != null) healthData.max_hr = row.max_hr;
+        if (row.sleep_hours != null) healthData["sleep_minutes"] = Math.round(row.sleep_hours * 60);
+        if (row.steps != null) healthData["steps"] = row.steps;
+        if (row.active_calories != null) healthData["active_calories"] = row.active_calories;
+        if (row.exercise_minutes != null) healthData["exercise_minutes"] = row.exercise_minutes;
+        if (row.standing_hours != null) healthData["standing_hours"] = row.standing_hours;
+        if (row.distance_km != null) healthData["distance_km"] = row.distance_km;
+        if (row.resting_hr != null) healthData["resting_hr"] = row.resting_hr;
+        if (row.hrv_ms != null) healthData["hrv_ms"] = row.hrv_ms;
+        if (row.avg_hr_bpm != null) healthData["avg_hr_bpm"] = row.avg_hr_bpm;
+        if (row.sleeping_hr != null) healthData["sleeping_hr"] = row.sleeping_hr;
+        if (row.sedentary_hr != null) healthData["sedentary_hr"] = row.sedentary_hr;
+        if (row.min_hr != null) healthData["min_hr"] = row.min_hr;
+        if (row.max_hr != null) healthData["max_hr"] = row.max_hr;
 
         const hasHealthFields = Object.keys(healthData).length > 3;
         if (hasHealthFields) {

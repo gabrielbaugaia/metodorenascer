@@ -67,13 +67,14 @@ export function ClientDocumentsSection({ userId, onProfileUpdated }: { userId: s
     const { error: upErr } = await supabase.storage.from("client-documents").upload(path, file, { contentType: file.type });
     if (upErr) { setBusy(null); return toast.error("Falha ao enviar arquivo"); }
     const { data: { user } } = await supabase.auth.getUser();
-    const { data, error } = await supabase.from("client_documents").insert({ user_id: userId, category, title: title.trim(), storage_path: path, mime_type: file.type, document_date: date || null, created_by: user?.id }).select("id").single();
+    const { data, error } = await supabase.from("client_documents").insert({ user_id: userId, category, title: title.trim(), storage_path: path, mime_type: file.type, document_date: date || null, created_by: user?.id ?? null }).select("id").single();
     setBusy(null);
     if (error || !data) return toast.error("Falha ao salvar documento");
     setTitle(""); setDate(""); setFile(null);
     await load();
     read(data.id);
-  };
+  return undefined;
+};
 
   const view = async (d: Doc) => {
     const { data } = await supabase.storage.from("client-documents").createSignedUrl(d.storage_path, 300);
@@ -85,9 +86,9 @@ export function ClientDocumentsSection({ userId, onProfileUpdated }: { userId: s
     if (!summary.trim()) throw new Error("Escreva o resumo antes de salvar a revisão");
     setBusy(d.id);
     try {
-      const { data, error } = await supabase.rpc("review_client_document", { _id: d.id, _summary: summary, _use: use, _date: measuredDate, _profile: profileValues });
+      const { data, error } = await supabase.rpc("review_client_document", { _id: d.id, _summary: summary, _use: use, _date: measuredDate as string, _profile: profileValues });
       if (error) throw error;
-      const skipped = data && typeof data === "object" && !Array.isArray(data) && "skipped" in data && Array.isArray(data.skipped) ? data.skipped : [];
+      const skipped = data && typeof data === "object" && !Array.isArray(data) && "skipped" in data && Array.isArray(data["skipped"]) ? data["skipped"] : [];
       if (skipped.length) toast.info("Medidas anteriores preservadas no documento; o cadastro manteve os dados mais recentes.");
       else toast.success(Object.keys(profileValues).length ? "Cadastro atualizado com os valores revisados" : use ? "Revisado e ligado aos próximos protocolos" : "Revisado");
       await Promise.all([load(), onProfileUpdated?.()]);

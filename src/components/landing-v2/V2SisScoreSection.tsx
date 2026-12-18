@@ -20,7 +20,8 @@ export function V2SisScoreSection() {
       const t = setTimeout(() => setAnimated(true), 200);
       return () => clearTimeout(t);
     }
-  }, [isVisible]);
+  return undefined;
+}, [isVisible]);
 
   const scoreValue = 78;
   const dashOffset = animated ? CIRCUMFERENCE * (1 - scoreValue / 100) : CIRCUMFERENCE;
@@ -43,7 +44,7 @@ export function V2SisScoreSection() {
 
       <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-20 items-center">
         {/* Dial */}
-        <div className="relative w-[280px] h-[280px] md:w-[320px] md:h-[320px] mx-auto lg:mx-0 flex-shrink-0">
+        <div className="relative w-[280px] h-[280px] md:w-[320px] md:h-[320px] mx-auto lg:mx-0 shrink-0">
           <svg className="-rotate-90 w-full h-full" viewBox="0 0 340 340">
             <circle cx="170" cy="170" r="160" fill="none" stroke="hsl(var(--secondary))" strokeWidth="16" />
             <circle

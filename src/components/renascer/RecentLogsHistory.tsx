@@ -72,7 +72,7 @@ export function RecentLogsHistory() {
       <div className="divide-y divide-border/30">
         {logs.map((log, i) => {
           const prev = i < logs.length - 1 ? logs[i + 1] : null;
-          const dayScore = calcScore(log, prev);
+          const dayScore = calcScore(log, prev!);
           const { classification } = classify(dayScore);
           const classColors: Record<string, string> = {
             ELITE: "bg-green-500/15 text-green-400",
@@ -83,7 +83,7 @@ export function RecentLogsHistory() {
           const hasScreenshots = log.fitness_screenshot_path || log.fitness_screenshot_path_2 || log.fitness_screenshot_path_3;
 
           return (
-            <DayDetailDialog key={log.date} log={log} prev={prev} dayScore={dayScore} classification={classification} classColors={classColors} hasScreenshots={!!hasScreenshots} />
+            <DayDetailDialog key={log.date} log={log} prev={prev!} dayScore={dayScore} classification={classification} classColors={classColors} hasScreenshots={!!hasScreenshots} />
           );
         })}
       </div>
@@ -232,14 +232,14 @@ function DayDetailDialog({ log, prev, dayScore, classification, classColors, has
         date: log.date,
         source: "manual",
       };
-      if (fitnessData.steps != null) healthData.steps = fitnessData.steps;
-      if (fitnessData.active_calories != null) healthData.active_calories = fitnessData.active_calories;
-      if (fitnessData.exercise_minutes != null) healthData.exercise_minutes = fitnessData.exercise_minutes;
-      if (fitnessData.standing_hours != null) healthData.standing_hours = fitnessData.standing_hours;
-      if (fitnessData.distance_km != null) healthData.distance_km = fitnessData.distance_km;
-      if (fitnessData.resting_hr != null) healthData.resting_hr = fitnessData.resting_hr;
-      if (fitnessData.hrv_ms != null) healthData.hrv_ms = fitnessData.hrv_ms;
-      if (fitnessData.avg_hr_bpm != null) healthData.avg_hr_bpm = fitnessData.avg_hr_bpm;
+      if (fitnessData.steps != null) healthData["steps"] = fitnessData.steps;
+      if (fitnessData.active_calories != null) healthData["active_calories"] = fitnessData.active_calories;
+      if (fitnessData.exercise_minutes != null) healthData["exercise_minutes"] = fitnessData.exercise_minutes;
+      if (fitnessData.standing_hours != null) healthData["standing_hours"] = fitnessData.standing_hours;
+      if (fitnessData.distance_km != null) healthData["distance_km"] = fitnessData.distance_km;
+      if (fitnessData.resting_hr != null) healthData["resting_hr"] = fitnessData.resting_hr;
+      if (fitnessData.hrv_ms != null) healthData["hrv_ms"] = fitnessData.hrv_ms;
+      if (fitnessData.avg_hr_bpm != null) healthData["avg_hr_bpm"] = fitnessData.avg_hr_bpm;
 
       await supabase
         .from("health_daily")
@@ -361,7 +361,7 @@ function DayDetailDialog({ log, prev, dayScore, classification, classColors, has
                 <Label className="text-xs text-muted-foreground">Estresse ({editData.stress_level}/100)</Label>
                 <Slider
                   value={[editData.stress_level]}
-                  onValueChange={([v]) => setEditData(d => ({ ...d, stress_level: v }))}
+                  onValueChange={([v]) => setEditData(d => ({ ...d, stress_level: v! }))}
                   min={0}
                   max={100}
                   step={5}
@@ -395,7 +395,7 @@ function DayDetailDialog({ log, prev, dayScore, classification, classColors, has
                   <Label className="text-xs text-muted-foreground">RPE ({editData.rpe}/10)</Label>
                   <Slider
                     value={[editData.rpe]}
-                    onValueChange={([v]) => setEditData(d => ({ ...d, rpe: v }))}
+                    onValueChange={([v]) => setEditData(d => ({ ...d, rpe: v! }))}
                     min={1}
                     max={10}
                     step={1}

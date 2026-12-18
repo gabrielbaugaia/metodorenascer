@@ -134,7 +134,7 @@ export default function Oferta() {
           <ul className="space-y-4">
             {included.map((item, index) => (
               <li key={index} className="flex items-start gap-3">
-                <Check className="w-6 h-6 text-primary flex-shrink-0 mt-0.5" />
+                <Check className="w-6 h-6 text-primary shrink-0 mt-0.5" />
                 <span className="text-gray-200 text-lg">{item}</span>
               </li>
             ))}
@@ -151,7 +151,7 @@ export default function Oferta() {
               <ul className="space-y-3">
                 {forWho.map((item, index) => (
                   <li key={index} className="flex items-start gap-3">
-                    <Check className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                    <Check className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                     <span className="text-gray-300">{item}</span>
                   </li>
                 ))}
@@ -162,7 +162,7 @@ export default function Oferta() {
               <ul className="space-y-3">
                 {notForWho.map((item, index) => (
                   <li key={index} className="flex items-start gap-3">
-                    <X className="w-5 h-5 text-gray-500 flex-shrink-0 mt-0.5" />
+                    <X className="w-5 h-5 text-gray-500 shrink-0 mt-0.5" />
                     <span className="text-gray-500">{item}</span>
                   </li>
                 ))}
@@ -181,7 +181,7 @@ export default function Oferta() {
           <div className="space-y-8">
             {steps.map((step) => (
               <div key={step.number} className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center font-bold text-lg flex-shrink-0">
+                <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center font-bold text-lg shrink-0">
                   {step.number}
                 </div>
                 <div>

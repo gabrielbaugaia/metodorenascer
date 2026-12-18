@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/hooks/useAuth";
 import { useWorkoutTracking } from "@/hooks/useWorkoutTracking";
 import { useEntitlements } from "@/hooks/useEntitlements";
@@ -24,9 +24,9 @@ interface Exercise {
   sets: number;
   reps: string;
   rest: string;
-  videoUrl?: string;
-  tips?: string;
-  completed?: boolean;
+  videoUrl?: string | undefined;
+  tips?: string | undefined;
+  completed?: boolean | undefined;
 }
 
 interface Workout {
@@ -139,8 +139,8 @@ export default function Treino() {
           logTrace("fetch_error", { error: fetchError.message, elapsed_ms: elapsed });
         } else if (data) {
           const conteudo = data.conteudo as Record<string, unknown>;
-          const treinosLen = Array.isArray(conteudo?.treinos) ? conteudo.treinos.length : 0;
-          const semanasLen = Array.isArray(conteudo?.semanas) ? conteudo.semanas.length : 0;
+          const treinosLen = Array.isArray(conteudo?.["treinos"]) ? conteudo["treinos"].length : 0;
+          const semanasLen = Array.isArray(conteudo?.["semanas"]) ? conteudo["semanas"].length : 0;
           logTrace("fetch_success", { elapsed_ms: elapsed, protocol_id: data.id, treinos_len: treinosLen, semanas_len: semanasLen });
           setProtocol(data as Protocol);
         } else {

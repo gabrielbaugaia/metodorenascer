@@ -37,17 +37,17 @@ interface SignedPhotos {
 }
 
 interface InitialPhotos {
-  frente?: string | null;
-  lado?: string | null;
-  costas?: string | null;
+  frente?: string | null | undefined;
+  lado?: string | null | undefined;
+  costas?: string | null | undefined;
 }
 
 interface EvolutionTimelineProps {
   checkins: CheckIn[];
   checkinPhotoSrc: Record<string, SignedPhotos>;
-  initialWeight?: number | null;
-  initialPhotos?: InitialPhotos;
-  clientName?: string;
+  initialWeight?: number | null | undefined;
+  initialPhotos?: InitialPhotos | undefined;
+  clientName?: string | undefined;
 }
 
 function parseAnalysis(analysisStr: string | null): { structured: boolean; data: any } {
@@ -107,7 +107,7 @@ export function EvolutionTimeline({
     .reverse();
 
   const totalWeightChange = weightData.length > 1 
-    ? weightData[weightData.length - 1].weight - (initialWeight || weightData[0].weight)
+    ? weightData[weightData.length - 1]!.weight - (initialWeight || weightData[0]!.weight)
     : 0;
 
   return (

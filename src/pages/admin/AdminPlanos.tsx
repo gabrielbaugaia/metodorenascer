@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdminCheck } from "@/hooks/useAdminCheck";
 import { supabase } from "@/integrations/supabase/client";
@@ -192,7 +192,7 @@ export default function AdminPlanos() {
         })
       );
 
-      setProtocols(protocolsWithProfiles);
+      setProtocols(protocolsWithProfiles as unknown as Protocol[]);
     } catch (error) {
       console.error("Error fetching protocols:", error);
       toast.error("Erro ao carregar protocolos");

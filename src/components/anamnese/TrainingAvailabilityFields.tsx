@@ -94,7 +94,7 @@ export function TrainingAvailabilityFields({ value, onChange }: Props) {
     const next = PRIORIDADE_ORDER[(PRIORIDADE_ORDER.indexOf(current) + 1) % PRIORIDADE_ORDER.length];
     const prioridades = { ...value.prioridades };
     if (next === "desenvolvimento") delete prioridades[muscle];
-    else prioridades[muscle] = next;
+    else prioridades[muscle] = next!;
     set("prioridades", prioridades);
   };
 

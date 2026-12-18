@@ -90,7 +90,7 @@ export function ReferralCampaignPopup() {
         {/* Close button */}
         <button
           onClick={() => setOpen(false)}
-          className="absolute right-3 top-3 z-10 rounded-full bg-background/80 backdrop-blur-sm p-1.5 opacity-80 hover:opacity-100 transition-opacity"
+          className="absolute right-3 top-3 z-10 rounded-full bg-background/80 backdrop-blur-xs p-1.5 opacity-80 hover:opacity-100 transition-opacity"
         >
           <X className="h-4 w-4" />
         </button>

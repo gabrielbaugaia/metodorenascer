@@ -143,8 +143,8 @@ export function ComparisonPanel({ items }: { items: AssessmentRow[] }) {
   const [bId, setBId] = useState<string>("");
   useEffect(() => {
     if (items.length >= 2) {
-      setAId((p) => (items.some((x) => x.id === p) ? p : items[0].id));
-      setBId((p) => (items.some((x) => x.id === p) ? p : items[items.length - 1].id));
+      setAId((p) => (items.some((x) => x.id === p) ? p : items[0]!.id));
+      setBId((p) => (items.some((x) => x.id === p) ? p : items[items.length - 1]!.id));
     }
   }, [items]);
   const a = items.find((x) => x.id === aId);

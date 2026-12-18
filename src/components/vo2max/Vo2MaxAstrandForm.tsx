@@ -12,12 +12,12 @@ export interface AstrandData {
   peso_kg: number;
   sex: Sex;
   watts: number;
-  fc_5min?: number;
-  fc_6min?: number;
+  fc_5min?: number | undefined;
+  fc_6min?: number | undefined;
   test_date: string;
-  local?: string;
-  notas?: string;
-  screenshotFile?: File | null;
+  local?: string | undefined;
+  notas?: string | undefined;
+  screenshotFile?: File | null | undefined;
 }
 
 interface Props {
@@ -81,7 +81,7 @@ export function Vo2MaxAstrandForm({ onSubmit, onBack }: Props) {
       watts: w,
       fc_5min: fc5 ? Number(fc5) : undefined,
       fc_6min: fc6 ? Number(fc6) : undefined,
-      test_date: date,
+      test_date: date!,
       local: local || undefined,
       notas: notas || undefined,
       screenshotFile: file,

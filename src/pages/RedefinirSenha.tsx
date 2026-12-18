@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -62,7 +62,7 @@ export default function RedefinirSenha() {
     try {
       const validation = passwordSchema.safeParse({ password, confirmPassword });
       if (!validation.success) {
-        toast.error(validation.error.errors[0].message);
+        toast.error(validation.error.errors[0]!.message);
         setLoading(false);
         return;
       }

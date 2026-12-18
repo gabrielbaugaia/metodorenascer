@@ -135,7 +135,7 @@ export function currentMonthSaoPaulo(date = new Date()) {
 
 export function shiftMonth(month: string, amount: number) {
   const [year, monthNumber] = month.split("-").map(Number);
-  const shifted = new Date(Date.UTC(year, monthNumber - 1 + amount, 1, 12));
+  const shifted = new Date(Date.UTC(year!, monthNumber! - 1 + amount, 1, 12));
   return `${shifted.getUTCFullYear()}-${String(shifted.getUTCMonth() + 1).padStart(2, "0")}-01`;
 }
 
@@ -162,7 +162,7 @@ export function monthLabel(month: string) {
 
 export function dueDateForMonth(month: string, dueDay: number) {
   const [year, monthNumber] = month.split("-").map(Number);
-  const lastDay = new Date(Date.UTC(year, monthNumber, 0, 12)).getUTCDate();
+  const lastDay = new Date(Date.UTC(year!, monthNumber!, 0, 12)).getUTCDate();
   return `${month.slice(0, 7)}-${String(Math.min(dueDay, lastDay)).padStart(2, "0")}`;
 }
 

@@ -6,9 +6,9 @@ interface Exercise {
   sets: number;
   reps: string;
   rest: string;
-  videoUrl?: string;
-  tips?: string;
-  completed?: boolean;
+  videoUrl?: string | undefined;
+  tips?: string | undefined;
+  completed?: boolean | undefined;
 }
 
 interface ExerciseTableProps {

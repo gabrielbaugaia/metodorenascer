@@ -81,8 +81,8 @@ export function EvolutionOverview({ weightSeries, currentWeight, period, onPerio
 
   const weightDelta = useMemo(() => {
     if (filteredSeries.length < 2) return null;
-    const first = filteredSeries[0].weight;
-    const last = filteredSeries[filteredSeries.length - 1].weight;
+    const first = filteredSeries[0]!.weight;
+    const last = filteredSeries[filteredSeries.length - 1]!.weight;
     return Number((last - first).toFixed(1));
   }, [filteredSeries]);
 

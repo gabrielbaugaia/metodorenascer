@@ -113,7 +113,7 @@ export function useSubscription() {
     const headers: Record<string, string> = {};
     
     if (session?.access_token) {
-      headers.Authorization = `Bearer ${session.access_token}`;
+      headers["Authorization"] = `Bearer ${session.access_token}`;
     }
 
     // Get UTM data to pass to checkout for attribution

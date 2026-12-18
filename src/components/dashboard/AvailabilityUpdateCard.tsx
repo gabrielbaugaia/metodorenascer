@@ -37,21 +37,21 @@ export function AvailabilityUpdateCard() {
         .maybeSingle();
       if (!active || !data) return;
       const p = data as Record<string, unknown>;
-      const missing = !p.treino_frequencia_semanal || !p.treino_duracao_sessao_min ||
-        !Array.isArray(p.treino_dias_semana) || (p.treino_dias_semana as string[]).length === 0;
-      setNeedsUpdate(Boolean(p.anamnese_completa) && missing);
+      const missing = !p["treino_frequencia_semanal"] || !p["treino_duracao_sessao_min"] ||
+        !Array.isArray(p["treino_dias_semana"]) || (p["treino_dias_semana"] as string[]).length === 0;
+      setNeedsUpdate(Boolean(p["anamnese_completa"]) && missing);
       setAvailability({
-        frequenciaSemanal: p.treino_frequencia_semanal ? String(p.treino_frequencia_semanal) : "",
-        diasSemana: Array.isArray(p.treino_dias_semana) ? (p.treino_dias_semana as string[]) : [],
-        duracaoSessaoMin: p.treino_duracao_sessao_min ? String(p.treino_duracao_sessao_min) : "",
-        diasConsecutivos: typeof p.treino_dias_consecutivos === "boolean"
-          ? (p.treino_dias_consecutivos ? "sim" : "nao")
+        frequenciaSemanal: p["treino_frequencia_semanal"] ? String(p["treino_frequencia_semanal"]) : "",
+        diasSemana: Array.isArray(p["treino_dias_semana"]) ? (p["treino_dias_semana"] as string[]) : [],
+        duracaoSessaoMin: p["treino_duracao_sessao_min"] ? String(p["treino_duracao_sessao_min"]) : "",
+        diasConsecutivos: typeof p["treino_dias_consecutivos"] === "boolean"
+          ? (p["treino_dias_consecutivos"] ? "sim" : "nao")
           : "",
-        maxSessoesConsecutivas: p.treino_max_sessoes_consecutivas ? String(p.treino_max_sessoes_consecutivas) : "",
-        prioridades: (p.treino_prioridades && typeof p.treino_prioridades === "object"
-          ? p.treino_prioridades
+        maxSessoesConsecutivas: p["treino_max_sessoes_consecutivas"] ? String(p["treino_max_sessoes_consecutivas"]) : "",
+        prioridades: (p["treino_prioridades"] && typeof p["treino_prioridades"] === "object"
+          ? p["treino_prioridades"]
           : {}) as TrainingAvailability["prioridades"],
-        equipamentos: Array.isArray(p.treino_equipamentos) ? (p.treino_equipamentos as string[]) : [],
+        equipamentos: Array.isArray(p["treino_equipamentos"]) ? (p["treino_equipamentos"] as string[]) : [],
       });
     })();
     return () => { active = false; };

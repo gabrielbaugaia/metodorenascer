@@ -80,7 +80,7 @@ export async function fetchPhotos(assessmentId: string): Promise<AssessmentPhoto
   const { data: signed } = await supabase.storage
     .from(ASSESSMENT_BUCKET)
     .createSignedUrls(rows.map((r) => r.storage_path), 60 * 30);
-  return rows.map((r) => ({ ...r, url: signed?.find((s) => s.path === r.storage_path)?.signedUrl ?? undefined }));
+  return rows.map((r) => ({ ...r, url: signed?.find((s) => s.path === r.storage_path)?.signedUrl ?? undefined })) as AssessmentPhoto[];
 }
 
 export function useAssessmentPhotos(assessmentId: string | undefined) {

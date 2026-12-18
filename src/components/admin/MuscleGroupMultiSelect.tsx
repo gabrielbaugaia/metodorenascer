@@ -99,7 +99,7 @@ export function MuscleGroupMultiSelect({
           )}
         >
           <span className="flex items-center gap-2 truncate">
-            <Dumbbell className="h-4 w-4 flex-shrink-0" />
+            <Dumbbell className="h-4 w-4 shrink-0" />
             {compact ? (
               value.length > 0 ? `${value.length} grupo${value.length > 1 ? 's' : ''}` : placeholder
             ) : (

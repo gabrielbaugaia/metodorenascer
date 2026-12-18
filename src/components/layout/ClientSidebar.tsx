@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "@/lib/router-compat";
 import {
   Sidebar,
   SidebarContent,
@@ -178,7 +178,7 @@ export function ClientSidebar() {
     <Sidebar
       className={cn(
         "border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-all duration-300",
-        collapsed ? "w-[--sidebar-width-icon]" : "w-[--sidebar-width]"
+        collapsed ? "w-[var(--sidebar-width-icon)]" : "w-[var(--sidebar-width)]"
       )}
       collapsible="icon"
     >

@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useProtocol } from "@/hooks/useProtocol";
 import { useNutritionTracking } from "@/hooks/useNutritionTracking";
 import { useAnalytics } from "@/hooks/useAnalytics";
@@ -24,24 +24,24 @@ import { toast } from "sonner";
 import { useState, useEffect } from "react";
 
 interface MacrosRefeicao {
-  proteinas_g?: number;
-  carboidratos_g?: number;
-  gorduras_g?: number;
-  calorias?: number;
-  proteinas?: string;
-  carboidratos?: string;
-  gorduras?: string;
+  proteinas_g?: number | undefined;
+  carboidratos_g?: number | undefined;
+  gorduras_g?: number | undefined;
+  calorias?: number | undefined;
+  proteinas?: string | undefined;
+  carboidratos?: string | undefined;
+  gorduras?: string | undefined;
 }
 
 interface Refeicao {
   nome: string;
-  horario?: string;
-  tipo?: string;
-  alimentos?: (string | { item: string; calorias?: number })[];
-  macros_refeicao?: MacrosRefeicao;
-  calorias_aproximadas?: number;
-  calorias_total?: number;
-  substituicoes?: string[];
+  horario?: string | undefined;
+  tipo?: string | undefined;
+  alimentos?: (string | { item: string; calorias?: number | undefined })[] | undefined;
+  macros_refeicao?: MacrosRefeicao | undefined;
+  calorias_aproximadas?: number | undefined;
+  calorias_total?: number | undefined;
+  substituicoes?: string[] | undefined;
 }
 
 interface OpcaoPreSono {
@@ -94,7 +94,7 @@ function MacroCard({ label, value, unit }: { label: string; value: number | stri
 }
 
 /* MealMacrosBar — badges neutros */
-function MealMacrosBar({ macros }: { macros?: MacrosRefeicao }) {
+function MealMacrosBar({ macros }: { macros?: MacrosRefeicao | undefined }) {
   if (!macros) return null;
   const p = macros.proteinas_g || (macros.proteinas ? parseInt(macros.proteinas as string) : 0);
   const c = macros.carboidratos_g || (macros.carboidratos ? parseInt(macros.carboidratos as string) : 0);
@@ -120,9 +120,9 @@ function MealCard({
 }: {
   refeicao: Refeicao;
   index: number;
-  onRegister?: (refeicao: Refeicao) => void;
-  registeredAt?: string | null;
-  registering?: boolean;
+  onRegister?: ((refeicao: Refeicao) => void) | undefined;
+  registeredAt?: string | null | undefined;
+  registering?: boolean | undefined;
 }) {
   return (
     <Card key={index} className="border border-border/80">
@@ -527,14 +527,14 @@ export default function Nutricao() {
             )}
 
             {/* Anti-compulsion — neutro */}
-            {isFull && antiCompulsao && antiCompulsao.orientacoes?.length > 0 && (
+            {isFull && antiCompulsao && antiCompulsao.orientacoes?.length! > 0 && (
               <Card className="p-4 border-border/50">
                 <div className="flex items-center gap-2 mb-2">
                   <Moon className="w-5 h-5 text-muted-foreground" strokeWidth={1.5} />
                   <span className="font-semibold text-sm">{antiCompulsao.titulo || "Controle da Fome Noturna"}</span>
                 </div>
                 <ul className="space-y-1">
-                  {antiCompulsao.orientacoes.map((o, i) => (
+                  {antiCompulsao.orientacoes!.map((o, i) => (
                     <li key={i} className="text-sm text-muted-foreground">• {o}</li>
                   ))}
                 </ul>

@@ -61,7 +61,7 @@ export function HyroxEditor({
       const payload = {
         title: title.trim(),
         start_date: start,
-        config: config as unknown as Json,
+        config: config as unknown as NonNullable<Json>,
       };
       let id: string;
       if (program?.status === "draft") {
@@ -95,7 +95,8 @@ export function HyroxEditor({
     } finally {
       setBusy(false);
     }
-  }
+  return undefined;
+}
   return (
     <section className="space-y-6">
       <h2 className="section-title">

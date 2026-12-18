@@ -36,7 +36,7 @@ export function ProblemSection() {
                 className="flex items-start gap-4 py-5 border-b border-border/30 last:border-b-0 animate-fade-in"
                 style={{ animationDelay: `${index * 0.1}s` }}
               >
-                <XCircle className="w-6 h-6 text-destructive flex-shrink-0 mt-0.5" />
+                <XCircle className="w-6 h-6 text-destructive shrink-0 mt-0.5" />
                 <p className="text-foreground text-lg md:text-xl leading-relaxed">
                   {problem.text}
                 </p>

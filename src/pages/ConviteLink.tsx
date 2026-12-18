@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,7 +33,8 @@ export default function ConviteLink() {
     if (error) return toast.error("Não foi possível liberar o acesso.");
     if (data === "ok") { toast.success("Acesso liberado."); navigate("/dashboard"); }
     else { toast.error(MESSAGES[data as string] ?? "Não foi possível liberar o acesso."); navigate("/dashboard"); }
-  };
+  return undefined;
+};
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();

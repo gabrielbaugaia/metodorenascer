@@ -100,7 +100,7 @@ export function generateSisReportPdf(data: SisReportData): void {
   const classColor = latestClass.classification === "ELITE" ? [0, 150, 0] :
     latestClass.classification === "ALTA_PERFORMANCE" ? [0, 150, 80] :
     latestClass.classification === "MODERADO" ? [200, 150, 0] : [200, 50, 50];
-  doc.setTextColor(classColor[0], classColor[1], classColor[2]);
+  doc.setTextColor(classColor[0]!, classColor[1]!, classColor[2]!);
   doc.text(latestClass.label, margin + 65, yPos + 12);
 
   // Delta
@@ -173,7 +173,7 @@ export function generateSisReportPdf(data: SisReportData): void {
       const priorityColor = alert.priority === "alta" ? [220, 50, 50] : [200, 150, 0];
       doc.setFontSize(8);
       doc.setFont("helvetica", "bold");
-      doc.setTextColor(priorityColor[0], priorityColor[1], priorityColor[2]);
+      doc.setTextColor(priorityColor[0]!, priorityColor[1]!, priorityColor[2]!);
       doc.text(`[${alert.priority.toUpperCase()}]`, margin, yPos);
       doc.setFont("helvetica", "normal");
       doc.setTextColor(0, 0, 0);
@@ -227,16 +227,16 @@ export function generateSisReportPdf(data: SisReportData): void {
     doc.setFontSize(7);
     xPos = margin + 2;
 
-    const fmtDate = format(new Date(row.date + "T12:00:00"), "dd/MM", { locale: ptBR });
+    const fmtDate = format(new Date(row!.date + "T12:00:00"), "dd/MM", { locale: ptBR });
     const fmtVal = (v: number | null) => v !== null && v !== undefined ? Math.round(v).toString() : "—";
 
-    doc.text(fmtDate, xPos, yPos); xPos += cols[0].width;
-    doc.text(fmtVal(row.shape_intelligence_score), xPos, yPos); xPos += cols[1].width;
-    doc.text(fmtVal(row.mechanical_score), xPos, yPos); xPos += cols[2].width;
-    doc.text(fmtVal(row.recovery_score), xPos, yPos); xPos += cols[3].width;
-    doc.text(fmtVal(row.cognitive_score), xPos, yPos); xPos += cols[4].width;
-    doc.text(fmtVal(row.consistency_score), xPos, yPos); xPos += cols[5].width;
-    doc.text(row.classification || "—", xPos, yPos);
+    doc.text(fmtDate, xPos, yPos); xPos += cols[0]!.width;
+    doc.text(fmtVal(row!.shape_intelligence_score), xPos, yPos); xPos += cols[1]!.width;
+    doc.text(fmtVal(row!.mechanical_score), xPos, yPos); xPos += cols[2]!.width;
+    doc.text(fmtVal(row!.recovery_score), xPos, yPos); xPos += cols[3]!.width;
+    doc.text(fmtVal(row!.cognitive_score), xPos, yPos); xPos += cols[4]!.width;
+    doc.text(fmtVal(row!.consistency_score), xPos, yPos); xPos += cols[5]!.width;
+    doc.text(row!.classification || "—", xPos, yPos);
     yPos += 5;
   }
 

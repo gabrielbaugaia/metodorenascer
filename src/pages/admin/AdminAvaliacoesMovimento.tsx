@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ClientLayout } from "@/components/layout/ClientLayout";
 import { PageHeader } from "@/components/ui/page-header";
@@ -80,7 +80,8 @@ export default function AdminAvaliacoesMovimento() {
     if (error) return toast.error(error.message);
     await qc.invalidateQueries({ queryKey: ["mv-list", studentId] });
     select({ id: data.id });
-  };
+  return undefined;
+};
 
   return (
     <ClientLayout>
@@ -207,7 +208,8 @@ function Editor({ a, studentName, onChanged, onDeleted, onCreated }: { a: Assess
     if (error) return toast.error(error.message);
     onChanged(); onCreated(data.id);
     toast.success("Nova versão criada. A anterior permanece preservada; envie as mídias da correção.");
-  };
+  return undefined;
+};
 
   const toggle = (f: (typeof MOVEMENT_FINDINGS)[number], sev: Severity | null) => {
     setFindings((prev) => {
@@ -223,13 +225,14 @@ function Editor({ a, studentName, onChanged, onDeleted, onCreated }: { a: Assess
     if (publish && !findings.length && !restrictions.trim() && !notes.trim() && !report) return toast.error("Registre os achados ou as observações antes de publicar.");
     setBusy(publish ? "pub" : "save");
     const patch: Record<string, unknown> = { assessed_at: date, findings, restrictions: restrictions || null, notes: notes || null, excluded_exercises: excluded.split("\n").map(s => s.trim()).filter(Boolean), report, reviewed_at: reviewed ? new Date().toISOString() : null };
-    if (publish) patch.status = "published";
+    if (publish) patch["status"] = "published";
     const { error } = await db.from("movement_assessments").update(patch).eq("id", a.id);
     setBusy(null);
     if (error) return toast.error(error.message);
     toast.success(publish ? "Avaliação publicada. O próximo treino gerado vai considerá-la." : "Salvo");
     onChanged();
-  };
+  return undefined;
+};
 
   const remove = async () => {
     if (!confirm("Excluir esta avaliação e suas mídias?")) return;
@@ -240,7 +243,8 @@ function Editor({ a, studentName, onChanged, onDeleted, onCreated }: { a: Assess
     const { error } = await db.from("movement_assessments").delete().eq("id", a.id);
     if (error) return toast.error(error.message);
     onChanged(); onDeleted();
-  };
+  return undefined;
+};
 
   const upload = async (kind: "photo" | "video", key: string, file: File) => {
     if (a.status === "published") return;
@@ -266,7 +270,8 @@ function Editor({ a, studentName, onChanged, onDeleted, onCreated }: { a: Assess
     } catch (e: any) {
       toast.error(e.message ?? "Erro no envio");
     } finally { setBusy(null); }
-  };
+  return undefined;
+};
 
   const slot = (kind: "photo" | "video", p: { key: string; label: string }) => {
     const m = media.data?.find((x) => x.position_key === p.key);

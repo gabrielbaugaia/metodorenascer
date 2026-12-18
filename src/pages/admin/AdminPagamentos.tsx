@@ -46,7 +46,8 @@ export default function AdminPagamentos() {
     if (error || data?.error) return toast.error(data?.error || "Falha na operação");
     toast.success(action === "cancel" ? "Assinatura cancelada" : `Reconciliado: ${data.status}`);
     load();
-  };
+  return undefined;
+};
 
   const paid = orders.filter((o) => ["received", "confirmed"].includes(o.status));
   const overdue = orders.filter((o) => o.status === "overdue");

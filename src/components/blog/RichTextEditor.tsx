@@ -23,17 +23,17 @@ import { toast } from "sonner";
 export interface ContentBlock {
   id: string;
   type: 'paragraph' | 'heading1' | 'heading2' | 'heading3' | 'image' | 'youtube' | 'document' | 'list' | 'ordered-list' | 'quote';
-  content?: string;
-  url?: string;
-  alt?: string;
-  caption?: string;
-  fileName?: string;
-  items?: string[];
+  content?: string | undefined;
+  url?: string | undefined;
+  alt?: string | undefined;
+  caption?: string | undefined;
+  fileName?: string | undefined;
+  items?: string[] | undefined;
   style?: {
-    bold?: boolean;
-    italic?: boolean;
-    underline?: boolean;
-  };
+    bold?: boolean | undefined;
+    italic?: boolean | undefined;
+    underline?: boolean | undefined;
+  } | undefined;
 }
 
 interface RichTextEditorProps {
@@ -80,11 +80,11 @@ export function RichTextEditor({ blocks, onChange, onRewriteSection, rewritingSe
     const index = blocks.findIndex(b => b.id === id);
     if (direction === 'up' && index > 0) {
       const newBlocks = [...blocks];
-      [newBlocks[index - 1], newBlocks[index]] = [newBlocks[index], newBlocks[index - 1]];
+      [newBlocks[index - 1], newBlocks[index]] = [newBlocks[index]!, newBlocks[index - 1]!];
       onChange(newBlocks);
     } else if (direction === 'down' && index < blocks.length - 1) {
       const newBlocks = [...blocks];
-      [newBlocks[index], newBlocks[index + 1]] = [newBlocks[index + 1], newBlocks[index]];
+      [newBlocks[index], newBlocks[index + 1]] = [newBlocks[index + 1]!, newBlocks[index]!];
       onChange(newBlocks);
     }
   };
@@ -157,7 +157,7 @@ export function RichTextEditor({ blocks, onChange, onRewriteSection, rewritingSe
     // Extract video ID from various YouTube URL formats
     const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
     const match = youtubeUrl.match(regExp);
-    const videoId = match && match[2].length === 11 ? match[2] : null;
+    const videoId = match && match[2]!.length === 11 ? match[2] : null;
 
     if (videoId) {
       addBlock('youtube', { url: `https://www.youtube.com/embed/${videoId}` });

@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 
 export function LandingAppHero() {

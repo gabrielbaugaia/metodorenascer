@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { ClientLayout } from "@/components/layout/ClientLayout";
 import { PageLoadingState, PageEmptyState } from "@/components/ui/page-states";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -63,7 +63,7 @@ export default function Receitas() {
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      setSavedRecipes(data || []);
+      setSavedRecipes((data || []) as unknown as SavedRecipe[]);
     } catch (error) {
       console.error("Erro ao carregar receitas:", error);
     } finally {

@@ -73,10 +73,10 @@ function ReviewForm({
 }: {
   program: Program;
   day: number;
-  existing?: Review;
+  existing?: Review | undefined;
   admin: boolean;
   refresh: () => Promise<void>;
-  userId?: string;
+  userId?: string | undefined;
 }) {
   const { isFull } = useEntitlements();
   const readOnly =
@@ -91,7 +91,8 @@ function ReviewForm({
     const { error } = await supabase.from("hyrox_reviews").update({ status: "in_review" }).eq("id", existing.id);
     if (error) return toast.error("Não foi possível atualizar o status.");
     await refresh();
-  }
+  return undefined;
+}
   async function save(review = false) {
     if (!userId) return;
     setBusy(true);
@@ -104,7 +105,7 @@ function ReviewForm({
             status: "updated",
           }
         : {
-            responses: answers as Json,
+            responses: answers as NonNullable<Json>,
             submitted_at: new Date().toISOString(),
             status: "submitted",
           };
@@ -146,16 +147,16 @@ function ReviewForm({
                 value={answers[key] ?? ""}
                 disabled={readOnly}
                 onChange={(e) =>
-                  setAnswers((a) => ({ ...a, [key]: e.target.value }))
+                  setAnswers((a) => ({ ...a, [key as string]: e.target.value }))
                 }
               />
             ) : (
               <Textarea
                 rows={3}
-                value={answers[key] ?? ""}
+                value={answers[key!] ?? ""}
                 disabled={readOnly}
                 onChange={(e) =>
-                  setAnswers((a) => ({ ...a, [key]: e.target.value }))
+                  setAnswers((a) => ({ ...a, [key as string]: e.target.value }))
                 }
               />
             )}

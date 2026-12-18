@@ -1,6 +1,7 @@
+import { uniqueChannelName } from "@/lib/realtimeChannel";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import {
   Popover,
   PopoverContent,
@@ -44,7 +45,7 @@ export function AdminSupportNotifications() {
 
     // Subscribe to realtime updates
     const channel = supabase
-      .channel('admin-support-alerts')
+      .channel(uniqueChannelName('admin-support-alerts'))
       .on(
         'postgres_changes',
         {

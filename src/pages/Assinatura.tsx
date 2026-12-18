@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useEntitlements } from "@/hooks/useEntitlements";
@@ -125,7 +125,7 @@ export default function Assinatura() {
           .eq("status", "active"),
       ]);
 
-      if (subResult.data) setSubscription(subResult.data);
+      if (subResult.data) setSubscription(subResult.data as unknown as Subscription);
       if (profileResult.data) setProfile(profileResult.data);
       setEmbaixadorCount(embaixadorResult.count || 0);
     } catch (error) {

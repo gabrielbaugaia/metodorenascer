@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link } from "@/lib/router-compat";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -61,7 +61,8 @@ export default function BlogPost() {
       incrementViews(post.id);
       return restoreMetadata;
     }
-  }, [post]);
+  return undefined;
+}, [post]);
 
   const updatePostMetaTags = (postData: BlogPostData) => {
     const baseUrl = PUBLIC_APP_URL;
@@ -139,7 +140,7 @@ export default function BlogPost() {
         content: (data.content as unknown as ContentBlock[]) || []
       };
       
-      setPost(parsedPost);
+      setPost(parsedPost as unknown as BlogPostData);
     } catch (error) {
       console.error('Error fetching post:', error);
     } finally {
@@ -168,7 +169,7 @@ export default function BlogPost() {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: post?.title,
+          title: post?.title ?? "",
           text: post?.excerpt || '',
           url
         });

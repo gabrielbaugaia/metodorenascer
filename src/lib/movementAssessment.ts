@@ -46,8 +46,8 @@ export type MovementAngle = { id: string; media_id: string; label: string; secon
 export function angleFromPoints(points: AnglePoint[], aspectRatio: number): number | null {
   if (points.length !== 3 || !Number.isFinite(aspectRatio) || aspectRatio <= 0 || points.some(p => !Number.isFinite(p.x) || !Number.isFinite(p.y) || p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1)) return null;
   const [a, b, c] = points;
-  const ax = (a.x - b.x) * aspectRatio, ay = a.y - b.y;
-  const cx = (c.x - b.x) * aspectRatio, cy = c.y - b.y;
+  const ax = (a!.x - b!.x) * aspectRatio, ay = a!.y - b!.y;
+  const cx = (c!.x - b!.x) * aspectRatio, cy = c!.y - b!.y;
   const lengths = Math.hypot(ax, ay) * Math.hypot(cx, cy);
   if (lengths < 1e-10) return null;
   return Math.acos(Math.max(-1, Math.min(1, (ax * cx + ay * cy) / lengths))) * 180 / Math.PI;

@@ -23,7 +23,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { generateProtocolPdf } from "@/lib/generateProtocolPdf";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useAnalytics } from "@/hooks/useAnalytics";
 
 interface Protocol {
@@ -63,7 +63,7 @@ export default function Protocolos() {
         .eq("ativo", true)
         .order("data_geracao", { ascending: false });
 
-      setProtocols(protocolsData || []);
+      setProtocols((protocolsData || []) as unknown as Protocol[]);
     } catch (error) {
       console.error("Error fetching data:", error);
     } finally {

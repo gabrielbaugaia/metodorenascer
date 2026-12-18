@@ -1,12 +1,12 @@
 export interface DayLog {
-  sleep_hours?: number | null;
-  stress_level?: number | null;
-  energy_focus?: number | null;
-  trained_today?: boolean | null;
-  steps?: number | null;
-  active_calories?: number | null;
-  resting_hr?: number | null;
-  hrv_ms?: number | null;
+  sleep_hours?: number | null | undefined;
+  stress_level?: number | null | undefined;
+  energy_focus?: number | null | undefined;
+  trained_today?: boolean | null | undefined;
+  steps?: number | null | undefined;
+  active_calories?: number | null | undefined;
+  resting_hr?: number | null | undefined;
+  hrv_ms?: number | null | undefined;
 }
 
 export interface BodyIndicators {

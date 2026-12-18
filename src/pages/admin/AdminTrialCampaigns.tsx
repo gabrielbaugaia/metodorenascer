@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { 
   ArrowLeft, 
   Plus, 
@@ -99,10 +99,10 @@ export default function AdminTrialCampaigns() {
 
       if (error) throw error;
       
-      setCampaigns(data?.map(c => ({
+      setCampaigns((data?.map(c => ({
         ...c,
         module_limits: (c.module_limits as Record<string, Record<string, unknown>>) || {}
-      })) || []);
+      })) || []) as unknown as TrialCampaign[]);
     } catch (error) {
       console.error('Error fetching campaigns:', error);
       toast.error('Erro ao carregar campanhas');
@@ -367,7 +367,7 @@ export default function AdminTrialCampaigns() {
                           <div className="text-xs">
                             <div className="font-medium">{MODULE_DISPLAY_NAMES[mod]}</div>
                             <div className="text-muted-foreground">
-                              {limits.access_level === 'limited' ? 'Limitado' : 'Nenhum'}
+                              {limits["access_level"] === 'limited' ? 'Limitado' : 'Nenhum'}
                             </div>
                           </div>
                         </div>
@@ -458,13 +458,13 @@ export default function AdminTrialCampaigns() {
                               <Label className="text-xs">Treinos visíveis</Label>
                               <Input 
                                 type="number"
-                                value={(limits.max_workouts_visible as number) || 1}
+                                value={(limits["max_workouts_visible"] as number) || 1}
                                 onChange={e => updateModuleLimit(mod, 'max_workouts_visible', parseInt(e.target.value))}
                               />
                             </div>
                             <div className="flex items-center gap-2">
                               <Switch 
-                                checked={!!(limits.allow_pdf_download)}
+                                checked={!!(limits["allow_pdf_download"])}
                                 onCheckedChange={v => updateModuleLimit(mod, 'allow_pdf_download', v)}
                               />
                               <Label className="text-xs">PDF Download</Label>
@@ -477,13 +477,13 @@ export default function AdminTrialCampaigns() {
                               <Label className="text-xs">Refeições visíveis</Label>
                               <Input 
                                 type="number"
-                                value={(limits.max_meals_visible as number) || 2}
+                                value={(limits["max_meals_visible"] as number) || 2}
                                 onChange={e => updateModuleLimit(mod, 'max_meals_visible', parseInt(e.target.value))}
                               />
                             </div>
                             <div className="flex items-center gap-2">
                               <Switch 
-                                checked={!!(limits.show_full_plan)}
+                                checked={!!(limits["show_full_plan"])}
                                 onCheckedChange={v => updateModuleLimit(mod, 'show_full_plan', v)}
                               />
                               <Label className="text-xs">Plano Completo</Label>
@@ -495,7 +495,7 @@ export default function AdminTrialCampaigns() {
                             <Label className="text-xs">Módulos visíveis</Label>
                             <Input 
                               type="number"
-                              value={(limits.max_modules_visible as number) || 1}
+                              value={(limits["max_modules_visible"] as number) || 1}
                               onChange={e => updateModuleLimit(mod, 'max_modules_visible', parseInt(e.target.value))}
                             />
                           </div>
@@ -506,7 +506,7 @@ export default function AdminTrialCampaigns() {
                               <Label className="text-xs">Receitas por dia</Label>
                               <Input 
                                 type="number"
-                                value={(limits.max_recipes_per_day as number) || 1}
+                                value={(limits["max_recipes_per_day"] as number) || 1}
                                 onChange={e => updateModuleLimit(mod, 'max_recipes_per_day', parseInt(e.target.value))}
                               />
                             </div>
@@ -514,7 +514,7 @@ export default function AdminTrialCampaigns() {
                               <Label className="text-xs">Total permitido</Label>
                               <Input 
                                 type="number"
-                                value={(limits.total_recipes_allowed as number) || 3}
+                                value={(limits["total_recipes_allowed"] as number) || 3}
                                 onChange={e => updateModuleLimit(mod, 'total_recipes_allowed', parseInt(e.target.value))}
                               />
                             </div>

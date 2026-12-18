@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -52,13 +52,13 @@ interface Computed {
   vo2: number;
   dados: Record<string, any>;
   test_date: string;
-  local?: string;
-  notas?: string;
-  screenshotFile?: File | null;
+  local?: string | undefined;
+  notas?: string | undefined;
+  screenshotFile?: File | null | undefined;
   sex: Sex;
   modo_execucao: "ao_vivo" | "manual";
-  estagio_max?: number;
-  pausas?: number;
+  estagio_max?: number | undefined;
+  pausas?: number | undefined;
 }
 
 function ageFromProfile(p: { age?: number | null; data_nascimento?: string | null } | null): number {
@@ -238,7 +238,7 @@ export default function Vo2Max() {
         pausas: r.pausas,
         modo: "ao_vivo",
       },
-      test_date: today,
+      test_date: today!,
       modo_execucao: "ao_vivo",
       estagio_max: r.estagio_max,
       pausas: r.pausas,
@@ -264,7 +264,7 @@ export default function Vo2Max() {
       vo2,
       sex: profileSex,
       dados: { distancia_m: d, pausas: cooperLive?.pausas ?? 0, modo: "ao_vivo" },
-      test_date: today,
+      test_date: today!,
       modo_execucao: "ao_vivo",
       pausas: cooperLive?.pausas ?? 0,
     });

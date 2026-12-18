@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import { usePageTracking } from "@/hooks/usePageTracking";
 import { captureAcquisitionChannel, useAnalytics, captureUtmParameters } from "@/hooks/useAnalytics";
 

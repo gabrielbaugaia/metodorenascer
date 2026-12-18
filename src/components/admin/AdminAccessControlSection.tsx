@@ -105,7 +105,7 @@ export function AdminAccessControlSection({ clientId }: AdminAccessControlSectio
   }, [clientId]);
 
   const effectiveLevel = computeEffective(entitlement);
-  const levelInfo = LEVEL_LABELS[effectiveLevel] || LEVEL_LABELS.none;
+  const levelInfo = LEVEL_LABELS[effectiveLevel] || LEVEL_LABELS["none"];
 
   const handleSaveOverride = async () => {
     if (!overrideExpires) {
@@ -196,8 +196,8 @@ export function AdminAccessControlSection({ clientId }: AdminAccessControlSectio
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm text-muted-foreground">Nível efetivo</p>
-            <Badge variant={levelInfo.variant} className="mt-1">
-              {levelInfo.label}
+            <Badge variant={levelInfo!.variant} className="mt-1">
+              {levelInfo!.label}
             </Badge>
           </div>
           {entitlement && (

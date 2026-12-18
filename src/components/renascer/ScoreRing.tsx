@@ -3,9 +3,9 @@ import { useEffect, useRef, useState } from "react";
 interface ScoreRingProps {
   score: number;
   classification: string;
-  celebrate?: boolean;
-  emptyLabel?: string;
-  size?: number;
+  celebrate?: boolean | undefined;
+  emptyLabel?: string | undefined;
+  size?: number | undefined;
 }
 
 export function ScoreRing({ score, celebrate, emptyLabel, size = 138 }: ScoreRingProps) {
@@ -52,7 +52,8 @@ export function ScoreRing({ score, celebrate, emptyLabel, size = 138 }: ScoreRin
       const timer = setTimeout(() => setPulse(false), 700);
       return () => clearTimeout(timer);
     }
-  }, [celebrate]);
+  return undefined;
+}, [celebrate]);
 
   return (
     <div className="flex flex-col items-center gap-3">

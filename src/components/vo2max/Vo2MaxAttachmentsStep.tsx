@@ -7,9 +7,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Image as ImageIcon, Watch, Sparkles } from "lucide-react";
 
 export interface AttachmentsData {
-  screenshotFile?: File | null;
-  appFile?: File | null;
-  notas_execucao?: string;
+  screenshotFile?: File | null | undefined;
+  appFile?: File | null | undefined;
+  notas_execucao?: string | undefined;
 }
 
 interface Props {

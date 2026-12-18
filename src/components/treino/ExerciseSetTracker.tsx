@@ -77,7 +77,7 @@ export function ExerciseSetTracker({
     if (weights[setNum] !== undefined) return weights[setNum];
     // Use last logged weight from this session or previous
     const lastInSession = completedSets.length > 0
-      ? completedSets[completedSets.length - 1].weightKg
+      ? completedSets[completedSets.length - 1]!.weightKg
       : lastWeight;
     return String(lastInSession || 0);
   };

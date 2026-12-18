@@ -57,7 +57,7 @@ export function UpgradeModal({ open, onClose }: UpgradeModalProps) {
         <ul className="space-y-3 my-4">
           {BENEFITS.map((benefit) => (
             <li key={benefit} className="flex items-center gap-3 text-sm">
-              <Check className="w-4 h-4 text-foreground flex-shrink-0" />
+              <Check className="w-4 h-4 text-foreground shrink-0" />
               <span>{benefit}</span>
             </li>
           ))}

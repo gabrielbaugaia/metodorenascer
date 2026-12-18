@@ -70,7 +70,7 @@ export async function syncHealthData(token: string): Promise<SyncResult> {
         restingHr = mockHr;
         hrvMs = mockHrv;
         source = 'apple_health';
-        date = now.toISOString().split('T')[0];
+        date = now.toISOString().split('T')[0]!;
       }
 
       const realWorkouts = await healthkitGetWorkoutsLast24h();
@@ -120,7 +120,7 @@ export async function syncHealthData(token: string): Promise<SyncResult> {
         restingHr = mockHr;
         hrvMs = mockHrv;
         source = 'health_connect';
-        date = now.toISOString().split('T')[0];
+        date = now.toISOString().split('T')[0]!;
       }
 
       const realWorkouts = await healthConnectGetWorkoutsLast24h();
@@ -159,7 +159,7 @@ export async function syncHealthData(token: string): Promise<SyncResult> {
       restingHr = mockHr;
       hrvMs = mockHrv;
       source = 'mock';
-      date = now.toISOString().split('T')[0];
+      date = now.toISOString().split('T')[0]!;
 
       const mockWk = await getAppleWorkouts();
       workouts = mockWk.map((w) => ({

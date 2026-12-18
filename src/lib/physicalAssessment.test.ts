@@ -30,12 +30,12 @@ describe("Regras de entrada", () => {
     const v = validateForm({ assessed_at: "2026-10-20", birth_date: "1972-09-30", sex: "male", weight: "85", height: "170",
       skinfolds: { chest: "13" }, circumferences: {} });
     assert.equal(v.canCalculate, false);
-    assert.ok(v.errors.sf_triceps);
+    assert.ok(v.errors["sf_triceps"]);
   });
   test("peso fora do limite gera erro", () => {
     const v = validateForm({ assessed_at: "2026-10-20", birth_date: "1972-09-30", sex: "male", weight: "900", height: "170",
       skinfolds: {}, circumferences: {} });
-    assert.ok(v.errors.weight);
+    assert.ok(v.errors["weight"]);
   });
   test("mulher usa equação feminina", () => {
     const r = calculateAssessment({ sex: "female", age: 30, weightKg: 60, heightCm: 165,

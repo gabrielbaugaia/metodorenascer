@@ -8,7 +8,7 @@ import {
   eachDayOfInterval,
 } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import {
   CalendarDays,
   ChevronLeft,
@@ -81,7 +81,7 @@ export function HyroxBoard({
   const initial = day.upcoming
     ? program.start_date
     : day.ended
-      ? cps[cps.length - 1].date
+      ? cps[cps.length - 1]!.date
       : today;
   const [date, setDate] = useState(initial);
   const [month, setMonth] = useState(startOfMonth(parseISO(initial)));
@@ -158,7 +158,8 @@ export function HyroxBoard({
     if (error) return toast.error("Não foi possível confirmar a triagem.");
     await refresh();
     toast.success("Triagem confirmada.");
-  }
+  return undefined;
+}
   const canRecord = admin || isFull;
   async function approve() {
     if (!user) return;
@@ -192,7 +193,8 @@ export function HyroxBoard({
     } finally {
       setBusy(false);
     }
-  }
+  return undefined;
+}
   async function fillCalendar() {
     if (activities.length) return;
     const rows = schedule90(program.start_date, program.config.schedule, duration).map(
@@ -211,7 +213,8 @@ export function HyroxBoard({
     } finally {
       setBusy(false);
     }
-  }
+  return undefined;
+}
   const end = cps.length ? dayDate(program.start_date, duration) : program.start_date;
   return (
     <div className="space-y-8 min-w-0">
@@ -336,7 +339,7 @@ export function HyroxBoard({
             ["reviews", "Revisões"],
             ...(admin ? [["coach", "Treinador"]] : []),
           ].map(([key, label]) => (
-            <TabsTrigger key={key} value={key} className="py-3">
+            <TabsTrigger key={key} value={key!} className="py-3">
               {label}
             </TabsTrigger>
           ))}
@@ -432,7 +435,7 @@ export function HyroxBoard({
                       <h4 className="font-medium break-words">
                         {program.config.workouts.find(
                           (w) => w.key === a.workout_key,
-                        )?.name ?? kindLabel[a.kind]}
+                        )?.name ?? kindLabel[a.kind as keyof typeof kindLabel]}
                       </h4>
                       <p className="text-xs text-muted-foreground mt-1">
                         {a.status === "completed"
@@ -585,8 +588,8 @@ export function HyroxBoard({
                           labelFormatter={dateBR}
                         />
                         <Line
-                          name={label}
-                          dataKey={key}
+                          name={label ?? ""}
+                          dataKey={key ?? ""}
                           stroke="hsl(var(--primary))"
                           strokeWidth={2}
                           isAnimationActive={false}
@@ -629,7 +632,7 @@ export function HyroxBoard({
                   <div className="flex flex-wrap gap-3 items-center">
                     <p>
                       {dateBR(a.actual_date ?? a.planned_date)} ·{" "}
-                      {kindLabel[a.kind]} · RPE {a.rpe ?? "—"} ·{" "}
+                      {kindLabel[a.kind as keyof typeof kindLabel]} · RPE {a.rpe ?? "—"} ·{" "}
                       {a.duration_min ?? "—"} min
                       {a.kind === "running"
                         ? ` · ${a.distance_km ?? "—"} km · pace ${a.pace ?? "—"}`

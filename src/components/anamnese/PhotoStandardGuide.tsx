@@ -16,7 +16,7 @@ export function PhotoStandardGuide({ compact = false }: PhotoStandardGuideProps)
     return (
       <div className="bg-muted/50 border border-border rounded-lg p-3">
         <div className="flex items-start gap-3">
-          <HelpCircle className="h-5 w-5 text-foreground flex-shrink-0 mt-0.5" />
+          <HelpCircle className="h-5 w-5 text-foreground shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium text-foreground mb-2">Modelo padrão para fotos:</p>
             <div className="grid grid-cols-2 gap-2 mb-2">
@@ -78,7 +78,7 @@ export function PhotoStandardGuide({ compact = false }: PhotoStandardGuideProps)
   return (
     <div className="bg-primary/10 border border-primary/30 rounded-lg p-4">
       <div className="flex items-start gap-3">
-        <HelpCircle className="h-6 w-6 text-primary flex-shrink-0" />
+        <HelpCircle className="h-6 w-6 text-primary shrink-0" />
         <div className="flex-1">
           <h4 className="font-semibold text-foreground mb-2">
              Modelo Padrão para Fotos (Obrigatório)

@@ -20,9 +20,9 @@ interface Exercise {
   sets: number;
   reps: string;
   rest: string;
-  videoUrl?: string;
-  tips?: string;
-  completed?: boolean;
+  videoUrl?: string | undefined;
+  tips?: string | undefined;
+  completed?: boolean | undefined;
 }
 
 interface WorkoutCardProps {
@@ -31,12 +31,12 @@ interface WorkoutCardProps {
   exercises: Exercise[];
   duration: string;
   completed: boolean;
-  calories?: number;
+  calories?: number | undefined;
   index: number;
-  onComplete?: (durationSeconds?: number, sessionId?: string) => void;
-  todayCompleted?: boolean;
-  autoStartSession?: boolean;
-  protocoloId?: string;
+  onComplete?: ((durationSeconds?: number, sessionId?: string) => void) | undefined;
+  todayCompleted?: boolean | undefined;
+  autoStartSession?: boolean | undefined;
+  protocoloId?: string | undefined;
 }
 
 export function WorkoutCard({

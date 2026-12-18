@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdminCheck } from "@/hooks/useAdminCheck";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -580,13 +580,13 @@ export default function AdminExerciseGifs() {
   const externalUrlsCount = gifs.filter(g => isExternalBrokenUrl(g.gif_url)).length;
 
   // Check if a GIF is ready to be activated (has valid URL, proper name, and muscle group)
-  const isGifReadyToActivate = (gif: ExerciseGif) => {
+  const isGifReadyToActivate = (gif: ExerciseGif): boolean => {
     const hasValidUrl = gif.gif_url && !isExternalBrokenUrl(gif.gif_url);
     const hasProperName = gif.exercise_name_pt && 
       !gif.exercise_name_pt.match(/^[a-f0-9-]{10,}$/i) && // Not a random ID
       gif.exercise_name_pt.length > 2;
     const hasProperGroup = gif.muscle_group && gif.muscle_group.length > 0 && !gif.muscle_group.includes("Pendente");
-    return hasValidUrl && hasProperName && hasProperGroup && gif.status !== "active";
+    return !!hasValidUrl && !!hasProperName && !!hasProperGroup && gif.status !== "active";
   };
 
   // Count GIFs ready to activate
@@ -1117,8 +1117,8 @@ export default function AdminExerciseGifs() {
         if (g.id === gifId) {
           const updates = { ...pendingFields };
           // Ensure muscle_group is array in local state
-          if (typeof updates.muscle_group === 'string') {
-            updates.muscle_group = [updates.muscle_group];
+          if (typeof updates["muscle_group"] === 'string') {
+            updates["muscle_group"] = [updates["muscle_group"]];
           }
           return { ...g, ...updates } as ExerciseGif;
         }
@@ -1415,23 +1415,23 @@ export default function AdminExerciseGifs() {
       
       try {
         // Extract exercise name from filename (without extension)
-        const exerciseName = file.name
+        const exerciseName = file!.name
           .replace(/\.[^/.]+$/, "") // Remove extension
           .replace(/[-_]/g, " ") // Replace dashes and underscores with spaces
           .trim();
 
         // Generate unique filename
-        const fileExt = file.name.split(".").pop()?.toLowerCase() || "gif";
+        const fileExt = file!.name.split(".").pop()?.toLowerCase() || "gif";
         const safeFileName = exerciseName.replace(/\s+/g, "-").toLowerCase();
         const filePath = `exercises/${safeFileName}-${Date.now()}-${i}.${fileExt}`;
 
         // Upload to storage
         const { error: uploadError } = await supabase.storage
           .from("exercise-gifs")
-          .upload(filePath, file, { upsert: true });
+          .upload(filePath, file!, { upsert: true });
 
         if (uploadError) {
-          console.error(`Erro ao fazer upload de ${file.name}:`, uploadError);
+          console.error(`Erro ao fazer upload de ${file!.name}:`, uploadError);
           failedCount++;
         } else {
           // Get public URL
@@ -1470,7 +1470,7 @@ export default function AdminExerciseGifs() {
           successCount++;
         }
       } catch (error) {
-        console.error(`Erro ao processar ${file.name}:`, error);
+        console.error(`Erro ao processar ${file!.name}:`, error);
         failedCount++;
       }
 
@@ -1593,11 +1593,11 @@ export default function AdminExerciseGifs() {
         }
         
         const { data, error } = await supabase.functions.invoke("suggest-exercise-name", {
-          body: { gifUrl: gif.gif_url }
+          body: { gifUrl: gif!.gif_url }
         });
         
         if (error) {
-          console.error(`Edge function error for ${gif.exercise_name_pt}:`, error);
+          console.error(`Edge function error for ${gif!.exercise_name_pt}:`, error);
           continue;
         }
         
@@ -1618,16 +1618,16 @@ export default function AdminExerciseGifs() {
         
         if (suggestedName && suggestedName.length > 2) {
           suggestions.push({
-            id: gif.id,
-            original: gif.exercise_name_pt,
+            id: gif!.id,
+            original: gif!.exercise_name_pt,
             suggested: suggestedName,
-            gifUrl: gif.gif_url!,
-            muscleGroup: gif.muscle_group.join(", "),
+            gifUrl: gif!.gif_url!,
+            muscleGroup: gif!.muscle_group.join(", "),
             selected: true
           });
         }
       } catch (error) {
-        console.error(`Erro ao processar ${gif.exercise_name_pt}:`, error);
+        console.error(`Erro ao processar ${gif!.exercise_name_pt}:`, error);
       }
       
       setBatchRenameProgress({ current: i + 1, total: gifsToRename.length });
@@ -1708,11 +1708,11 @@ export default function AdminExerciseGifs() {
       const gif = externalGifs[i];
       
       broken.push({
-        id: gif.id,
-        name: gif.exercise_name_pt,
-        url: gif.gif_url!,
-        muscleGroup: gif.muscle_group.join(", "),
-        status: gif.status,
+        id: gif!.id,
+        name: gif!.exercise_name_pt,
+        url: gif!.gif_url!,
+        muscleGroup: gif!.muscle_group.join(", "),
+        status: gif!.status,
         selected: true
       });
       
@@ -1892,15 +1892,15 @@ export default function AdminExerciseGifs() {
         
         const { data, error } = await supabase.functions.invoke("search-exercise-gif", {
           body: {
-            exerciseNamePt: gif.exercise_name_pt,
-            exerciseNameEn: gif.exercise_name_en,
-            exerciseId: gif.id,
-            muscleGroup: gif.muscle_group,
+            exerciseNamePt: gif!.exercise_name_pt,
+            exerciseNameEn: gif!.exercise_name_en,
+            exerciseId: gif!.id,
+            muscleGroup: gif!.muscle_group,
           }
         });
         
         if (error) {
-          console.error(`Error for ${gif.exercise_name_pt}:`, error);
+          console.error(`Error for ${gif!.exercise_name_pt}:`, error);
           failedCount++;
         } else if (data?.success) {
           foundCount++;
@@ -1908,7 +1908,7 @@ export default function AdminExerciseGifs() {
           failedCount++;
         }
       } catch (error) {
-        console.error(`Error processing ${gif.exercise_name_pt}:`, error);
+        console.error(`Error processing ${gif!.exercise_name_pt}:`, error);
         failedCount++;
       }
       
@@ -2796,7 +2796,7 @@ export default function AdminExerciseGifs() {
                               <Button
                                 variant="outline"
                                 size="icon"
-                                className="h-9 w-9 flex-shrink-0"
+                                className="h-9 w-9 shrink-0"
                                 onClick={() => gif.gif_url && suggestNameWithAI(gif.id, gif.gif_url)}
                                 disabled={suggestingName === gif.id || !gif.gif_url}
                                 title="Sugerir nome com IA"

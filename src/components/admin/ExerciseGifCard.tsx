@@ -103,7 +103,7 @@ export function ExerciseGifCard({
             />
           )}
           <div 
-            className="relative flex-shrink-0 cursor-pointer"
+            className="relative shrink-0 cursor-pointer"
             onClick={() => gif.gif_url && onPreview(gif)}
           >
             {gif.gif_url ? (
@@ -150,7 +150,7 @@ export function ExerciseGifCard({
             <Button
               variant="outline"
               size="icon"
-              className="h-9 w-9 flex-shrink-0"
+              className="h-9 w-9 shrink-0"
               onClick={() => gif.gif_url && onSuggestName(gif.id, gif.gif_url)}
               disabled={suggestingName === gif.id || !gif.gif_url}
               title="Sugerir nome com IA"

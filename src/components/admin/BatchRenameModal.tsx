@@ -95,7 +95,7 @@ export function BatchRenameModal({
                   />
 
                   {/* GIF Preview */}
-                  <div className="w-16 h-16 rounded-md overflow-hidden bg-muted flex-shrink-0">
+                  <div className="w-16 h-16 rounded-md overflow-hidden bg-muted shrink-0">
                     {suggestion.gifUrl ? (
                       <img
                         src={suggestion.gifUrl}
@@ -123,7 +123,7 @@ export function BatchRenameModal({
                       <span className="text-sm text-muted-foreground line-through truncate max-w-[150px]">
                         {suggestion.original}
                       </span>
-                      <ArrowRight className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                      <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
                       <span className="text-sm font-medium text-foreground truncate max-w-[200px]">
                         {suggestion.suggested}
                       </span>

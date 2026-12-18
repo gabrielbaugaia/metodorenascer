@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdminCheck } from "@/hooks/useAdminCheck";
 import { supabase } from "@/integrations/supabase/client";
@@ -200,7 +200,7 @@ export default function AdminDashboard() {
             .lt("updated_at", nextMonth);
 
           months.push({
-            month: monthNames[date.getMonth()],
+            month: monthNames[date.getMonth()]!,
             receita: monthRevenue,
             novos: newCount || 0,
             cancelados: canceledCount || 0,
@@ -227,7 +227,7 @@ export default function AdminDashboard() {
           mrr,
         });
 
-        setRecentClients(clients || []);
+        setRecentClients((clients || []) as unknown as RecentClient[]);
       } catch (error) {
         console.error("Error fetching stats:", error);
       } finally {

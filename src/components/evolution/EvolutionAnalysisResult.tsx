@@ -30,68 +30,68 @@ interface EvolutionAnalysis {
       massaMuscular: string;
       descricaoMuscular: string;
       definicaoGeral: string;
-    };
+    } | undefined;
     frente?: {
       mudancasPositivas: string[];
       areasAtencao: string[];
       observacoes: string;
-    };
+    } | undefined;
     lado?: {
       mudancasPositivas: string[];
       areasAtencao: string[];
       observacoes: string;
-    };
+    } | undefined;
     costas?: {
       mudancasPositivas: string[];
       areasAtencao: string[];
       observacoes: string;
-    };
+    } | undefined;
     postura?: {
       mudou: boolean;
       descricao: string;
-    };
-  };
+    } | undefined;
+  } | undefined;
   analisePeso?: {
     variacao: string;
     interpretacao: string;
     tendencia: string;
-  };
+  } | undefined;
   ajustesTreino?: {
     manutencao: string[];
     intensificar: string[];
     adicionar: string[];
     observacoes: string;
-  };
+  } | undefined;
   ajustesDieta?: {
     calorias: string;
     proteina: string;
     carboidratos: string;
     sugestoes: string[];
     observacoes: string;
-  };
-  metasProximos30Dias?: string[];
+  } | undefined;
+  metasProximos30Dias?: string[] | undefined;
   pontuacaoEvolucao?: {
     nota: number;
     justificativa: string;
-  };
-  mensagemMotivacional?: string;
+  } | undefined;
+  mensagemMotivacional?: string | undefined;
 }
 
 interface PhotoComparison {
-  initialFronte?: string | null;
-  initialLado?: string | null;
-  initialCostas?: string | null;
-  currentFrente?: string | null;
-  currentLado?: string | null;
-  currentCostas?: string | null;
+  initialFronte?: string | null | undefined;
+  initialLado?: string | null | undefined;
+  initialCostas?: string | null | undefined;
+  currentFrente?: string | null | undefined;
+  currentLado?: string | null | undefined;
+  currentCostas?: string | null | undefined;
 }
 
 interface EvolutionAnalysisResultProps {
   analysis: EvolutionAnalysis;
-  photos?: PhotoComparison;
-  clientName?: string;
-  checkinDate?: Date;
-  showPhotoComparison?: boolean;
+  photos?: PhotoComparison | undefined;
+  clientName?: string | undefined;
+  checkinDate?: Date | undefined;
+  showPhotoComparison?: boolean | undefined;
 }
 
 function TrendIcon({ trend }: { trend: string }) {

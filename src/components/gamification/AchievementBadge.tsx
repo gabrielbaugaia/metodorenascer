@@ -10,8 +10,8 @@ interface AchievementBadgeProps {
   category: string;
   points: number;
   unlocked: boolean;
-  unlockedAt?: string;
-  size?: "sm" | "md" | "lg";
+  unlockedAt?: string | undefined;
+  size?: "sm" | "md" | "lg" | undefined;
 }
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -43,7 +43,7 @@ export function AchievementBadge({
   size = "md",
 }: AchievementBadgeProps) {
   const IconComponent = iconMap[icon] || Star;
-  const gradientColor = categoryColors[category] || categoryColors.milestone;
+  const gradientColor = categoryColors[category] || categoryColors["milestone"];
 
   const sizeClasses = {
     sm: "h-10 w-10",

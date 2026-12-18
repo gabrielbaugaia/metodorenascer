@@ -76,15 +76,15 @@ export function TestimonialsSection() {
               
               <div className="min-h-[200px] flex flex-col justify-center relative z-10">
                 <p className="text-lg md:text-xl lg:text-2xl text-muted-foreground leading-relaxed mb-8 italic">
-                  {testimonials[currentIndex].content}
+                  {testimonials[currentIndex]!.content}
                 </p>
                 
                 <div className="border-t border-border/30 pt-6">
                   <p className="text-foreground font-semibold text-xl md:text-2xl">
-                    {testimonials[currentIndex].result}
+                    {testimonials[currentIndex]!.result}
                   </p>
                   <p className="text-foreground text-base mt-2">
-                    — {testimonials[currentIndex].name}
+                    — {testimonials[currentIndex]!.name}
                   </p>
                 </div>
               </div>

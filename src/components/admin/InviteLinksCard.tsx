@@ -38,7 +38,8 @@ export function InviteLinksCard() {
     if (error) return toast.error("Não foi possível criar o link.");
     toast.success("Link criado.");
     load();
-  };
+  return undefined;
+};
   const toggle = async (l: LinkRow) => {
     await supabase.from("invite_links").update({ active: !l.active }).eq("id", l.id);
     load();

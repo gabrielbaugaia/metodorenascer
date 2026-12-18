@@ -32,7 +32,7 @@ export function V2FAQSection() {
           <div key={f.q} className="bg-card border border-border p-7 hover:border-foreground transition-colors">
             <div className="font-display-v2 text-[18px] tracking-[1px] text-foreground mb-2.5 flex justify-between items-start gap-3">
               {f.q}
-              <span className="text-foreground text-[22px] flex-shrink-0">+</span>
+              <span className="text-foreground text-[22px] shrink-0">+</span>
             </div>
             <p className="font-body-v2 text-[13px] text-muted-foreground leading-[1.7]">{f.a}</p>
           </div>

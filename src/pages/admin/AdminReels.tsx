@@ -1,3 +1,4 @@
+import type { TablesUpdate } from "@/integrations/supabase/types";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ClientLayout } from "@/components/layout/ClientLayout";
 import { PageHeader } from "@/components/ui/page-header";
@@ -389,20 +390,20 @@ export default function AdminReels() {
       if (error) throw error;
       const result = data as AiResponse;
       const update: Record<string, unknown> = {};
-      if (result.title) update.title = result.title;
+      if (result.title) update["title"] = result.title;
       if (result.description) {
-        update.description = result.description;
-        update.show_description = true;
+        update["description"] = result.description;
+        update["show_description"] = true;
       }
       if (Array.isArray(result.muscle_groups) && result.muscle_groups.length > 0) {
-        update.muscle_groups = result.muscle_groups;
-        update.muscle_group = result.muscle_groups[0];
+        update["muscle_groups"] = result.muscle_groups;
+        update["muscle_group"] = result.muscle_groups[0];
       }
       if (Object.keys(update).length === 0) {
         toast.warning("IA não retornou conteúdo");
         return;
       }
-      const { error: upErr } = await supabase.from("reels_videos").update(update).eq("id", reel.id);
+      const { error: upErr } = await supabase.from("reels_videos").update(update as TablesUpdate<"reels_videos">).eq("id", reel.id);
       if (upErr) throw upErr;
       toast.success("Atualizado pela IA");
       load();
@@ -432,44 +433,44 @@ export default function AdminReels() {
       setBulkProgress({ current: i + 1, total: selectedReels.length });
       try {
         // eslint-disable-next-line no-await-in-loop
-        const file = await fetchVideoAsFile(reel.video_url);
+        const file = await fetchVideoAsFile(reel!.video_url);
         // eslint-disable-next-line no-await-in-loop
         const { frames } = await captureKeyFrames(file);
         // eslint-disable-next-line no-await-in-loop
         const { data, error } = await supabase.functions.invoke("reels-suggest-title", {
           body: {
             frames,
-            category: reel.category,
+            category: reel!.category,
             muscleGroups:
-              reel.muscle_groups && reel.muscle_groups.length
-                ? reel.muscle_groups
-                : reel.muscle_group
-                ? [reel.muscle_group]
+              reel!.muscle_groups && reel!.muscle_groups.length
+                ? reel!.muscle_groups
+                : reel!.muscle_group
+                ? [reel!.muscle_group]
                 : undefined,
           },
         });
         if (error) throw error;
         const result = data as AiResponse;
         const update: Record<string, unknown> = {};
-        if (result.title) update.title = result.title;
+        if (result.title) update["title"] = result.title;
         if (result.description) {
-          update.description = result.description;
-          update.show_description = true;
+          update["description"] = result.description;
+          update["show_description"] = true;
         }
         if (Array.isArray(result.muscle_groups) && result.muscle_groups.length > 0) {
-          update.muscle_groups = result.muscle_groups;
-          update.muscle_group = result.muscle_groups[0];
+          update["muscle_groups"] = result.muscle_groups;
+          update["muscle_group"] = result.muscle_groups[0];
         }
         if (Object.keys(update).length === 0) {
           fail++;
           continue;
         }
         // eslint-disable-next-line no-await-in-loop
-        const { error: upErr } = await supabase.from("reels_videos").update(update).eq("id", reel.id);
+        const { error: upErr } = await supabase.from("reels_videos").update(update as TablesUpdate<"reels_videos">).eq("id", reel!.id);
         if (upErr) throw upErr;
         ok++;
       } catch (err) {
-        console.error("bulk ai err", reel.id, err);
+        console.error("bulk ai err", reel!.id, err);
         fail++;
       }
     }
@@ -491,7 +492,7 @@ export default function AdminReels() {
       setBulkProgress({ current: i + 1, total: selectedReels.length });
       try {
         // eslint-disable-next-line no-await-in-loop
-        const file = await fetchVideoAsFile(reel.video_url);
+        const file = await fetchVideoAsFile(reel!.video_url);
         // eslint-disable-next-line no-await-in-loop
         const { frames } = await captureKeyFrames(file);
         // eslint-disable-next-line no-await-in-loop
@@ -499,14 +500,14 @@ export default function AdminReels() {
           body: {
             frames,
             mode: "description_only",
-            category: reel.category,
+            category: reel!.category,
             muscleGroups:
-              reel.muscle_groups && reel.muscle_groups.length
-                ? reel.muscle_groups
-                : reel.muscle_group
-                ? [reel.muscle_group]
+              reel!.muscle_groups && reel!.muscle_groups.length
+                ? reel!.muscle_groups
+                : reel!.muscle_group
+                ? [reel!.muscle_group]
                 : undefined,
-            currentTitle: reel.title || undefined,
+            currentTitle: reel!.title || undefined,
           },
         });
         if (error) throw error;
@@ -519,11 +520,11 @@ export default function AdminReels() {
         const { error: upErr } = await supabase
           .from("reels_videos")
           .update({ description: result.description, show_description: true })
-          .eq("id", reel.id);
+          .eq("id", reel!.id);
         if (upErr) throw upErr;
         ok++;
       } catch (err) {
-        console.error("bulk desc err", reel.id, err);
+        console.error("bulk desc err", reel!.id, err);
         fail++;
       }
     }
@@ -553,10 +554,10 @@ export default function AdminReels() {
           nextGroups = [...bulkMuscles];
         } else {
           const current =
-            reel.muscle_groups && reel.muscle_groups.length
-              ? reel.muscle_groups
-              : reel.muscle_group
-              ? [reel.muscle_group]
+            reel!.muscle_groups && reel!.muscle_groups.length
+              ? reel!.muscle_groups
+              : reel!.muscle_group
+              ? [reel!.muscle_group]
               : [];
           const merged = new Set([...current, ...bulkMuscles]);
           nextGroups = Array.from(merged);
@@ -565,11 +566,11 @@ export default function AdminReels() {
         const { error: upErr } = await supabase
           .from("reels_videos")
           .update({ muscle_groups: nextGroups, muscle_group: nextGroups[0] ?? null })
-          .eq("id", reel.id);
+          .eq("id", reel!.id);
         if (upErr) throw upErr;
         ok++;
       } catch (err) {
-        console.error("bulk muscles err", reel.id, err);
+        console.error("bulk muscles err", reel!.id, err);
         fail++;
       }
     }
@@ -972,7 +973,7 @@ export default function AdminReels() {
 
                     {/* Checkbox de seleção — sempre visível */}
                     <div
-                      className="absolute top-1 right-1 z-10 bg-background/85 backdrop-blur-sm rounded-md p-1 cursor-pointer"
+                      className="absolute top-1 right-1 z-10 bg-background/85 backdrop-blur-xs rounded-md p-1 cursor-pointer"
                       onClick={(e) => {
                         e.stopPropagation();
                         toggleSelect(reel.id);

@@ -26,8 +26,8 @@ export interface ReelDraft {
   isVertical: boolean;
   duration: number;
   status: "idle" | "suggesting" | "describing" | "stripping" | "uploading" | "done" | "error";
-  progress?: number;
-  error?: string;
+  progress?: number | undefined;
+  error?: string | undefined;
 }
 
 interface ReelCardProps {

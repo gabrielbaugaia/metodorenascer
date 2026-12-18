@@ -85,7 +85,7 @@ export function generateHyroxPdf(
     write("Registros realizados — declarados pelo aluno", true);
     done.forEach((a) =>
       write(
-        `${dateBR(a.actual_date ?? a.planned_date)} | ${kindLabel[a.kind]} | duração ${a.duration_min ?? "—"} min | RPE ${a.rpe ?? "—"} | distância ${a.distance_km ?? "—"} km | pace ${a.pace ?? "—"}. ${a.notes}`,
+        `${dateBR(a.actual_date ?? a.planned_date)} | ${kindLabel[a.kind as keyof typeof kindLabel]} | duração ${a.duration_min ?? "—"} min | RPE ${a.rpe ?? "—"} | distância ${a.distance_km ?? "—"} km | pace ${a.pace ?? "—"}. ${a.notes}`,
       ),
     );
   }

@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdminCheck } from "@/hooks/useAdminCheck";
 import { supabase } from "@/integrations/supabase/client";
@@ -225,7 +225,7 @@ export default function AdminClientes() {
         })
       );
 
-      setClients(clientsWithSubs);
+      setClients(clientsWithSubs as unknown as Client[]);
     } catch (error) {
       console.error("Error fetching clients:", error);
       toast.error("Erro ao carregar clientes");
@@ -259,8 +259,8 @@ export default function AdminClientes() {
       blocked: { variant: "destructive" as const, label: "Bloqueado" },
       canceled: { variant: "outline", label: "Cancelado" },
     };
-    const config = statusMap[status || "active"] || statusMap.active;
-    return <Badge variant={config.variant}>{config.label}</Badge>;
+    const config = statusMap[status || "active"] || statusMap["active"];
+    return <Badge variant={config!.variant}>{config!.label}</Badge>;
   };
 
   const clearFilters = () => {

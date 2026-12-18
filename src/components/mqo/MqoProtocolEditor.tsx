@@ -54,7 +54,7 @@ export function MqoProtocolEditor({ clientId, refreshTrigger }: Props) {
     try {
       let parsedContent;
       try {
-        parsedContent = JSON.parse(editedContent[protocol.id]);
+        parsedContent = JSON.parse(editedContent[protocol.id]!);
       } catch {
         toast.error("JSON inválido");
         setSaving(null);
@@ -81,7 +81,7 @@ export function MqoProtocolEditor({ clientId, refreshTrigger }: Props) {
       await supabase
         .from("mqo_protocols")
         .update({
-          title: editedTitles[protocol.id],
+          title: editedTitles[protocol.id]!,
           content: parsedContent,
           status: "editado",
         })
@@ -103,7 +103,7 @@ export function MqoProtocolEditor({ clientId, refreshTrigger }: Props) {
 
   const grouped = protocols.reduce((acc, p) => {
     if (!acc[p.type]) acc[p.type] = [];
-    acc[p.type].push(p);
+    acc[p.type]!.push(p);
     return acc;
   }, {} as Record<string, Protocol[]>);
 

@@ -294,8 +294,8 @@ function renderExerciseTable(doc: jsPDF, exercises: any[], helpers: any) {
 
     const name = String(ex.nome || ex.name || "-");
     const tips = String(ex.dicas || ex.tips || "");
-    const nameLines = doc.splitTextToSize(name, colWidths[0] - 6);
-    const tipLines = tips ? doc.splitTextToSize(tips, colWidths[4] - 6) : ["—"];
+    const nameLines = doc.splitTextToSize(name, colWidths[0]! - 6);
+    const tipLines = tips ? doc.splitTextToSize(tips, colWidths[4]! - 6) : ["—"];
     const rowLines = Math.max(nameLines.length, tipLines.length, 1);
     const rowHeight = rowLines * 4.2 + 4;
 
@@ -503,7 +503,7 @@ function renderMealBlock(doc: jsPDF, refeicao: any, helpers: any) {
   if (subs.length) {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8.4);
-    const firstLines = doc.splitTextToSize(subs[0], contentWidth - 16).length;
+    const firstLines = doc.splitTextToSize(subs[0]!, contentWidth - 16).length;
     ensure(6.8 + Math.min(firstLines, 2) * substitutionLineHeight);
     y += 2.6;
     doc.setFont("helvetica", "bold");
