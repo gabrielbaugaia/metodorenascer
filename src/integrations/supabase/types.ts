@@ -14,6 +14,46 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_deletion_requests: {
+        Row: {
+          completed_at: string | null
+          email: string | null
+          full_name: string | null
+          had_active_plan: boolean
+          id: string
+          note: string | null
+          requested_at: string
+          source: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          email?: string | null
+          full_name?: string | null
+          had_active_plan?: boolean
+          id?: string
+          note?: string | null
+          requested_at?: string
+          source?: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          email?: string | null
+          full_name?: string | null
+          had_active_plan?: boolean
+          id?: string
+          note?: string | null
+          requested_at?: string
+          source?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       achievement_types: {
         Row: {
           category: string

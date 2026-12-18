@@ -4,7 +4,7 @@ import { SymbolView } from "expo-symbols";
 import { Platform, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useAppColorScheme, useThemeColors } from "@/lib/theme";
+import { useThemeColors } from "@/lib/theme";
 import { useToastClearance } from "@/lib/toast-clearance";
 
 import type { TabAction } from "./tab-action-shared";
@@ -31,7 +31,8 @@ export function FloatingTabBar({
   action,
 }: BottomTabBarProps & { action?: TabAction }) {
   const colors = useThemeColors();
-  const dark = useAppColorScheme() === "dark";
+  // The app has one appearance, dark, so the bar does not follow the computer's light mode in Quick view.
+  const dark = true;
   const insets = useSafeAreaInsets();
   useToastClearance(BAR_HEIGHT + BAR_GAP);
   const glass = {
@@ -131,9 +132,13 @@ export function FloatingTabBar({
                   accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
                   onPress={onPress}
                   style={{
-                    minWidth: 76,
+                    flexGrow: 1,
+                    flexShrink: 1,
+                    flexBasis: 0,
+                    minWidth: 66,
+                    maxWidth: 96,
                     minHeight: 44,
-                    paddingHorizontal: 14,
+                    paddingHorizontal: 4,
                     borderRadius: (BAR_HEIGHT - 8) / 2,
                     alignItems: "center",
                     justifyContent: "center",

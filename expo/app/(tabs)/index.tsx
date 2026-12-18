@@ -1,23 +1,20 @@
-import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { GlassButton } from "@/components/ui/GlassButton";
+import { useTabInsets } from "@/components/screen";
 import { tick } from "@/lib/haptics";
 import { type DaySummary, formatSleep, type Workout } from "@/lib/health-days";
 import { readable } from "@/lib/layout";
 import { symbolProps } from "@/lib/symbols";
-import { accentDeep, space, useThemeColors } from "@/lib/theme";
+import { space, useThemeColors } from "@/lib/theme";
 import { useHealth } from "@/lib/use-health";
 
 const WEEKDAY = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 const LETTER = ["D", "S", "T", "Q", "Q", "S", "S"];
 const MONTH = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const RULE_HEIGHT = 72;
-const ACTION_HEIGHT = 52;
 
 const parseDay = (key: string) => {
   const [y, m, d] = key.split("-").map(Number);
@@ -44,7 +41,7 @@ function readings(day: DaySummary): Reading[] {
 }
 
 export default function Hoje() {
-  const insets = useSafeAreaInsets();
+  const tabInsets = useTabInsets();
   const colors = useThemeColors();
   const router = useRouter();
   const { snapshot, status, availability, refresh } = useHealth();
@@ -54,7 +51,6 @@ export default function Hoje() {
   const day = snapshot.days[index] ?? snapshot.days[last];
   const example = snapshot.source === "exemplo";
   const canConnect = availability.kind !== "unavailable";
-  const showAction = example;
 
   if (!day) return <View className="flex-1 bg-background" />;
 
@@ -65,6 +61,17 @@ export default function Hoje() {
 
   const header = (
     <View>
+      {example && canConnect ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push("/conectar")}
+          className="mb-group min-h-[52px] flex-row items-center rounded-control bg-card px-inset active:opacity-80"
+        >
+          <SymbolView {...symbolProps("applewatch", { android: "watch" })} size={22} tintColor={colors.primary} />
+          <Text className="ml-item flex-1 font-medium text-[17px] leading-[22px] text-foreground">Conectar meu relógio</Text>
+          <SymbolView {...symbolProps("chevron.right")} size={15} tintColor={colors.mutedForeground} />
+        </Pressable>
+      ) : null}
       <Text className="font-medium text-[15px] leading-[20px] text-muted-foreground">
         {isToday ? "Hoje" : WEEKDAY[date.getDay()]}, {date.getDate()} de {MONTH[date.getMonth()]}
       </Text>
@@ -131,7 +138,9 @@ export default function Hoje() {
     <View className="mt-pause">
       <Text className="font-body text-[13px] leading-[18px] text-muted-foreground">
         {example
-          ? "Exemplo. Estes números dão lugar aos seus quando o relógio for conectado."
+          ? canConnect
+            ? "Exemplo. Estes números dão lugar aos seus quando o relógio for conectado."
+            : `Exemplo. ${availability.reason}`
           : status === "failed"
             ? `Não foi possível ler o ${storeName} agora. Puxe para tentar de novo.`
             : `Lido do ${storeName} às ${clock(snapshot.readAt)}.`}
@@ -156,9 +165,8 @@ export default function Hoje() {
         refreshControl={example ? undefined : <RefreshControl refreshing={status === "reading"} onRefresh={refresh} tintColor={colors.primary} />}
         contentContainerStyle={{
           ...readable,
-          paddingTop: insets.top + space.inset,
+          ...tabInsets,
           paddingHorizontal: space.margin,
-          paddingBottom: insets.bottom + space.group + (showAction ? ACTION_HEIGHT + space.group : 0),
         }}
         renderItem={({ item, index: i }) => {
           const start = new Date(item.start);
@@ -183,22 +191,6 @@ export default function Hoje() {
         }}
       />
 
-      {showAction ? (
-        <View className="absolute bottom-0 left-0 right-0" pointerEvents="box-none">
-          <LinearGradient colors={[`${colors.background}00`, colors.background]} style={{ height: space.group }} pointerEvents="none" />
-          <View className="bg-background" style={{ paddingHorizontal: space.margin, paddingBottom: insets.bottom + space.item }}>
-            <View style={readable}>
-              {canConnect ? (
-                <GlassButton label="Conectar meu relógio" prominent fullWidth tint={accentDeep} onPress={() => router.push("/conectar")} />
-              ) : (
-                <View accessibilityRole="text" className="min-h-[52px] items-center justify-center rounded-control bg-secondary px-inset py-stack">
-                  <Text className="text-center font-body text-[15px] leading-[20px] text-muted-foreground">{availability.reason}</Text>
-                </View>
-              )}
-            </View>
-          </View>
-        </View>
-      ) : null}
     </View>
   );
 }

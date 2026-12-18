@@ -1,0 +1,82 @@
+import { Stack } from "expo-router";
+import { useState } from "react";
+import { Linking, Pressable, ScrollView, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { getLinks } from "@/lib/api.gen";
+import { readable } from "@/lib/layout";
+import { space, useThemeColors } from "@/lib/theme";
+
+const SECTIONS: { title: string; lines: string[] }[] = [
+  {
+    title: "O que o app usa",
+    lines: [
+      "Sua conta: nome, e-mail e senha protegida.",
+      "Seu acompanhamento: treino, dieta, treinos registrados, peso dos check-ins e avaliações físicas.",
+      "Dados do relógio, se você conectar: passos, distância, sono, frequência cardíaca em repouso, variabilidade, calorias ativas, minutos de exercício e treinos.",
+    ],
+  },
+  {
+    title: "Dados de saúde",
+    lines: [
+      "A leitura do app Saúde ou do Health Connect é só de consulta: nada é gravado ou alterado neles.",
+      "Esses dados servem apenas para acompanhar a sua recuperação e orientar o seu treino e a sua dieta.",
+      "Não são usados para publicidade, não são vendidos e não são repassados a corretores de dados.",
+      "Você pode desligar a leitura em Perfil ou nos ajustes do celular.",
+    ],
+  },
+  {
+    title: "Onde ficam",
+    lines: [
+      "Os dados da conta ficam no servidor da consultoria, acessíveis a você e à Equipe GB.",
+      "A sessão fica no armazenamento protegido do celular. O lembrete de treino é agendado no próprio aparelho.",
+    ],
+  },
+  {
+    title: "Excluir",
+    lines: ["Em Perfil, Excluir conta apaga a conta e os dados do acompanhamento. Registros de pagamento são mantidos pelo prazo legal."],
+  },
+];
+
+export default function Privacidade() {
+  const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
+  const [failed, setFailed] = useState(false);
+
+  const openFull = async () => {
+    setFailed(false);
+    try {
+      const { privacyUrl } = await getLinks();
+      await Linking.openURL(privacyUrl);
+    } catch {
+      setFailed(true);
+    }
+  };
+
+  return (
+    <View className="flex-1 bg-background">
+      <Stack.Screen options={{ headerShown: true, title: "", headerBackTitle: "Perfil", headerShadowVisible: false, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.primary }} />
+      <ScrollView contentContainerStyle={{ ...readable, paddingHorizontal: space.margin, paddingTop: space.inset, paddingBottom: insets.bottom + space.group }}>
+        <Text accessibilityRole="header" className="font-display text-[34px] leading-[41px] text-foreground" style={{ letterSpacing: -0.8 }}>
+          Privacidade
+        </Text>
+        {SECTIONS.map((section) => (
+          <View key={section.title}>
+            <Text className="mb-item mt-group font-strong text-[13px] leading-[18px] text-muted-foreground">{section.title}</Text>
+            {section.lines.map((line) => (
+              <Text key={line} className="mb-stack font-body text-[17px] leading-[24px] text-foreground">
+                {line}
+              </Text>
+            ))}
+          </View>
+        ))}
+        <Pressable accessibilityRole="link" onPress={openFull} className="mt-inset min-h-[44px] justify-center active:opacity-70">
+          <Text className="font-medium text-[17px] leading-[22px] text-primary">Ler a política completa</Text>
+        </Pressable>
+        {failed ? (
+          <Text className="font-body text-[15px] leading-[20px] text-destructive">Não foi possível abrir a política agora. Confira a conexão e tente de novo.</Text>
+        ) : null}
+      </ScrollView>
+    </View>
+  );
+}

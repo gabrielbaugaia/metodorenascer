@@ -22,6 +22,7 @@ import { Route as DadosCorpoRouteImport } from './routes/dados-corpo'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as EvolucaoRouteImport } from './routes/evolucao'
+import { Route as ExcluirContaRouteImport } from './routes/excluir-conta'
 import { Route as IndicacoesRouteImport } from './routes/indicacoes'
 import { Route as LandingAppRouteImport } from './routes/landing-app'
 import { Route as LandingClassicaRouteImport } from './routes/landing-classica'
@@ -34,6 +35,7 @@ import { Route as MqoRouteImport } from './routes/mqo'
 import { Route as NutricaoRouteImport } from './routes/nutricao'
 import { Route as NutricaoDiarioRouteImport } from './routes/nutricao-diario'
 import { Route as OfertaRouteImport } from './routes/oferta'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as ProtocolosRouteImport } from './routes/protocolos'
 import { Route as QuizRouteImport } from './routes/quiz'
 import { Route as ReceitasRouteImport } from './routes/receitas'
@@ -82,6 +84,15 @@ import { Route as AdminBlogIdRouteImport } from './routes/admin/blog/$id'
 import { Route as AdminClientesIndexRouteImport } from './routes/admin/clientes/index'
 import { Route as AdminClientesIdRouteImport } from './routes/admin/clientes/$id'
 import { Route as AdminDocsConectorMobileRouteImport } from './routes/admin/docs/conector-mobile'
+import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
+import { Route as ApiPublicEvolutionRouteImport } from './routes/api/public/evolution'
+import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
+import { Route as ApiPublicLinksRouteImport } from './routes/api/public/links'
+import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
+import { Route as ApiPublicNutritionRouteImport } from './routes/api/public/nutrition'
+import { Route as ApiPublicTrainingRouteImport } from './routes/api/public/training'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicAssessmentsIdRouteImport } from './routes/api/public/assessments.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -148,6 +159,11 @@ const EvolucaoRoute = EvolucaoRouteImport.update({
   path: '/evolucao',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ExcluirContaRoute = ExcluirContaRouteImport.update({
+  id: '/excluir-conta',
+  path: '/excluir-conta',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndicacoesRoute = IndicacoesRouteImport.update({
   id: '/indicacoes',
   path: '/indicacoes',
@@ -207,6 +223,11 @@ const NutricaoDiarioRoute = NutricaoDiarioRouteImport.update({
 const OfertaRoute = OfertaRouteImport.update({
   id: '/oferta',
   path: '/oferta',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadeRoute = PrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProtocolosRoute = ProtocolosRouteImport.update({
@@ -451,6 +472,51 @@ const AdminDocsConectorMobileRoute = AdminDocsConectorMobileRouteImport.update({
   path: '/admin/docs/conector-mobile',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAccountRoute = ApiPublicAccountRouteImport.update({
+  id: '/api/public/account',
+  path: '/api/public/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicEvolutionRoute = ApiPublicEvolutionRouteImport.update({
+  id: '/api/public/evolution',
+  path: '/api/public/evolution',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHealthRoute = ApiPublicHealthRouteImport.update({
+  id: '/api/public/health',
+  path: '/api/public/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicLinksRoute = ApiPublicLinksRouteImport.update({
+  id: '/api/public/links',
+  path: '/api/public/links',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
+  id: '/api/public/me',
+  path: '/api/public/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicNutritionRoute = ApiPublicNutritionRouteImport.update({
+  id: '/api/public/nutrition',
+  path: '/api/public/nutrition',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTrainingRoute = ApiPublicTrainingRouteImport.update({
+  id: '/api/public/training',
+  path: '/api/public/training',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAssessmentsIdRoute = ApiPublicAssessmentsIdRouteImport.update({
+  id: '/api/public/assessments/$id',
+  path: '/api/public/assessments/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -466,6 +532,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRoute
   '/entrar': typeof EntrarRoute
   '/evolucao': typeof EvolucaoRoute
+  '/excluir-conta': typeof ExcluirContaRoute
   '/indicacoes': typeof IndicacoesRoute
   '/landing-app': typeof LandingAppRoute
   '/landing-classica': typeof LandingClassicaRoute
@@ -478,6 +545,7 @@ export interface FileRoutesByFullPath {
   '/nutricao': typeof NutricaoRoute
   '/nutricao-diario': typeof NutricaoDiarioRoute
   '/oferta': typeof OfertaRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/protocolos': typeof ProtocolosRoute
   '/quiz': typeof QuizRoute
   '/receitas': typeof ReceitasRoute
@@ -524,8 +592,17 @@ export interface FileRoutesByFullPath {
   '/admin/blog/$id': typeof AdminBlogIdRoute
   '/admin/clientes/$id': typeof AdminClientesIdRoute
   '/admin/docs/conector-mobile': typeof AdminDocsConectorMobileRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/evolution': typeof ApiPublicEvolutionRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
+  '/api/public/links': typeof ApiPublicLinksRoute
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/nutrition': typeof ApiPublicNutritionRoute
+  '/api/public/training': typeof ApiPublicTrainingRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/admin/blog/': typeof AdminBlogIndexRoute
   '/admin/clientes/': typeof AdminClientesIndexRoute
+  '/api/public/assessments/$id': typeof ApiPublicAssessmentsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -541,6 +618,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardRoute
   '/entrar': typeof EntrarRoute
   '/evolucao': typeof EvolucaoRoute
+  '/excluir-conta': typeof ExcluirContaRoute
   '/indicacoes': typeof IndicacoesRoute
   '/landing-app': typeof LandingAppRoute
   '/landing-classica': typeof LandingClassicaRoute
@@ -553,6 +631,7 @@ export interface FileRoutesByTo {
   '/nutricao': typeof NutricaoRoute
   '/nutricao-diario': typeof NutricaoDiarioRoute
   '/oferta': typeof OfertaRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/protocolos': typeof ProtocolosRoute
   '/quiz': typeof QuizRoute
   '/receitas': typeof ReceitasRoute
@@ -599,8 +678,17 @@ export interface FileRoutesByTo {
   '/admin/blog/$id': typeof AdminBlogIdRoute
   '/admin/clientes/$id': typeof AdminClientesIdRoute
   '/admin/docs/conector-mobile': typeof AdminDocsConectorMobileRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/evolution': typeof ApiPublicEvolutionRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
+  '/api/public/links': typeof ApiPublicLinksRoute
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/nutrition': typeof ApiPublicNutritionRoute
+  '/api/public/training': typeof ApiPublicTrainingRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/admin/blog': typeof AdminBlogIndexRoute
   '/admin/clientes': typeof AdminClientesIndexRoute
+  '/api/public/assessments/$id': typeof ApiPublicAssessmentsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -617,6 +705,7 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRoute
   '/entrar': typeof EntrarRoute
   '/evolucao': typeof EvolucaoRoute
+  '/excluir-conta': typeof ExcluirContaRoute
   '/indicacoes': typeof IndicacoesRoute
   '/landing-app': typeof LandingAppRoute
   '/landing-classica': typeof LandingClassicaRoute
@@ -629,6 +718,7 @@ export interface FileRoutesById {
   '/nutricao': typeof NutricaoRoute
   '/nutricao-diario': typeof NutricaoDiarioRoute
   '/oferta': typeof OfertaRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/protocolos': typeof ProtocolosRoute
   '/quiz': typeof QuizRoute
   '/receitas': typeof ReceitasRoute
@@ -675,8 +765,17 @@ export interface FileRoutesById {
   '/admin/blog/$id': typeof AdminBlogIdRoute
   '/admin/clientes/$id': typeof AdminClientesIdRoute
   '/admin/docs/conector-mobile': typeof AdminDocsConectorMobileRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/evolution': typeof ApiPublicEvolutionRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
+  '/api/public/links': typeof ApiPublicLinksRoute
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/nutrition': typeof ApiPublicNutritionRoute
+  '/api/public/training': typeof ApiPublicTrainingRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/admin/blog/': typeof AdminBlogIndexRoute
   '/admin/clientes/': typeof AdminClientesIndexRoute
+  '/api/public/assessments/$id': typeof ApiPublicAssessmentsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -694,6 +793,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/entrar'
     | '/evolucao'
+    | '/excluir-conta'
     | '/indicacoes'
     | '/landing-app'
     | '/landing-classica'
@@ -706,6 +806,7 @@ export interface FileRouteTypes {
     | '/nutricao'
     | '/nutricao-diario'
     | '/oferta'
+    | '/privacidade'
     | '/protocolos'
     | '/quiz'
     | '/receitas'
@@ -752,8 +853,17 @@ export interface FileRouteTypes {
     | '/admin/blog/$id'
     | '/admin/clientes/$id'
     | '/admin/docs/conector-mobile'
+    | '/api/public/account'
+    | '/api/public/evolution'
+    | '/api/public/health'
+    | '/api/public/links'
+    | '/api/public/me'
+    | '/api/public/nutrition'
+    | '/api/public/training'
+    | '/api/public/version'
     | '/admin/blog/'
     | '/admin/clientes/'
+    | '/api/public/assessments/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -769,6 +879,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/entrar'
     | '/evolucao'
+    | '/excluir-conta'
     | '/indicacoes'
     | '/landing-app'
     | '/landing-classica'
@@ -781,6 +892,7 @@ export interface FileRouteTypes {
     | '/nutricao'
     | '/nutricao-diario'
     | '/oferta'
+    | '/privacidade'
     | '/protocolos'
     | '/quiz'
     | '/receitas'
@@ -827,8 +939,17 @@ export interface FileRouteTypes {
     | '/admin/blog/$id'
     | '/admin/clientes/$id'
     | '/admin/docs/conector-mobile'
+    | '/api/public/account'
+    | '/api/public/evolution'
+    | '/api/public/health'
+    | '/api/public/links'
+    | '/api/public/me'
+    | '/api/public/nutrition'
+    | '/api/public/training'
+    | '/api/public/version'
     | '/admin/blog'
     | '/admin/clientes'
+    | '/api/public/assessments/$id'
   id:
     | '__root__'
     | '/'
@@ -844,6 +965,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/entrar'
     | '/evolucao'
+    | '/excluir-conta'
     | '/indicacoes'
     | '/landing-app'
     | '/landing-classica'
@@ -856,6 +978,7 @@ export interface FileRouteTypes {
     | '/nutricao'
     | '/nutricao-diario'
     | '/oferta'
+    | '/privacidade'
     | '/protocolos'
     | '/quiz'
     | '/receitas'
@@ -902,8 +1025,17 @@ export interface FileRouteTypes {
     | '/admin/blog/$id'
     | '/admin/clientes/$id'
     | '/admin/docs/conector-mobile'
+    | '/api/public/account'
+    | '/api/public/evolution'
+    | '/api/public/health'
+    | '/api/public/links'
+    | '/api/public/me'
+    | '/api/public/nutrition'
+    | '/api/public/training'
+    | '/api/public/version'
     | '/admin/blog/'
     | '/admin/clientes/'
+    | '/api/public/assessments/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -920,6 +1052,7 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   EntrarRoute: typeof EntrarRoute
   EvolucaoRoute: typeof EvolucaoRoute
+  ExcluirContaRoute: typeof ExcluirContaRoute
   IndicacoesRoute: typeof IndicacoesRoute
   LandingAppRoute: typeof LandingAppRoute
   LandingClassicaRoute: typeof LandingClassicaRoute
@@ -932,6 +1065,7 @@ export interface RootRouteChildren {
   NutricaoRoute: typeof NutricaoRoute
   NutricaoDiarioRoute: typeof NutricaoDiarioRoute
   OfertaRoute: typeof OfertaRoute
+  PrivacidadeRoute: typeof PrivacidadeRoute
   ProtocolosRoute: typeof ProtocolosRoute
   QuizRoute: typeof QuizRoute
   ReceitasRoute: typeof ReceitasRoute
@@ -978,8 +1112,17 @@ export interface RootRouteChildren {
   AdminBlogIdRoute: typeof AdminBlogIdRoute
   AdminClientesIdRoute: typeof AdminClientesIdRoute
   AdminDocsConectorMobileRoute: typeof AdminDocsConectorMobileRoute
+  ApiPublicAccountRoute: typeof ApiPublicAccountRoute
+  ApiPublicEvolutionRoute: typeof ApiPublicEvolutionRoute
+  ApiPublicHealthRoute: typeof ApiPublicHealthRoute
+  ApiPublicLinksRoute: typeof ApiPublicLinksRoute
+  ApiPublicMeRoute: typeof ApiPublicMeRoute
+  ApiPublicNutritionRoute: typeof ApiPublicNutritionRoute
+  ApiPublicTrainingRoute: typeof ApiPublicTrainingRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   AdminBlogIndexRoute: typeof AdminBlogIndexRoute
   AdminClientesIndexRoute: typeof AdminClientesIndexRoute
+  ApiPublicAssessmentsIdRoute: typeof ApiPublicAssessmentsIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1075,6 +1218,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EvolucaoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/excluir-conta': {
+      id: '/excluir-conta'
+      path: '/excluir-conta'
+      fullPath: '/excluir-conta'
+      preLoaderRoute: typeof ExcluirContaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/indicacoes': {
       id: '/indicacoes'
       path: '/indicacoes'
@@ -1157,6 +1307,13 @@ declare module '@tanstack/react-router' {
       path: '/oferta'
       fullPath: '/oferta'
       preLoaderRoute: typeof OfertaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidade': {
+      id: '/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof PrivacidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/protocolos': {
@@ -1495,6 +1652,69 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminDocsConectorMobileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/account': {
+      id: '/api/public/account'
+      path: '/api/public/account'
+      fullPath: '/api/public/account'
+      preLoaderRoute: typeof ApiPublicAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/evolution': {
+      id: '/api/public/evolution'
+      path: '/api/public/evolution'
+      fullPath: '/api/public/evolution'
+      preLoaderRoute: typeof ApiPublicEvolutionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/health': {
+      id: '/api/public/health'
+      path: '/api/public/health'
+      fullPath: '/api/public/health'
+      preLoaderRoute: typeof ApiPublicHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/links': {
+      id: '/api/public/links'
+      path: '/api/public/links'
+      fullPath: '/api/public/links'
+      preLoaderRoute: typeof ApiPublicLinksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/me': {
+      id: '/api/public/me'
+      path: '/api/public/me'
+      fullPath: '/api/public/me'
+      preLoaderRoute: typeof ApiPublicMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/nutrition': {
+      id: '/api/public/nutrition'
+      path: '/api/public/nutrition'
+      fullPath: '/api/public/nutrition'
+      preLoaderRoute: typeof ApiPublicNutritionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/training': {
+      id: '/api/public/training'
+      path: '/api/public/training'
+      fullPath: '/api/public/training'
+      preLoaderRoute: typeof ApiPublicTrainingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/assessments/$id': {
+      id: '/api/public/assessments/$id'
+      path: '/api/public/assessments/$id'
+      fullPath: '/api/public/assessments/$id'
+      preLoaderRoute: typeof ApiPublicAssessmentsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1512,6 +1732,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   EntrarRoute: EntrarRoute,
   EvolucaoRoute: EvolucaoRoute,
+  ExcluirContaRoute: ExcluirContaRoute,
   IndicacoesRoute: IndicacoesRoute,
   LandingAppRoute: LandingAppRoute,
   LandingClassicaRoute: LandingClassicaRoute,
@@ -1524,6 +1745,7 @@ const rootRouteChildren: RootRouteChildren = {
   NutricaoRoute: NutricaoRoute,
   NutricaoDiarioRoute: NutricaoDiarioRoute,
   OfertaRoute: OfertaRoute,
+  PrivacidadeRoute: PrivacidadeRoute,
   ProtocolosRoute: ProtocolosRoute,
   QuizRoute: QuizRoute,
   ReceitasRoute: ReceitasRoute,
@@ -1570,8 +1792,17 @@ const rootRouteChildren: RootRouteChildren = {
   AdminBlogIdRoute: AdminBlogIdRoute,
   AdminClientesIdRoute: AdminClientesIdRoute,
   AdminDocsConectorMobileRoute: AdminDocsConectorMobileRoute,
+  ApiPublicAccountRoute: ApiPublicAccountRoute,
+  ApiPublicEvolutionRoute: ApiPublicEvolutionRoute,
+  ApiPublicHealthRoute: ApiPublicHealthRoute,
+  ApiPublicLinksRoute: ApiPublicLinksRoute,
+  ApiPublicMeRoute: ApiPublicMeRoute,
+  ApiPublicNutritionRoute: ApiPublicNutritionRoute,
+  ApiPublicTrainingRoute: ApiPublicTrainingRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
   AdminBlogIndexRoute: AdminBlogIndexRoute,
   AdminClientesIndexRoute: AdminClientesIndexRoute,
+  ApiPublicAssessmentsIdRoute: ApiPublicAssessmentsIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

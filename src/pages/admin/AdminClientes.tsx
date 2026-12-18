@@ -58,6 +58,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { BatchActionsBar } from "@/components/admin/BatchActionsBar";
 import { BatchPlanModal } from "@/components/admin/BatchPlanModal";
 import { ArchiveClientModal } from "@/components/admin/ArchiveClientModal";
+import { AccountDeletionRequests } from "@/components/admin/AccountDeletionRequests";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PLAN_TYPES, PLAN_NAMES } from "@/lib/planConstants";
 import { Archive, RotateCcw, Trash2 } from "lucide-react";
@@ -488,6 +489,7 @@ export default function AdminClientes() {
   return (
     <ClientLayout>
       <div className="space-y-6 max-w-full overflow-hidden">
+        <AccountDeletionRequests />
         <div className="flex flex-col gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold uppercase">Clientes</h1>

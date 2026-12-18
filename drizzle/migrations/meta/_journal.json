@@ -197,6 +197,20 @@
       "when": 1795983046820,
       "tag": "0027_refine_wealth_withdrawal_opening_date",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1797615167172,
+      "tag": "0028_create_account_deletion_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797615782570,
+      "tag": "0029_refine_account_deletion_policies",
+      "breakpoints": true
     }
   ]
 }

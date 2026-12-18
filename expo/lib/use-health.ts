@@ -4,6 +4,7 @@ import { AppState } from "react-native";
 import type { HealthSnapshot } from "./health-days";
 import { connectHealth, forgetConnection, healthAvailability, readHealth, wasConnected } from "./health-read";
 import { sampleSnapshot } from "./health-sample";
+import { sendHealth } from "./health-sync";
 
 type State = {
   snapshot: HealthSnapshot;
@@ -23,7 +24,9 @@ async function refresh(): Promise<void> {
   if (healthAvailability().kind === "unavailable" || !(await wasConnected())) return;
   set({ ...state, status: "reading" });
   try {
-    set({ snapshot: await readHealth(), status: "connected" });
+    const snapshot = await readHealth();
+    set({ snapshot, status: "connected" });
+    void sendHealth(snapshot);
   } catch {
     set({ ...state, status: "failed" });
   }

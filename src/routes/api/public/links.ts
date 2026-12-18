@@ -1,0 +1,25 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod/v4";
+
+import { apiGet, apiHandlers } from "@/lib/api-route";
+
+export const Route = createFileRoute("/api/public/links")({
+  server: {
+    handlers: apiHandlers(
+      apiGet({
+        name: "getLinks",
+        summary: "Public pages of the website the app opens: privacy, account deletion, password reset.",
+        public: true,
+        output: z.object({ privacyUrl: z.string(), deleteAccountUrl: z.string(), passwordResetUrl: z.string() }),
+        handler: ({ request }) => {
+          const site = (process.env["LOVABLE_SITE_URL"] ?? new URL(request.url).origin).replace(/\/$/, "");
+          return {
+            privacyUrl: `${site}/privacidade`,
+            deleteAccountUrl: `${site}/excluir-conta`,
+            passwordResetUrl: `${site}/redefinir-senha`,
+          };
+        },
+      }),
+    ),
+  },
+});

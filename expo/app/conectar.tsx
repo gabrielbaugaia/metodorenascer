@@ -35,7 +35,7 @@ export default function Conectar() {
 
   return (
     <View className="flex-1 bg-background">
-      <Stack.Screen options={{ headerShown: true, title: "", headerBackTitle: "Hoje", headerShadowVisible: false, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.primary }} />
+      <Stack.Screen options={{ headerShown: true, title: "", headerBackTitle: "Voltar", headerShadowVisible: false, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.primary }} />
       <ScrollView contentContainerStyle={{ ...readable, paddingHorizontal: space.margin, paddingTop: space.group, paddingBottom: space.group }}>
         <SymbolView {...symbolProps("applewatch", { android: "watch" })} size={56} tintColor={colors.primary} />
         <Text className="mt-group font-display text-[34px] leading-[40px] text-foreground" style={{ letterSpacing: -0.8 }}>

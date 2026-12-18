@@ -119,6 +119,10 @@
 
 ## Pedido atual — apps nativos iOS/Android com dados de saúde
 - [x] App de celular criado em `expo/` com a identidade GB, tela Hoje (semana, sono, FC repouso, VFC, calorias, exercício, distância, treinos) e conexão com Apple Saúde / Health Connect; 4 testes de cálculo OK; conferido apenas na Quick view com dados de exemplo.
-- [ ] Entrar com a conta do aluno no app e enviar os dados do relógio para o acompanhamento (health_daily / health_workouts): o arquivo de conexão do app com o Lovable Cloud é gerado no início da próxima execução.
-- [ ] Excluir conta dentro do app, página pública de privacidade e texto das lojas: fazer junto com o login, antes de enviar às lojas.
+- [x] Rotas do app (conta, treino, dieta, evolução, avaliação, saúde, links, exclusão) e regras de acesso com 11 testes.
+- [x] Abas Hoje, Treino, Dieta, Evolução, Perfil; entrar, privacidade, excluir conta; lembrete local de treino; envio dos dados do relógio.
+- [x] Identificador definitivo `br.com.gabrielbau.app`; contato de privacidade suporte@gabrielbau.com.br.
+- [ ] Ficha das lojas e configuração de envio; aviso no Admin para pedidos de exclusão pendentes; ajuste das regras de acesso da tabela de pedidos.
+- [ ] Conferir todas as telas na Quick view com uma conta de aluno.
+- [ ] Notificações enviadas pelo servidor (push remoto): depende de conta Firebase/Apple ativa.
 - [ ] Testar em iPhone + Apple Watch e Android + relógio reais: depende da instalação pelo proprietário (conta Apple Developer / Play Console).

@@ -15,7 +15,7 @@
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
-      "bundleIdentifier": "app.appconsultoriabau.b57qtj"
+      "bundleIdentifier": "br.com.gabrielbau.app"
     },
     "web": {
       "bundler": "metro",
@@ -41,7 +41,7 @@
       "react-native-health-connect"
     ],
     "android": {
-      "package": "app.appconsultoriabau.b57qtj",
+      "package": "br.com.gabrielbau.app",
       "permissions": [
         "android.permission.health.READ_STEPS",
         "android.permission.health.READ_ACTIVE_CALORIES_BURNED",
