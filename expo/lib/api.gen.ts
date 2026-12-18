@@ -22,6 +22,25 @@ export function completeWorkout(input: CompleteWorkoutInput): Promise<CompleteWo
   return api.post<CompleteWorkoutOutput>(`/api/public/training`, input);
 }
 
+export interface CreateCheckinInput {
+  weightKg: number;
+  note?: string;
+  photos: {
+    frente?: string;
+    lado?: string;
+    costas?: string;
+  };
+}
+export interface CreateCheckinOutput {
+  id: string;
+  weightKg: number;
+  date: string;
+}
+/** Records a check-in: today's weight, a note and the photos already uploaded. */
+export function createCheckin(input: CreateCheckinInput): Promise<CreateCheckinOutput> {
+  return api.post<CreateCheckinOutput>(`/api/public/checkins`, input);
+}
+
 export interface DeleteAccountInput {
   confirm: "EXCLUIR";
 }
@@ -140,6 +159,13 @@ export interface GetNutritionOutput {
       }[];
     }[];
     tips: string[];
+    shopping: {
+      category: string;
+      items: {
+        name: string;
+        amount: string | null;
+      }[];
+    }[];
   } | null;
 }
 /** The student's active eating plan: daily targets and the meals of each kind of day. */
@@ -176,6 +202,48 @@ export function getTraining(): Promise<GetTrainingOutput> {
   return api.get<GetTrainingOutput>(`/api/public/training`);
 }
 
+export interface ListCardioOutput {
+  hasAccess: boolean;
+  sessions: {
+    id: string;
+    date: string;
+    kind: string;
+    durationMin: number | null;
+    distanceKm: number | null;
+    kcal: number | null;
+    avgHr: number | null;
+    fasting: boolean;
+  }[];
+}
+/** The student's most recent cardio sessions, newest first. */
+export function listCardio(): Promise<ListCardioOutput> {
+  return api.get<ListCardioOutput>(`/api/public/cardio`);
+}
+
+export interface LogCardioInput {
+  kind: "rua" | "esteira" | "bike" | "eliptico" | "natacao" | "caminhada" | "outro";
+  durationMin?: number;
+  distanceKm?: number;
+  kcal?: number;
+  avgHr?: number;
+  fasting?: boolean;
+  note?: string;
+}
+export interface LogCardioOutput {
+  id: string;
+  date: string;
+  kind: string;
+  durationMin: number | null;
+  distanceKm: number | null;
+  kcal: number | null;
+  avgHr: number | null;
+  fasting: boolean;
+}
+/** Records today's cardio session; it counts toward the day's activity, apart from the strength workout. */
+export function logCardio(input: LogCardioInput): Promise<LogCardioOutput> {
+  return api.post<LogCardioOutput>(`/api/public/cardio`, input);
+}
+
 export interface SyncHealthInput {
   source: "apple" | "health-connect";
   /**
@@ -209,4 +277,16 @@ export interface SyncHealthOutput {
 /** Stores the watch readings the phone read, per day, and new watch workouts. */
 export function syncHealth(input: SyncHealthInput): Promise<SyncHealthOutput> {
   return api.post<SyncHealthOutput>(`/api/public/health`, input);
+}
+
+export interface UploadCheckinPhotoInput {
+  view: "frente" | "lado" | "costas";
+  jpegBase64: string;
+}
+export interface UploadCheckinPhotoOutput {
+  path: string;
+}
+/** Stores one evolution photo (front, side or back) in the student's private folder. */
+export function uploadCheckinPhoto(input: UploadCheckinPhotoInput): Promise<UploadCheckinPhotoOutput> {
+  return api.put<UploadCheckinPhotoOutput>(`/api/public/checkins`, input);
 }

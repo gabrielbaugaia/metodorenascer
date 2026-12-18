@@ -112,6 +112,8 @@ export interface PhoneDiet {
   daily: { kcal: number | null; proteinG: number | null; carbG: number | null; fatG: number | null; waterL: number | null };
   days: PhoneDietDay[];
   tips: string[];
+  /** The weekly shopping list the protocol carries, by category; empty when the protocol has none. */
+  shopping: { category: string; items: { name: string; amount: string | null }[] }[];
 }
 
 function meal(raw: unknown): PhoneMeal | null {
@@ -136,7 +138,7 @@ const meals = (raw: unknown): PhoneMeal[] => list(raw).map(meal).filter((m): m i
 
 /** `maxMeals` limits each day's meals, as the web does for trial access. */
 export function normalizeDiet(conteudo: unknown, maxMeals = Number.POSITIVE_INFINITY): PhoneDiet {
-  const empty: PhoneDiet = { daily: { kcal: null, proteinG: null, carbG: null, fatG: null, waterL: null }, days: [], tips: [] };
+  const empty: PhoneDiet = { daily: { kcal: null, proteinG: null, carbG: null, fatG: null, waterL: null }, days: [], tips: [], shopping: [] };
   if (!isObject(conteudo)) return empty;
   const daily = isObject(conteudo["macros_diarios"]) ? conteudo["macros_diarios"] : {};
   const legacy = isObject(conteudo["macros"]) ? conteudo["macros"] : {};
@@ -164,6 +166,7 @@ export function normalizeDiet(conteudo: unknown, maxMeals = Number.POSITIVE_INFI
     },
     days: days.map((day) => ({ ...day, meals: day.meals.slice(0, maxMeals) })),
     tips: list(conteudo["dicas_praticas"] ?? conteudo["dicas"]).map(text).filter((t): t is string => t !== null),
+    shopping: shoppingList(conteudo["lista_compras_semanal"]),
   };
 }
 
@@ -173,4 +176,33 @@ export function nextStreak(current: number, lastDay: string | null, today: strin
   const previous = new Date(`${today}T12:00:00Z`);
   previous.setUTCDate(previous.getUTCDate() - 1);
   return lastDay === previous.toISOString().slice(0, 10) ? current + 1 : 1;
+}
+
+const SHOPPING_LABEL: Record<string, string> = {
+  proteinas: "Proteínas",
+  carboidratos: "Carboidratos",
+  gorduras: "Gorduras",
+  frutas: "Frutas",
+  vegetais: "Vegetais",
+  outros: "Outros",
+};
+
+function shoppingList(raw: unknown): PhoneDiet["shopping"] {
+  if (Array.isArray(raw)) {
+    const items = raw.map(text).filter((t): t is string => t !== null).map((name) => ({ name, amount: null }));
+    return items.length > 0 ? [{ category: "Lista", items }] : [];
+  }
+  if (!isObject(raw)) return [];
+  return Object.entries(raw).flatMap(([key, value]) => {
+    const items = list(value).flatMap((item) => {
+      const name = isObject(item) ? text(item["nome"] ?? item["item"]) : text(item);
+      return name ? [{ name, amount: isObject(item) ? text(item["quantidade_semanal"] ?? item["quantidade"]) : null }] : [];
+    });
+    return items.length > 0 ? [{ category: SHOPPING_LABEL[key] ?? key.charAt(0).toUpperCase() + key.slice(1), items }] : [];
+  });
+}
+
+/** Aerobic sessions are stored beside strength sessions; only strength ones count as "the workout of the day". */
+export function isStrengthCompletion(workoutName: string | null): boolean {
+  return !(workoutName ?? "").toLowerCase().startsWith("aeróbico");
 }

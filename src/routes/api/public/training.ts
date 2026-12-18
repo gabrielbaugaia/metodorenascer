@@ -3,7 +3,7 @@ import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 import { loadPhoneAccess, saoPauloDay } from "@/lib/phone/access.server";
-import { nextStreak, normalizeTraining, trainingForAccess } from "@/lib/phone/protocol";
+import { isStrengthCompletion, nextStreak, normalizeTraining, trainingForAccess } from "@/lib/phone/protocol";
 
 const Exercise = z.object({
   name: z.string(),
@@ -56,14 +56,14 @@ export const Route = createFileRoute("/api/public/training")({
               .maybeSingle(),
             supabase
               .from("workout_completions")
-              .select("workout_date")
+              .select("workout_date, workout_name")
               .eq("user_id", userId)
               .gte("workout_date", weekStart.toISOString().slice(0, 10))
               .lte("workout_date", today),
           ]);
           if (protocol.error) throw protocol.error;
           if (completions.error) throw completions.error;
-          const days = new Set((completions.data ?? []).map((row) => row.workout_date));
+          const days = new Set((completions.data ?? []).filter((row) => isStrengthCompletion(row.workout_name)).map((row) => row.workout_date));
           const plan = protocol.data
             ? { id: protocol.data.id, title: protocol.data.titulo, ...trainingForAccess(normalizeTraining(protocol.data.conteudo), access.level) }
             : null;
@@ -87,12 +87,13 @@ export const Route = createFileRoute("/api/public/training")({
           const today = saoPauloDay();
           const existing = await supabase
             .from("workout_completions")
-            .select("id")
+            .select("id, workout_name")
             .eq("user_id", userId)
             .eq("workout_date", today)
-            .limit(1);
+            .limit(50);
           if (existing.error) throw existing.error;
-          if ((existing.data ?? []).length > 0) throw apiError(409, "Treino de hoje já registrado");
+          // A cardio session logged earlier today does not take the place of the strength workout.
+          if ((existing.data ?? []).some((row) => isStrengthCompletion(row.workout_name))) throw apiError(409, "Treino de hoje já registrado");
           const notes = [input.effort ? `Esforço percebido: ${EFFORT_LABEL[input.effort]}` : null, input.note || null]
             .filter(Boolean)
             .join(" · ");
@@ -133,11 +134,12 @@ export const Route = createFileRoute("/api/public/training")({
           weekStart.setUTCDate(weekStart.getUTCDate() - ((weekStart.getUTCDay() + 6) % 7));
           const week = await supabase
             .from("workout_completions")
-            .select("workout_date")
+            .select("workout_date, workout_name")
             .eq("user_id", userId)
             .gte("workout_date", weekStart.toISOString().slice(0, 10));
           if (week.error) throw week.error;
-          return { completedThisWeek: new Set((week.data ?? []).map((row) => row.workout_date)).size, streak };
+          const strength = (week.data ?? []).filter((row) => isStrengthCompletion(row.workout_name));
+          return { completedThisWeek: new Set(strength.map((row) => row.workout_date)).size, streak };
         },
       }),
     ),

@@ -1,17 +1,22 @@
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { FlatList, Linking, Modal, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Countdown, LiveTime } from "@/components/native";
 import { remoteState, RowLine } from "@/components/screen";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, completeWorkout, type CompleteWorkoutInput, getTraining, type GetTrainingOutput } from "@/lib/api.gen";
 import { success, tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
+import { symbolProps } from "@/lib/symbols";
 import { accentDeep, space, useThemeColors } from "@/lib/theme";
 import { lastTraining, rememberTraining } from "@/lib/training-store";
 import { useRemote } from "@/lib/use-remote";
+import { parseRestSeconds, parseSetCount, sessionMinutes } from "@/lib/workout-math";
+import { addRest, clearWorkoutSession, completeSet, endRest, undoSet, useWorkoutSession } from "@/lib/workout-session";
 
 type Exercise = NonNullable<GetTrainingOutput["plan"]>["workouts"][number]["exercises"][number];
 type Effort = NonNullable<CompleteWorkoutInput["effort"]>;
@@ -23,6 +28,7 @@ const EFFORTS: { value: Effort; label: string; detail: string }[] = [
   { value: "maximo", label: "Máximo", detail: "Não sobrou nada" },
 ];
 const ACTION_HEIGHT = 50;
+const REST_HEIGHT = 64;
 
 export default function TreinoDoDia() {
   const { key } = useLocalSearchParams<{ key: string }>();
@@ -43,6 +49,16 @@ export default function TreinoDoDia() {
   const data = training.data ?? cached;
   const workout = data?.plan?.workouts.find((w) => w.key === key) ?? null;
   const pending = data ? undefined : remoteState(training, "Seu treino");
+  const live = useWorkoutSession(key);
+  const resting = live?.restEndsAt != null;
+  const setsOf = (exercise: Exercise) => parseSetCount(exercise.sets);
+  const finished = workout ? workout.exercises.filter((exercise, i) => (live?.done[i] ?? 0) >= setsOf(exercise)).length : 0;
+
+  const markSet = (exercise: Exercise, index: number) => {
+    tick();
+    completeSet(key, index, parseRestSeconds(exercise.rest), !data?.doneToday);
+    toast.show({ message: "Série registrada", action: { label: "Desfazer", onPress: () => undoSet(key, index) } });
+  };
 
   const finish = async (effort: Effort) => {
     if (!workout || saving) return;
@@ -51,12 +67,14 @@ export default function TreinoDoDia() {
     try {
       const result = await completeWorkout({
         workoutLabel: workout.focus ? `${workout.label} — ${workout.focus}` : workout.label,
-        exercisesCompleted: workout.exercises.length,
-        durationMinutes: Math.max(1, Math.round(workout.durationMin ?? 45)),
+        // With sets marked, the record carries what was really done; without them, the plan as written.
+        exercisesCompleted: live ? finished : workout.exercises.length,
+        durationMinutes: live ? Math.min(600, sessionMinutes(live.startedAt, Date.now())) : Math.max(1, Math.round(workout.durationMin ?? 45)),
         effort,
       });
       if (data) rememberTraining({ ...data, doneToday: true, completedThisWeek: result.completedThisWeek });
       success();
+      clearWorkoutSession();
       setAsking(false);
       toast.show({ message: "Treino registrado" });
       router.back();
@@ -79,6 +97,18 @@ export default function TreinoDoDia() {
             {workout.label}
           </Text>
           {workout.focus ? <Text className="mt-inline font-body text-[17px] leading-[22px] text-muted-foreground">{workout.focus}</Text> : null}
+          {live ? (
+            <View className="mt-inset flex-row items-baseline" accessible accessibilityLabel="Tempo de treino">
+              <LiveTime date={new Date(live.startedAt)} format="timer" size={28} weight="medium" />
+              <Text className="ml-stack flex-1 font-body text-[15px] leading-[20px] text-muted-foreground">
+                de treino · {finished} de {workout.exercises.length} exercícios
+              </Text>
+            </View>
+          ) : (
+            <Text className="mt-inset font-body text-[15px] leading-[20px] text-muted-foreground">
+              Marque cada série ao terminar. O tempo de treino e o intervalo começam sozinhos.
+            </Text>
+          )}
           <View className="h-[32px]" />
         </View>
       ) : (
@@ -94,7 +124,7 @@ export default function TreinoDoDia() {
         data={workout?.exercises ?? []}
         keyExtractor={(_, i) => String(i)}
         ListHeaderComponent={header}
-        contentContainerStyle={{ ...readable, paddingHorizontal: space.margin, paddingTop: space.inset, paddingBottom: insets.bottom + ACTION_HEIGHT + space.pause }}
+        contentContainerStyle={{ ...readable, paddingHorizontal: space.margin, paddingTop: space.inset, paddingBottom: insets.bottom + ACTION_HEIGHT + (resting ? REST_HEIGHT : 0) + space.pause }}
         renderItem={({ item, index }) => (
           <View className="min-h-[64px] py-item">
             {index > 0 ? <RowLine /> : null}
@@ -106,15 +136,36 @@ export default function TreinoDoDia() {
             </View>
             {item.rest ? <Text className="mt-inline font-body text-[15px] leading-[20px] text-muted-foreground">Descanso {item.rest}</Text> : null}
             {item.tips ? <Text className="mt-inline font-body text-[15px] leading-[20px] text-muted-foreground">{item.tips}</Text> : null}
-            {item.videoUrl ? (
-              <Pressable
-                accessibilityRole="link"
-                onPress={() => item.videoUrl && Linking.openURL(item.videoUrl)}
-                className="min-h-[44px] justify-center self-start active:opacity-70"
-              >
-                <Text className="font-medium text-[15px] leading-[20px] text-primary">Ver execução</Text>
-              </Pressable>
-            ) : null}
+            <View className="mt-stack flex-row items-center">
+              {(live?.done[index] ?? 0) >= setsOf(item) ? (
+                <View accessible accessibilityLabel="Todas as séries feitas" className="min-h-[44px] flex-1 flex-row items-center">
+                  <SymbolView {...symbolProps("checkmark.circle")} size={18} tintColor={colors.primary} />
+                  <Text className="ml-stack font-body text-[15px] leading-[20px] text-muted-foreground">{setsOf(item)} séries feitas</Text>
+                </View>
+              ) : (
+                <View className="flex-1 flex-row">
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Registrar série ${(live?.done[index] ?? 0) + 1} de ${setsOf(item)} de ${item.name}`}
+                    onPress={() => markSet(item, index)}
+                    className="min-h-[44px] justify-center rounded-control bg-secondary px-inset active:opacity-70"
+                  >
+                    <Text className="font-medium text-[15px] leading-[20px] text-primary" style={{ fontVariant: ["tabular-nums"] }}>
+                      Série {(live?.done[index] ?? 0) + 1} de {setsOf(item)} feita
+                    </Text>
+                  </Pressable>
+                </View>
+              )}
+              {item.videoUrl ? (
+                <Pressable
+                  accessibilityRole="link"
+                  onPress={() => item.videoUrl && Linking.openURL(item.videoUrl)}
+                  className="ml-item min-h-[44px] justify-center active:opacity-70"
+                >
+                  <Text className="font-medium text-[15px] leading-[20px] text-primary">Ver execução</Text>
+                </Pressable>
+              ) : null}
+            </View>
           </View>
         )}
       />
@@ -122,6 +173,29 @@ export default function TreinoDoDia() {
       {workout ? (
         <View className="absolute bottom-0 left-0 right-0 bg-background" style={{ paddingHorizontal: space.margin, paddingTop: space.item, paddingBottom: insets.bottom + space.item }}>
           <View style={readable}>
+            {live?.restEndsAt != null ? (
+              <View className="mb-item min-h-[52px] flex-row items-center rounded-control bg-card px-inset">
+                <View className="flex-1 flex-row items-baseline" accessible accessibilityLabel="Intervalo de descanso">
+                  <Countdown
+                    to={new Date(live.restEndsAt)}
+                    size={28}
+                    weight="medium"
+                    color={colors.primary}
+                    onEnd={() => {
+                      success();
+                      endRest();
+                    }}
+                  />
+                  <Text className="ml-stack font-body text-[15px] leading-[20px] text-muted-foreground">de descanso</Text>
+                </View>
+                <Pressable accessibilityRole="button" accessibilityLabel="Mais 15 segundos de descanso" onPress={() => { tick(); addRest(15); }} className="min-h-[44px] min-w-[56px] items-center justify-center active:opacity-70">
+                  <Text className="font-medium text-[15px] leading-[20px] text-foreground">+15 s</Text>
+                </Pressable>
+                <Pressable accessibilityRole="button" accessibilityLabel="Pular o descanso" onPress={() => { tick(); endRest(); }} className="ml-stack min-h-[44px] min-w-[56px] items-center justify-center active:opacity-70">
+                  <Text className="font-medium text-[15px] leading-[20px] text-primary">Pular</Text>
+                </Pressable>
+              </View>
+            ) : null}
             {data?.doneToday ? (
               <View accessibilityRole="text" className="min-h-[50px] items-center justify-center rounded-control bg-secondary px-inset">
                 <Text className="font-body text-[15px] leading-[20px] text-muted-foreground">Treino de hoje registrado</Text>

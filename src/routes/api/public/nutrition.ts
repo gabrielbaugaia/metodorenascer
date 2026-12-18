@@ -39,6 +39,9 @@ export const Route = createFileRoute("/api/public/nutrition")({
                 z.object({ key: z.string(), label: z.string(), kcal: z.number().nullable(), note: z.string().nullable(), meals: z.array(Meal) }),
               ),
               tips: z.array(z.string()),
+              shopping: z.array(
+                z.object({ category: z.string(), items: z.array(z.object({ name: z.string(), amount: z.string().nullable() })) }),
+              ),
             })
             .nullable(),
         }),
@@ -58,7 +61,9 @@ export const Route = createFileRoute("/api/public/nutrition")({
           if (!data) return { hasAccess: true, plan: null };
           // Trial access shows the first two meals of each day, as on the web.
           const diet = normalizeDiet(data.conteudo, access.level === "trial" ? 2 : undefined);
-          return { hasAccess: true, plan: { id: data.id, title: data.titulo, ...diet } };
+          // The weekly shopping list is part of full access, as on the web.
+          const shopping = access.level === "full" ? diet.shopping : [];
+          return { hasAccess: true, plan: { id: data.id, title: data.titulo, ...diet, shopping } };
         },
       }),
     ),

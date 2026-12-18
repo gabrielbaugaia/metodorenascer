@@ -67,6 +67,72 @@
       }
     },
     {
+      "name": "createCheckin",
+      "method": "POST",
+      "path": "/api/public/checkins",
+      "file": "src/routes/api/public/checkins.ts",
+      "summary": "Records a check-in: today's weight, a note and the photos already uploaded.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "weightKg": {
+            "type": "number",
+            "minimum": 25,
+            "maximum": 350
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "photos": {
+            "type": "object",
+            "properties": {
+              "frente": {
+                "type": "string"
+              },
+              "lado": {
+                "type": "string"
+              },
+              "costas": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "required": [
+          "weightKg",
+          "photos"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "weightKg": {
+            "type": "number"
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+          }
+        },
+        "required": [
+          "id",
+          "weightKg",
+          "date"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "deleteAccount",
       "method": "DELETE",
       "path": "/api/public/account",
@@ -738,6 +804,48 @@
                     "items": {
                       "type": "string"
                     }
+                  },
+                  "shopping": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "category": {
+                          "type": "string"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "amount": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "amount"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "category",
+                        "items"
+                      ],
+                      "additionalProperties": false
+                    }
                   }
                 },
                 "required": [
@@ -745,7 +853,8 @@
                   "title",
                   "daily",
                   "days",
-                  "tips"
+                  "tips",
+                  "shopping"
                 ],
                 "additionalProperties": false
               },
@@ -943,6 +1052,229 @@
       }
     },
     {
+      "name": "listCardio",
+      "method": "GET",
+      "path": "/api/public/cardio",
+      "file": "src/routes/api/public/cardio.ts",
+      "summary": "The student's most recent cardio sessions, newest first.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "hasAccess": {
+            "type": "boolean"
+          },
+          "sessions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "durationMin": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "distanceKm": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "kcal": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "avgHr": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "fasting": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "date",
+                "kind",
+                "durationMin",
+                "distanceKm",
+                "kcal",
+                "avgHr",
+                "fasting"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "hasAccess",
+          "sessions"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "logCardio",
+      "method": "POST",
+      "path": "/api/public/cardio",
+      "file": "src/routes/api/public/cardio.ts",
+      "summary": "Records today's cardio session; it counts toward the day's activity, apart from the strength workout.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "rua",
+              "esteira",
+              "bike",
+              "eliptico",
+              "natacao",
+              "caminhada",
+              "outro"
+            ]
+          },
+          "durationMin": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 600
+          },
+          "distanceKm": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 300
+          },
+          "kcal": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "avgHr": {
+            "type": "integer",
+            "minimum": 30,
+            "maximum": 240
+          },
+          "fasting": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "date": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "durationMin": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "distanceKm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kcal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "avgHr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fasting": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "kind",
+          "durationMin",
+          "distanceKm",
+          "kcal",
+          "avgHr",
+          "fasting"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "syncHealth",
       "method": "POST",
       "path": "/api/public/health",
@@ -1131,6 +1463,50 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "uploadCheckinPhoto",
+      "method": "PUT",
+      "path": "/api/public/checkins",
+      "file": "src/routes/api/public/checkins.ts",
+      "summary": "Stores one evolution photo (front, side or back) in the student's private folder.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "view": {
+            "type": "string",
+            "enum": [
+              "frente",
+              "lado",
+              "costas"
+            ]
+          },
+          "jpegBase64": {
+            "type": "string",
+            "minLength": 100,
+            "maxLength": 9000000
+          }
+        },
+        "required": [
+          "view",
+          "jpegBase64"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "additionalProperties": false
+      }
     }
   ],
   "sources": {
@@ -1140,16 +1516,19 @@
     "src/lib/phone/access.server.ts": "sha256:476f5c648b012492c3f8d44b18cd88df610682bf206e50b66def4724816f4199",
     "src/lib/phone/access.ts": "sha256:53dfa41da0f9449063bf9a41d227fef21d70933dac369d3a095ddfb8f0b1583f",
     "src/lib/phone/account.server.ts": "sha256:92077301b0c9c0e459522a24081ce4fb6bdda9b243a50e82a6e6a670312c92b4",
-    "src/lib/phone/protocol.ts": "sha256:a24c9d657a7862fa258b783aaec644eb6868d1e3486e46e9b34bd41ac24901f5",
+    "src/lib/phone/checkin.ts": "sha256:4a6029036d222e19bf00aaeb445d9c32283a991773024c806899d4a7267a7dea",
+    "src/lib/phone/protocol.ts": "sha256:7ae6bb900be37e2a91759e936a205bd2287b24b329412cc241e2d71cda8face9",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/account.ts": "sha256:7a3a3dc802fb014605e74bb0479818473ec7cf118bfad91e6bf3489ce3905515",
     "src/routes/api/public/assessments.$id.ts": "sha256:1ddaecea4654f9c872e505160718e8bb098402f6279192f0e8d8bc53a7c57ea4",
+    "src/routes/api/public/cardio.ts": "sha256:e88d2124b386987a68816ce118012d0c9ad9a7bdcdf452f17e91fc1a9c51fd0d",
+    "src/routes/api/public/checkins.ts": "sha256:13921568c1c44aa889359eee28050ed9844a4a9a4a77f729e66a4213297ef114",
     "src/routes/api/public/evolution.ts": "sha256:0687f47917c7e32d6123a05c48c3f977fb681045e624f84dfda91e257024d17d",
     "src/routes/api/public/health.ts": "sha256:d92979a1b8dcadcc86add22aa73c153aec9e45c61da9f5e954e4a631a29b9d03",
     "src/routes/api/public/links.ts": "sha256:0e7ded84cbcb9ff3427ffdac88fdef89aaa7dfa91c579898d78b6aaf5ca7f54c",
     "src/routes/api/public/me.ts": "sha256:fb0193542175bc18ba6deb9b905ff47b93524824e7b8abd040d8b9f1706b8ca4",
-    "src/routes/api/public/nutrition.ts": "sha256:2061126318c1a2a6d5d557615efe750d45a716961ae98a5c9ba2d1d1fb58ad62",
-    "src/routes/api/public/training.ts": "sha256:6625c99e45d67374ae5cb8537ebc063bb54c0c0c60e456868cc4ca8b69352287",
+    "src/routes/api/public/nutrition.ts": "sha256:b6e1a7b32db26c645247e6e823c0acb7ff9c06d5142f7be292ca82c61965a4b9",
+    "src/routes/api/public/training.ts": "sha256:860c82fd3f5d29dba925810de444ccfcaf44c97eb2ce83816f5ec3c6ae43305f",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
   }
 }

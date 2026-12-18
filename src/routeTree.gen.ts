@@ -85,6 +85,8 @@ import { Route as AdminClientesIndexRouteImport } from './routes/admin/clientes/
 import { Route as AdminClientesIdRouteImport } from './routes/admin/clientes/$id'
 import { Route as AdminDocsConectorMobileRouteImport } from './routes/admin/docs/conector-mobile'
 import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
+import { Route as ApiPublicCardioRouteImport } from './routes/api/public/cardio'
+import { Route as ApiPublicCheckinsRouteImport } from './routes/api/public/checkins'
 import { Route as ApiPublicEvolutionRouteImport } from './routes/api/public/evolution'
 import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
 import { Route as ApiPublicLinksRouteImport } from './routes/api/public/links'
@@ -477,6 +479,16 @@ const ApiPublicAccountRoute = ApiPublicAccountRouteImport.update({
   path: '/api/public/account',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCardioRoute = ApiPublicCardioRouteImport.update({
+  id: '/api/public/cardio',
+  path: '/api/public/cardio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicCheckinsRoute = ApiPublicCheckinsRouteImport.update({
+  id: '/api/public/checkins',
+  path: '/api/public/checkins',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicEvolutionRoute = ApiPublicEvolutionRouteImport.update({
   id: '/api/public/evolution',
   path: '/api/public/evolution',
@@ -593,6 +605,8 @@ export interface FileRoutesByFullPath {
   '/admin/clientes/$id': typeof AdminClientesIdRoute
   '/admin/docs/conector-mobile': typeof AdminDocsConectorMobileRoute
   '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/cardio': typeof ApiPublicCardioRoute
+  '/api/public/checkins': typeof ApiPublicCheckinsRoute
   '/api/public/evolution': typeof ApiPublicEvolutionRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/links': typeof ApiPublicLinksRoute
@@ -679,6 +693,8 @@ export interface FileRoutesByTo {
   '/admin/clientes/$id': typeof AdminClientesIdRoute
   '/admin/docs/conector-mobile': typeof AdminDocsConectorMobileRoute
   '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/cardio': typeof ApiPublicCardioRoute
+  '/api/public/checkins': typeof ApiPublicCheckinsRoute
   '/api/public/evolution': typeof ApiPublicEvolutionRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/links': typeof ApiPublicLinksRoute
@@ -766,6 +782,8 @@ export interface FileRoutesById {
   '/admin/clientes/$id': typeof AdminClientesIdRoute
   '/admin/docs/conector-mobile': typeof AdminDocsConectorMobileRoute
   '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/cardio': typeof ApiPublicCardioRoute
+  '/api/public/checkins': typeof ApiPublicCheckinsRoute
   '/api/public/evolution': typeof ApiPublicEvolutionRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/links': typeof ApiPublicLinksRoute
@@ -854,6 +872,8 @@ export interface FileRouteTypes {
     | '/admin/clientes/$id'
     | '/admin/docs/conector-mobile'
     | '/api/public/account'
+    | '/api/public/cardio'
+    | '/api/public/checkins'
     | '/api/public/evolution'
     | '/api/public/health'
     | '/api/public/links'
@@ -940,6 +960,8 @@ export interface FileRouteTypes {
     | '/admin/clientes/$id'
     | '/admin/docs/conector-mobile'
     | '/api/public/account'
+    | '/api/public/cardio'
+    | '/api/public/checkins'
     | '/api/public/evolution'
     | '/api/public/health'
     | '/api/public/links'
@@ -1026,6 +1048,8 @@ export interface FileRouteTypes {
     | '/admin/clientes/$id'
     | '/admin/docs/conector-mobile'
     | '/api/public/account'
+    | '/api/public/cardio'
+    | '/api/public/checkins'
     | '/api/public/evolution'
     | '/api/public/health'
     | '/api/public/links'
@@ -1113,6 +1137,8 @@ export interface RootRouteChildren {
   AdminClientesIdRoute: typeof AdminClientesIdRoute
   AdminDocsConectorMobileRoute: typeof AdminDocsConectorMobileRoute
   ApiPublicAccountRoute: typeof ApiPublicAccountRoute
+  ApiPublicCardioRoute: typeof ApiPublicCardioRoute
+  ApiPublicCheckinsRoute: typeof ApiPublicCheckinsRoute
   ApiPublicEvolutionRoute: typeof ApiPublicEvolutionRoute
   ApiPublicHealthRoute: typeof ApiPublicHealthRoute
   ApiPublicLinksRoute: typeof ApiPublicLinksRoute
@@ -1659,6 +1685,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/cardio': {
+      id: '/api/public/cardio'
+      path: '/api/public/cardio'
+      fullPath: '/api/public/cardio'
+      preLoaderRoute: typeof ApiPublicCardioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/checkins': {
+      id: '/api/public/checkins'
+      path: '/api/public/checkins'
+      fullPath: '/api/public/checkins'
+      preLoaderRoute: typeof ApiPublicCheckinsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/evolution': {
       id: '/api/public/evolution'
       path: '/api/public/evolution'
@@ -1793,6 +1833,8 @@ const rootRouteChildren: RootRouteChildren = {
   AdminClientesIdRoute: AdminClientesIdRoute,
   AdminDocsConectorMobileRoute: AdminDocsConectorMobileRoute,
   ApiPublicAccountRoute: ApiPublicAccountRoute,
+  ApiPublicCardioRoute: ApiPublicCardioRoute,
+  ApiPublicCheckinsRoute: ApiPublicCheckinsRoute,
   ApiPublicEvolutionRoute: ApiPublicEvolutionRoute,
   ApiPublicHealthRoute: ApiPublicHealthRoute,
   ApiPublicLinksRoute: ApiPublicLinksRoute,
