@@ -116,3 +116,9 @@
 - [x] Protocolo do Lemuel cadastrado como rascunho no app oficial (treinos A/B/C, rotina, fases, festas, referência inicial).
 - [x] Check-in semanal, triagem, status das revisões, carga anterior, estações HYROX, gráficos, indicadores, 30/60/90 dias; 12 testes OK.
 - [ ] Aprovar o protocolo e testar como Lemuel: aguarda revisão de Gabriel; acesso completo do Lemuel ainda não concedido.
+
+## Pedido atual — apps nativos iOS/Android com dados de saúde
+- [x] App de celular criado em `expo/` com a identidade GB, tela Hoje (semana, sono, FC repouso, VFC, calorias, exercício, distância, treinos) e conexão com Apple Saúde / Health Connect; 4 testes de cálculo OK; conferido apenas na Quick view com dados de exemplo.
+- [ ] Entrar com a conta do aluno no app e enviar os dados do relógio para o acompanhamento (health_daily / health_workouts): o arquivo de conexão do app com o Lovable Cloud é gerado no início da próxima execução.
+- [ ] Excluir conta dentro do app, página pública de privacidade e texto das lojas: fazer junto com o login, antes de enviar às lojas.
+- [ ] Testar em iPhone + Apple Watch e Android + relógio reais: depende da instalação pelo proprietário (conta Apple Developer / Play Console).

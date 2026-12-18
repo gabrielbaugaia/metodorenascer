@@ -4,47 +4,59 @@ import { type ColorValue, DynamicColorIOS, Platform, StyleSheet } from "react-na
 
 export { innerRadius, radius } from "./radius";
 
+// Type: Fraunces for figures and titles, Inter Tight for everything read.
+export const font = {
+  display: "Fraunces_500Medium",
+  body: "InterTight_400Regular",
+  medium: "InterTight_500Medium",
+  strong: "InterTight_600SemiBold",
+} as const;
+
 // Spacing steps in pt; the same names as the Tailwind spacing tokens.
 export const space = { inline: 4, stack: 8, item: 12, inset: 16, margin: 20, group: 32, pause: 48, hero: 96 } as const;
 
 // One device pixel: the width of every separator line (`border-hairline`, `h-hairline` in classes).
 export const hairline = StyleSheet.hairlineWidth;
 
+// The idea: a bronze plate on graphite. Figures in Fraunces, the week as a bronze rule, everything else quiet.
 // Hex mirror of the RGB channels in global.css — change a token in both places.
 export const palette = {
   light: {
-    background: "#f2f2f7",
-    foreground: "#000000",
-    card: "#ffffff",
-    cardForeground: "#000000",
-    primary: "#0040dd",
-    primaryForeground: "#ffffff",
-    secondary: "#e5e5ea",
-    secondaryForeground: "#000000",
-    muted: "#e5e5ea",
-    mutedForeground: "#5c5c61",
-    destructive: "#d70015",
-    destructiveForeground: "#ffffff",
-    border: "#e7e7e8",
-    input: "#e5e5ea",
+    background: "#07090d",
+    foreground: "#f2efe8",
+    card: "#111722",
+    cardForeground: "#f2efe8",
+    primary: "#b08a57",
+    primaryForeground: "#07090d",
+    secondary: "#171d29",
+    secondaryForeground: "#f2efe8",
+    muted: "#171d29",
+    mutedForeground: "#a09a8c",
+    destructive: "#ff6b6b",
+    destructiveForeground: "#07090d",
+    border: "#1f2633",
+    input: "#171d29",
   },
   dark: {
-    background: "#000000",
-    foreground: "#ffffff",
-    card: "#1c1c1e",
-    cardForeground: "#ffffff",
-    primary: "#409cff",
-    primaryForeground: "#000000",
-    secondary: "#2c2c2e",
-    secondaryForeground: "#ffffff",
-    muted: "#2c2c2e",
-    mutedForeground: "#98989d",
-    destructive: "#ff453a",
-    destructiveForeground: "#000000",
-    border: "#38383a",
-    input: "#2c2c2e",
+    background: "#07090d",
+    foreground: "#f2efe8",
+    card: "#111722",
+    cardForeground: "#f2efe8",
+    primary: "#b08a57",
+    primaryForeground: "#07090d",
+    secondary: "#171d29",
+    secondaryForeground: "#f2efe8",
+    muted: "#171d29",
+    mutedForeground: "#a09a8c",
+    destructive: "#ff6b6b",
+    destructiveForeground: "#07090d",
+    border: "#1f2633",
+    input: "#171d29",
   },
 } as const;
+
+// Bronze one step deeper: the fill under a white label on a glass button (L 0.54).
+export const accentDeep = "#8a6a3f";
 
 export type ColorScheme = keyof typeof palette;
 export type ThemeColors = (typeof palette)[ColorScheme];

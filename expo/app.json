@@ -1,13 +1,17 @@
 {
   "expo": {
-    "name": "APP CONSULTORIA BAÚ",
+    "name": "Gabriel Baú",
     "slug": "pa75d46a24cbd441681c49988ca4fb176",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "scheme": "pa75d46a24cbd441681c49988ca4fb176",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
@@ -24,10 +28,29 @@
       "expo-status-bar",
       "expo-web-browser",
       "expo-image",
-      "expo-font"
+      "expo-font",
+      "expo-secure-store",
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "O Gabriel Baú lê passos, sono, frequência cardíaca, calorias e treinos do app Saúde para acompanhar sua recuperação e ajustar seu treino.",
+          "NSHealthUpdateUsageDescription": false,
+          "background": false
+        }
+      ],
+      "react-native-health-connect"
     ],
     "android": {
-      "package": "app.appconsultoriabau.b57qtj"
+      "package": "app.appconsultoriabau.b57qtj",
+      "permissions": [
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_ACTIVE_CALORIES_BURNED",
+        "android.permission.health.READ_SLEEP",
+        "android.permission.health.READ_RESTING_HEART_RATE",
+        "android.permission.health.READ_HEART_RATE_VARIABILITY",
+        "android.permission.health.READ_EXERCISE",
+        "android.permission.health.READ_DISTANCE"
+      ]
     }
   }
 }
