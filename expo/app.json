@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "APP CONSULTORIA BAÚ",
+    "slug": "pa75d46a24cbd441681c49988ca4fb176",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "pa75d46a24cbd441681c49988ca4fb176",
+    "platforms": ["ios", "android", "web"],
+    "ios": {
+      "supportsTablet": false,
+      "requireFullScreen": true,
+      "bundleIdentifier": "app.appconsultoriabau.b57qtj"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "./plugins/lovable-android-min-sdk",
+      "expo-router",
+      "expo-asset",
+      "expo-status-bar",
+      "expo-web-browser",
+      "expo-image",
+      "expo-font"
+    ],
+    "android": {
+      "package": "app.appconsultoriabau.b57qtj"
+    }
+  }
+}
