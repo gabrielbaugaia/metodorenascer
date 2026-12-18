@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test } from "vitest";
 import { strict as assert } from "node:assert";
 import { computeDose, fillWeeksFromDoses, parseConcentration, setMedicationDose, addPrescriptionMedication, addPrescriptionWeek, createPrescriptionTable, removePrescriptionMedication, setPrescriptionEntry, resizePrescriptionWeeks } from "./hormonalPrescription";
 

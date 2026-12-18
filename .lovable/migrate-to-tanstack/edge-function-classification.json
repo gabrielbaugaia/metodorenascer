@@ -16,13 +16,13 @@
    "name": "admin-reset-password",
    "classification": "internal-only",
    "signal": "called from 1 src file(s)",
-   "outcome": "left"
+   "outcome": "migrated"
   },
   {
    "name": "admin-update-email",
    "classification": "internal-only",
    "signal": "called from 1 src file(s)",
-   "outcome": "left"
+   "outcome": "migrated"
   },
   {
    "name": "ai-mentor",

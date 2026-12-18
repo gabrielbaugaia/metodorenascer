@@ -60,7 +60,7 @@ export function AdminSupportNotifications() {
             .from("profiles")
             .select("full_name, email")
             .eq("id", newAlert.user_id)
-            .single();
+            .maybeSingle();
           
           setAlerts(prev => [{ ...newAlert, profile }, ...prev]);
           
@@ -102,7 +102,7 @@ export function AdminSupportNotifications() {
             .from("profiles")
             .select("full_name, email")
             .eq("id", alert.user_id)
-            .single();
+            .maybeSingle();
           
           return { ...alert, profile } as SupportAlert;
         })

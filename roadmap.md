@@ -1,5 +1,14 @@
 # Roadmap — Planos de consultoria online
 
+## Pedido atual — atualização para Android e iOS mantendo a web
+- [x] Migrar a base web para TanStack Start preservando telas, proteções de acesso, identidade visual e dados; sem publicar.
+- [x] Mover alteração de senha/e-mail do admin para serviços da nova base; serviços antigos continuam publicados como segurança.
+- [x] Compilação e tipos rigorosos aprovados, 73 telas conferidas no servidor, navegação pública/admin e Financeiro na sessão do proprietário.
+- [ ] Concluir a transferência dos demais serviços internos para a nova base; continuam funcionando nos endereços atuais.
+- [ ] Adicionar o app nativo iOS/Android neste mesmo projeto depois que a atualização da base for reconhecida pela plataforma.
+- [ ] Integrar leituras de relógios com permissões de saúde e testar em dispositivos reais; depende dos dispositivos e autorizações do proprietário.
+- [ ] Preparar e enviar às lojas oficiais; depende das contas e credenciais Apple/Google e aprovação das lojas.
+
 ## Pedido atual — Gestão Patrimonial no BAÚ Finance
 - [x] Criar persistência privada para planos de distribuição, saldos/metas por categoria e aportes/retiradas, com classificação das despesas existentes.
 - [x] Implementar cálculos exatos em centavos, recebidos confirmados, extras opcionais, saldo livre, alertas e histórico mensal.

@@ -1,3 +1,5 @@
+import { adminResetPassword } from "@/lib/admin-reset-password.functions";
+import { adminUpdateEmail } from "@/lib/admin-update-email.functions";
 import type { TablesUpdate } from "@/integrations/supabase/types";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "@/lib/router-compat";
@@ -428,11 +430,7 @@ export default function AdminClienteDetalhes() {
 
     setResettingPassword(true);
     try {
-      const { data, error } = await supabase.functions.invoke("admin-reset-password", {
-        body: { userId: id, newPassword },
-      });
-
-      if (error) throw error;
+      await adminResetPassword({ data: { userId: id, newPassword } });
 
       toast.success("Senha redefinida com sucesso!");
       setResetPasswordOpen(false);
@@ -459,11 +457,7 @@ export default function AdminClienteDetalhes() {
 
     setUpdatingEmail(true);
     try {
-      const { data, error } = await supabase.functions.invoke("admin-update-email", {
-        body: { userId: id, newEmail },
-      });
-
-      if (error) throw error;
+      await adminUpdateEmail({ data: { userId: id, newEmail } });
 
       toast.success("Email atualizado com sucesso!");
       setUpdateEmailOpen(false);
