@@ -3,6 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Database } from "@/integrations/supabase/types";
 
+import { deletionFolders, needsBillingReview } from "./deletion";
+
 // Private buckets whose first folder is the owner's user id.
 const USER_BUCKETS = [
   "body-photos",
@@ -15,22 +17,30 @@ const USER_BUCKETS = [
 ] as const;
 
 async function listFiles(bucket: string, folder: string, depth = 0): Promise<string[]> {
-  if (depth > 4) return [];
-  const { data, error } = await supabaseAdmin.storage.from(bucket).list(folder, { limit: 1000 });
-  if (error) throw error;
+  if (depth > 4) throw new Error("File nesting requires manual deletion");
   const paths: string[] = [];
-  for (const entry of data ?? []) {
-    const path = `${folder}/${entry.name}`;
-    // A folder comes back without an id.
-    if (entry.id === null) paths.push(...(await listFiles(bucket, path, depth + 1)));
-    else paths.push(path);
+  let offset = 0;
+  while (true) {
+    const { data, error } = await supabaseAdmin.storage.from(bucket).list(folder, {
+      limit: 100, offset, sortBy: { column: "name", order: "asc" },
+    });
+    if (error) throw error;
+    if (!data?.length) break;
+    for (const entry of data) {
+      const path = `${folder}/${entry.name}`;
+      // A folder comes back without an id.
+      if (entry.id === null) paths.push(...(await listFiles(bucket, path, depth + 1)));
+      else paths.push(path);
+    }
+    offset += data.length;
   }
   return paths;
 }
 
 async function removeUserFiles(userId: string): Promise<void> {
   for (const bucket of USER_BUCKETS) {
-    const paths = await listFiles(bucket, userId);
+    const paths: string[] = [];
+    for (const folder of deletionFolders(bucket, userId)) paths.push(...(await listFiles(bucket, folder)));
     for (let i = 0; i < paths.length; i += 100) {
       const { error } = await supabaseAdmin.storage.from(bucket).remove(paths.slice(i, i + 100));
       if (error) throw error;
@@ -50,7 +60,7 @@ export async function deleteStudentAccount(
   if (role.error) throw role.error;
   if (role.data) return "forbidden";
 
-  const [profile, subscription] = await Promise.all([
+  const [profile, subscription, asaasSubscriptions] = await Promise.all([
     supabaseAdmin.from("profiles").select("full_name, email").eq("id", userId).maybeSingle(),
     supabaseAdmin
       .from("subscriptions")
@@ -59,18 +69,31 @@ export async function deleteStudentAccount(
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle(),
+    supabaseAdmin.from("asaas_subscriptions").select("status").eq("user_id", userId),
   ]);
+  for (const result of [profile, subscription, asaasSubscriptions]) if (result.error) throw result.error;
+  const hadActivePlan = needsBillingReview((asaasSubscriptions.data ?? []).map((row) => row.status)) ||
+    subscription.data?.status === "active" || subscription.data?.status === "trialing";
   const request = await supabaseAdmin
     .from("account_deletion_requests")
     .insert({
       user_id: userId,
       email: profile.data?.email ?? null,
       full_name: profile.data?.full_name ?? null,
-      had_active_plan: subscription.data?.status === "active" || subscription.data?.status === "trialing",
+      had_active_plan: hadActivePlan,
     })
     .select("id")
     .single();
   if (request.error) throw request.error;
+
+  // Preserve billing identifiers and files until the team confirms cancellation.
+  if (hadActivePlan) {
+    const pending = await supabaseAdmin.from("account_deletion_requests")
+      .update({ note: "Encerrar e confirmar a cobrança recorrente antes de excluir o cliente." })
+      .eq("id", request.data.id);
+    if (pending.error) throw pending.error;
+    return "pending";
+  }
 
   try {
     await removeUserFiles(userId);
@@ -84,9 +107,10 @@ export async function deleteStudentAccount(
       .eq("id", request.data.id);
     return "pending";
   }
-  await supabaseAdmin
+  const completed = await supabaseAdmin
     .from("account_deletion_requests")
     .update({ status: "completed", completed_at: new Date().toISOString() })
     .eq("id", request.data.id);
+  if (completed.error) throw completed.error;
   return "completed";
 }

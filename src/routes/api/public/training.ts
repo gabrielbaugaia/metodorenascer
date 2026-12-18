@@ -3,7 +3,7 @@ import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 import { loadPhoneAccess, saoPauloDay } from "@/lib/phone/access.server";
-import { nextStreak, normalizeTraining } from "@/lib/phone/protocol";
+import { nextStreak, normalizeTraining, trainingForAccess } from "@/lib/phone/protocol";
 
 const Exercise = z.object({
   name: z.string(),
@@ -65,7 +65,7 @@ export const Route = createFileRoute("/api/public/training")({
           if (completions.error) throw completions.error;
           const days = new Set((completions.data ?? []).map((row) => row.workout_date));
           const plan = protocol.data
-            ? { id: protocol.data.id, title: protocol.data.titulo, ...normalizeTraining(protocol.data.conteudo) }
+            ? { id: protocol.data.id, title: protocol.data.titulo, ...trainingForAccess(normalizeTraining(protocol.data.conteudo), access.level) }
             : null;
           return { hasAccess: true, plan, completedThisWeek: days.size, doneToday: days.has(today) };
         },

@@ -2,6 +2,10 @@
 
 type Json = Record<string, unknown>;
 
+export function trainingForAccess<T extends { workouts: unknown[] }>(plan: T, level: "full" | "trial" | "none"): T {
+  return { ...plan, workouts: level === "full" ? plan.workouts : level === "trial" ? plan.workouts.slice(0, 1) : [] };
+}
+
 const isObject = (value: unknown): value is Json => typeof value === "object" && value !== null && !Array.isArray(value);
 const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 const text = (value: unknown): string | null => {

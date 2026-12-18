@@ -53,7 +53,8 @@ export function AccountDeletionRequests() {
         <CardTitle className="text-base">Pedidos de exclusão de conta pendentes</CardTitle>
         <CardDescription>
           O aluno pediu a exclusão pelo aplicativo e ela não terminou sozinha. Exclua o cliente na lista abaixo e marque
-          o pedido como concluído. O prazo informado ao aluno é de 15 dias.
+          o pedido como concluído somente depois de confirmar o cancelamento da cobrança e a remoção dos dados e arquivos.
+          O prazo informado ao aluno é de 15 dias.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -65,6 +66,7 @@ export function AccountDeletionRequests() {
                 {r.email} · pedido em {new Date(r.requested_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}
                 {r.had_active_plan ? " · tinha plano ativo: conferir cobrança no Asaas" : ""}
               </p>
+              {r.note ? <p className="text-xs text-muted-foreground">{r.note}</p> : null}
             </div>
             <Button size="sm" variant="outline" className="shrink-0" onClick={() => conclude(r.id)}>
               Concluído

@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
-import { apiHandlers, apiPost } from "@/lib/api-route";
+import { apiError, apiHandlers, apiPost } from "@/lib/api-route";
+import { loadPhoneAccess } from "@/lib/phone/access.server";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const SOURCE = { apple: "apple_health", "health-connect": "health_connect" } as const;
@@ -42,6 +43,8 @@ export const Route = createFileRoute("/api/public/health")({
         }),
         output: z.object({ daysSaved: z.number(), workoutsSaved: z.number() }),
         handler: async ({ input, supabase, userId }) => {
+          const access = await loadPhoneAccess(supabase, userId);
+          if (access.level === "none") throw apiError(403, "Acompanhamento sem acesso ativo");
           const source = SOURCE[input.source];
           // Only the readings the watch has: a missing value never overwrites one already stored.
           const rows = input.days.flatMap((day) => {

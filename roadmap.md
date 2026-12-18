@@ -5,7 +5,7 @@
 - [x] Mover alteração de senha/e-mail do admin para serviços da nova base; serviços antigos continuam publicados como segurança.
 - [x] Compilação e tipos rigorosos aprovados, 73 telas conferidas no servidor, navegação pública/admin e Financeiro na sessão do proprietário.
 - [ ] Concluir a transferência dos demais serviços internos para a nova base; continuam funcionando nos endereços atuais.
-- [ ] Adicionar o app nativo iOS/Android neste mesmo projeto depois que a atualização da base for reconhecida pela plataforma.
+- [x] Adicionar o app nativo iOS/Android neste mesmo projeto.
 - [ ] Integrar leituras de relógios com permissões de saúde e testar em dispositivos reais; depende dos dispositivos e autorizações do proprietário.
 - [ ] Preparar e enviar às lojas oficiais; depende das contas e credenciais Apple/Google e aprovação das lojas.
 
@@ -122,7 +122,9 @@
 - [x] Rotas do app (conta, treino, dieta, evolução, avaliação, saúde, links, exclusão) e regras de acesso com 11 testes.
 - [x] Abas Hoje, Treino, Dieta, Evolução, Perfil; entrar, privacidade, excluir conta; lembrete local de treino; envio dos dados do relógio.
 - [x] Identificador definitivo `br.com.gabrielbau.app`; contato de privacidade suporte@gabrielbau.com.br.
-- [ ] Ficha das lojas e configuração de envio; aviso no Admin para pedidos de exclusão pendentes; ajuste das regras de acesso da tabela de pedidos.
+- [x] Ficha das lojas; aviso no Admin para pedidos de exclusão pendentes; regras de acesso da tabela de pedidos. Envio gerenciado pelo Lovable, sem EAS.
+- [x] Corrigir revisão: limitar teste a um treino, impedir exclusão automática com cobrança pendente, incluir arquivos HYROX e proteger check-ins/sincronização sem plano; manter avaliações publicadas disponíveis ao proprietário.
+- [ ] Publicar o site antes do envio às lojas: aguarda autorização; nenhuma versão TestFlight enviada.
 - [ ] Conferir todas as telas na Quick view com uma conta de aluno.
 - [ ] Notificações enviadas pelo servidor (push remoto): depende de conta Firebase/Apple ativa.
 - [ ] Testar em iPhone + Apple Watch e Android + relógio reais: depende da instalação pelo proprietário (conta Apple Developer / Play Console).

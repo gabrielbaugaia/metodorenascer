@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { resolvePhoneAccess } from "./access";
-import { nextStreak, normalizeDiet, normalizeTraining } from "./protocol";
+import { nextStreak, normalizeDiet, normalizeTraining, trainingForAccess } from "./protocol";
+import { deletionFolders, needsBillingReview } from "./deletion";
 
 const now = new Date("2026-12-18T12:00:00Z");
 const base = { isAdmin: false, archived: false, entitlement: null, subscription: null };
@@ -32,6 +33,13 @@ describe("acesso do aluno no app do celular", () => {
 });
 
 describe("leitura dos protocolos", () => {
+  it("acesso de teste recebe só o primeiro treino e completo recebe todos", () => {
+    const plan = normalizeTraining({ treinos: [{ letra: "A" }, { letra: "B" }, { letra: "C" }] });
+    expect(trainingForAccess(plan, "trial").workouts.map((w) => w.label)).toEqual(["Treino A"]);
+    expect(trainingForAccess(plan, "full").workouts).toEqual(plan.workouts);
+    expect(trainingForAccess(plan, "none").workouts).toEqual([]);
+    expect(plan.workouts).toHaveLength(3);
+  });
   it("lê treinos por letra com séries e repetições", () => {
     const { weeklyTarget, workouts } = normalizeTraining({
       frequencia_semanal: 4,
@@ -61,6 +69,21 @@ describe("leitura dos protocolos", () => {
   it("conteúdo vazio não quebra", () => {
     expect(normalizeTraining(null).workouts).toEqual([]);
     expect(normalizeDiet("x").days).toEqual([]);
+  });
+});
+
+describe("exclusão segura da conta", () => {
+  it.each(["active", "past_due", "pending", "unknown", null])("mantém pedido pendente para cobrança %s", (status) => {
+    expect(needsBillingReview([status])).toBe(true);
+  });
+  it("sem cobrança ou somente cobrança encerrada permite exclusão automática", () => {
+    expect(needsBillingReview([])).toBe(false);
+    expect(needsBillingReview(["canceled", "inactive", "expired"])).toBe(false);
+    expect(needsBillingReview(["canceled", "active"])).toBe(true);
+  });
+  it("remove os documentos na pasta do aluno e na pasta HYROX sem incluir outro aluno", () => {
+    expect(deletionFolders("client-documents", "student-id")).toEqual(["student-id", "hyrox/student-id"]);
+    expect(deletionFolders("assessment-photos", "student-id")).toEqual(["student-id"]);
   });
 });
 

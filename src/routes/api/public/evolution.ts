@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiGet, apiHandlers } from "@/lib/api-route";
+import { loadPhoneAccess } from "@/lib/phone/access.server";
 
 const num = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) ? value : null);
 
@@ -25,9 +26,11 @@ export const Route = createFileRoute("/api/public/evolution")({
           ),
         }),
         handler: async ({ supabase, userId }) => {
+          const access = await loadPhoneAccess(supabase, userId);
+          // Published reports remain available to their owner, independently of paid workout access.
           const [profile, checkins, assessments] = await Promise.all([
-            supabase.from("profiles").select("weight").eq("id", userId).maybeSingle(),
-            supabase
+            access.level === "none" ? { data: null, error: null } : supabase.from("profiles").select("weight").eq("id", userId).maybeSingle(),
+            access.level === "none" ? { data: [], error: null } : supabase
               .from("checkins")
               .select("id, peso_atual, data_checkin, created_at")
               .eq("user_id", userId)

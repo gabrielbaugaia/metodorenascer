@@ -35,7 +35,7 @@ function ExcluirConta() {
         <ul>
           <li>Abra o aplicativo Gabriel Baú e entre com a sua conta.</li>
           <li>Toque em Perfil e depois em Excluir conta.</li>
-          <li>Confirme a exclusão. A conta é apagada na hora e você sai do aplicativo.</li>
+          <li>Confirme a exclusão. Você sai do aplicativo. Sem pendências, a exclusão é imediata; quando há cobrança recorrente ou arquivos que exigem revisão, a equipe conclui o pedido em até 15 dias.</li>
         </ul>
       </section>
 
