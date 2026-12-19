@@ -1,5 +1,6 @@
+import { useRouter } from "expo-router";
 import { useState } from "react";
-import { FlatList, RefreshControl, Text, View } from "react-native";
+import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
 
 import { SegmentedControl } from "@/components/native";
 import { NO_ACCESS, Notice, remoteState, RowLine, ScreenTitle, SectionTitle, SignInNotice, useTabInsets } from "@/components/screen";
@@ -17,6 +18,7 @@ const grams = (value: number | null) => (value === null ? "—" : String(Math.ro
 export default function Dieta() {
   const tabInsets = useTabInsets();
   const colors = useThemeColors();
+  const router = useRouter();
   const { session, loading } = useSession();
   const nutrition = useRemote(getNutrition, Boolean(session));
   const [picked, setPicked] = useState<string | null>(null);
@@ -71,6 +73,9 @@ export default function Dieta() {
             </View>
           ) : null}
           {day.note ? <Text className="mt-item font-body text-[15px] leading-[20px] text-muted-foreground">{day.note}</Text> : null}
+          <Pressable accessibilityRole="button" onPress={() => router.push("/compras")} className="mt-item min-h-[44px] justify-center self-start active:opacity-70">
+            <Text className="font-medium text-[17px] leading-[22px] text-primary">Lista de compras</Text>
+          </Pressable>
           <SectionTitle>Refeições</SectionTitle>
         </View>
       )}

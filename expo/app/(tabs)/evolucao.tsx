@@ -3,13 +3,14 @@ import { SymbolView } from "expo-symbols";
 import { Pressable, RefreshControl, SectionList, Text, View } from "react-native";
 
 import { Notice, remoteState, RowLine, ScreenTitle, SignInNotice, useTabInsets } from "@/components/screen";
+import { GlassButton } from "@/components/ui/GlassButton";
 import { getEvolution, type GetEvolutionOutput } from "@/lib/api.gen";
 import { longDate, one } from "@/lib/format";
 import { tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { useSession } from "@/lib/supabase-auth";
 import { symbolProps } from "@/lib/symbols";
-import { space, useThemeColors } from "@/lib/theme";
+import { accentDeep, space, useThemeColors } from "@/lib/theme";
 import { useRemote } from "@/lib/use-remote";
 
 type Assessment = GetEvolutionOutput["assessments"][number];
@@ -59,6 +60,17 @@ export default function Evolucao() {
               {Math.abs(change) < 0.05 ? "Mesmo peso" : `${change > 0 ? "+" : "−"}${one(Math.abs(change))} kg`} desde {longDate(first.date)}
             </Text>
           ) : null}
+        </View>
+      ) : undefined}
+      {session && data && evolution.status === "ready" ? (
+        <View className="mt-group">
+          <GlassButton
+            label="Novo check-in com fotos"
+            prominent
+            fullWidth
+            tint={accentDeep}
+            onPress={() => router.push({ pathname: "/checkin", params: data.currentWeightKg !== null ? { peso: one(data.currentWeightKg) } : {} })}
+          />
         </View>
       ) : undefined}
     </View>

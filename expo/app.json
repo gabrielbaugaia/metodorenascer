@@ -38,7 +38,15 @@
           "background": false
         }
       ],
-      "react-native-health-connect"
+      "react-native-health-connect",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "O Gabriel Baú usa as fotos que você escolher para o seu check-in de evolução, vistas apenas por você e pela Equipe GB.",
+          "cameraPermission": "O Gabriel Baú usa a câmera para tirar as fotos de frente, lado e costas do seu check-in de evolução.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "android": {
       "package": "br.com.gabrielbau.app",

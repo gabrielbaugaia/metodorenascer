@@ -65,6 +65,20 @@ export default function Treino() {
       data={session && data?.hasAccess && plan ? plan.workouts : []}
       keyExtractor={(w) => w.key}
       ListHeaderComponent={header}
+      ListFooterComponent={
+        session && data?.hasAccess ? (
+          <View>
+            <SectionTitle>Cardio</SectionTitle>
+            <Pressable accessibilityRole="button" accessibilityLabel="Registrar cardio" onPress={() => router.push("/cardio")} className="min-h-[64px] flex-row items-center active:opacity-70">
+              <View className="flex-1 py-stack">
+                <Text className="font-medium text-[17px] leading-[22px] text-foreground">Registrar cardio</Text>
+                <Text className="font-body text-[15px] leading-[20px] text-muted-foreground">Esteira, corrida, bike e outros, à parte do treino de força</Text>
+              </View>
+              <SymbolView {...symbolProps("chevron.right")} size={15} tintColor={colors.mutedForeground} />
+            </Pressable>
+          </View>
+        ) : undefined
+      }
       refreshControl={session ? <RefreshControl refreshing={false} onRefresh={training.reload} tintColor={colors.primary} /> : undefined}
       contentContainerStyle={{ ...readable, ...tabInsets, paddingHorizontal: space.margin }}
       renderItem={({ item, index }) => (

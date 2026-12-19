@@ -95,3 +95,41 @@ describe("sequência de treinos", () => {
     expect(nextStreak(0, null, "2026-12-18")).toBe(1);
   });
 });
+
+import { checkinPhotoPath, isJpeg, ownsCheckinPhoto, weekNumber } from "./checkin";
+import { isStrengthCompletion } from "./protocol";
+
+describe("cardio beside the strength workout", () => {
+  it("a cardio entry does not count as the strength workout of the day", () => {
+    expect(isStrengthCompletion("Aeróbico - esteira")).toBe(false);
+    expect(isStrengthCompletion("Treino A — Peito")).toBe(true);
+    expect(isStrengthCompletion(null)).toBe(true);
+  });
+});
+
+describe("photo check-in", () => {
+  const user = "11111111-1111-4111-8111-111111111111";
+  it("accepts only JPEG bytes", () => {
+    expect(isJpeg(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))).toBe(true);
+    expect(isJpeg(new Uint8Array([0x89, 0x50, 0x4e, 0x47]))).toBe(false);
+  });
+  it("a check-in may reference only photos in the student's own folder and of the same view", () => {
+    const path = checkinPhotoPath(user, "frente", 1_800_000_000_000);
+    expect(ownsCheckinPhoto(user, "frente", path)).toBe(true);
+    expect(ownsCheckinPhoto(user, "lado", path)).toBe(false);
+    expect(ownsCheckinPhoto("22222222-2222-4222-8222-222222222222", "frente", path)).toBe(false);
+    expect(ownsCheckinPhoto(user, "frente", `${user}/../outro/evolucao-frente-1800000000000.jpg`)).toBe(false);
+  });
+  it("counts weeks since the account was created, starting at 1", () => {
+    expect(weekNumber("2026-12-01T00:00:00Z", new Date("2026-12-01T10:00:00Z"))).toBe(1);
+    expect(weekNumber("2026-12-01T00:00:00Z", new Date("2026-12-18T00:00:00Z"))).toBe(3);
+    expect(weekNumber(null, new Date())).toBe(1);
+  });
+});
+
+describe("weekly shopping list", () => {
+  it("reads the protocol's list by category with weekly amounts", () => {
+    const diet = normalizeDiet({ lista_compras_semanal: { proteinas: [{ nome: "Frango", quantidade_semanal: "1,5 kg" }], frutas: [] } });
+    expect(diet.shopping).toEqual([{ category: "Proteínas", items: [{ name: "Frango", amount: "1,5 kg" }] }]);
+  });
+});
