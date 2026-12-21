@@ -128,3 +128,12 @@
 - [ ] Conferir todas as telas na Quick view com uma conta de aluno.
 - [ ] Notificações enviadas pelo servidor (push remoto): depende de conta Firebase/Apple ativa.
 - [ ] Testar em iPhone + Apple Watch e Android + relógio reais: depende da instalação pelo proprietário (conta Apple Developer / Play Console).
+
+## Pedido atual — diferenciais no app de celular
+- [x] Treino: marcar cada série, intervalo de descanso automático (+15 s / pular) e tempo real de treino no registro.
+- [x] Cardio à parte do treino de força (registro e últimas sessões); lista de compras com itens marcáveis; check-in com peso e fotos de frente, lado e costas.
+- [x] 28 testes do servidor e 11 do app aprovados; telas abertas na Quick view sem conta de aluno. Revisão automática apontou 1 item de baixa gravidade cujo relatório se perdeu antes da leitura: repetir a revisão.
+- [ ] Anamnese no app e visão de administrador por aluno: ainda não construídas.
+- [ ] Análise das fotos, diário de calorias com foto do prato, receitas, exames e gamificação no app: ainda não construídos.
+- [ ] Venda dentro das lojas (assinatura pela Apple/Google): depende das contas ativas e da decisão de preços.
+- [ ] Conferir cardio, check-in e lista com conta de aluno e no celular; câmera exige nova instalação do app.
