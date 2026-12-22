@@ -15,13 +15,22 @@ let currentPage: string | null = null;
 const SESSION_ID_KEY = "renascer_session_id";
 const UTM_DATA_KEY = "renascer_utm_data";
 
+// Browser-only: called when an event is sent, never while rendering, because the server
+// (and a browser with storage blocked) has no sessionStorage and the whole page would fail.
+let memorySessionId: string | null = null;
+
 function getOrCreateSessionId(): string {
-  let sessionId = sessionStorage.getItem(SESSION_ID_KEY);
-  if (!sessionId) {
-    sessionId = crypto.randomUUID();
-    sessionStorage.setItem(SESSION_ID_KEY, sessionId);
+  try {
+    let sessionId = sessionStorage.getItem(SESSION_ID_KEY);
+    if (!sessionId) {
+      sessionId = crypto.randomUUID();
+      sessionStorage.setItem(SESSION_ID_KEY, sessionId);
+    }
+    return sessionId;
+  } catch {
+    memorySessionId ??= crypto.randomUUID();
+    return memorySessionId;
   }
-  return sessionId;
 }
 
 // Capture and store UTM parameters
@@ -55,7 +64,7 @@ export async function getStoredUtmData(): Promise<Record<string, string> | null>
 export function useAnalytics() {
   const { user } = useAuth();
   const hasTrackedAppOpen = useRef(false);
-  const sessionId = useRef<string>(getOrCreateSessionId());
+  const sessionId = useRef<string | null>(null);
 
   // Track event to Supabase (supports both authenticated and anonymous users)
   const trackEvent = useCallback(
@@ -74,7 +83,7 @@ export function useAnalytics() {
 
         await supabase.from("events").insert({
           user_id: user?.id || null,
-          session_id: user?.id ? null : sessionId.current, // Only use session_id for anonymous
+          session_id: user?.id ? null : (sessionId.current ??= getOrCreateSessionId()), // Only use session_id for anonymous
           event_name: eventName,
           page_name: pageName || currentPage,
           metadata: enrichedMetadata,
