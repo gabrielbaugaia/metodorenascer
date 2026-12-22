@@ -1,4 +1,5 @@
--- MIGRAÇÃO PENDENTE — NÃO APLICADA. Revisar com docs/seguranca/migracao-pendente-acessos.md antes de aplicar.
+-- APLICADA no banco em uso em 22/12/2026 (04:03 America/Sao_Paulo, 07:04 UTC), em transação, com autorização expressa do proprietário.
+-- NÃO reaplicar. Registro do que foi executado; para desfazer, usar migracao-pendente-acessos-rollback.sql. Contexto: docs/seguranca/migracao-pendente-acessos.md.
 -- Fecha três permissões que deixam o próprio aluno alterar o que decide o acesso dele.
 -- Não apaga nem altera nenhuma linha existente.
 

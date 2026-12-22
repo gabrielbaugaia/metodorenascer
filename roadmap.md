@@ -168,7 +168,8 @@
 - [x] Mensagens de foto grande, câmera negada e sessão vencida cobertas por teste de texto; não disparadas em tela.
 - [ ] Dieta e Evolução com conteúdo: só aparecem com sessão de aluno; vistas na Quick view apenas no estado "entre com a sua conta".
 - [x] Segurança: 33 testes aluno A x B sobre as regras lidas do banco (modelo, não teste ao vivo), 7 buckets privados, exclusão com fixtures cobrindo conta, 19 tabelas e arquivos e preservando pagamento.
-- [ ] Três permissões abertas no banco (aluno cria a própria assinatura, o próprio protocolo e zera o contador de teste): migração e reversão prontas em `docs/seguranca/migracao-pendente-acessos.*`, NÃO aplicadas. Aguardam autorização e a decisão sobre a cortesia de 30 dias do `/convite`.
+- [x] Três permissões fechadas no banco em 22/12/2026 (07:04 UTC), com autorização do proprietário: aluno não cria a própria assinatura nem o próprio protocolo, e o contador de teste só sobe. Conferido por leitura do banco; registro em `docs/seguranca/migracao-pendente-acessos.*`. Cortesia de 30 dias do `/convite` encerrada no código.
+- [ ] Testes de comportamento da migração com uma conta de aluno de teste (recusa de gravação, contador, compra Asaas de teste) e publicação do site com o `/convite` novo.
 - [x] Backup, restauração e MFA documentados em `docs/seguranca/backup-restauracao-mfa.md`: backup diário não conferido na tela, restauração nunca testada, nenhum administrador com segunda etapa.
 - [ ] Ativar segunda etapa do administrador e testar restauração em projeto separado: aguardam autorização.
 - [x] Ficha do app: identificador `br.com.gabrielbau.app` nas duas lojas, versão 1.0.0, saúde só leitura, sem microfone, textos de permissão em português, ícone 1024 e tela de abertura escura; 5 testes. A tela de abertura e a redução de fotos exigem nova instalação do app.

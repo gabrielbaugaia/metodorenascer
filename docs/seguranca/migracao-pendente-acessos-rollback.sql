@@ -1,4 +1,5 @@
 -- DESFAZ docs/seguranca/migracao-pendente-acessos.sql, devolvendo as regras exatamente como estavam em 22/12/2026.
+-- A migração foi aplicada em 22/12/2026; este arquivo NÃO foi executado e exige nova autorização.
 -- Usar somente se a migração causar falha em um fluxo legítimo. Não altera linhas.
 
 CREATE POLICY "Users can insert own subscription" ON public.subscriptions

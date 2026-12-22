@@ -109,24 +109,7 @@ export default function Convite() {
           }
         }
 
-        // Create free subscription for the user
-        const now = new Date();
-        const endDate = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000); // 30 days
-
-        const { error: subError } = await supabase.from("subscriptions").insert({
-          user_id: authData.user.id,
-          status: "active",
-          plan_type: "free",
-          current_period_start: now.toISOString(),
-          current_period_end: endDate.toISOString(),
-          price_cents: 0,
-        });
-
-        if (subError) {
-          console.error("Error creating subscription:", subError);
-        }
-
-        toast.success("Conta criada com sucesso! Bem-vindo à Consultoria Gabriel Baú!");
+        toast.success("Conta criada. O acesso é liberado com um plano ativo.");
       }
     } catch (error: any) {
       const message = error.message === "User already registered" 
@@ -162,7 +145,7 @@ export default function Convite() {
           <p className="text-muted-foreground">
             {referrerName 
               ? `${referrerName} te convidou para fazer parte da Consultoria Gabriel Baú!`
-              : "Você foi convidado para fazer parte da Consultoria Gabriel Baú com acesso cortesia!"
+              : "Você foi convidado para fazer parte da Consultoria Gabriel Baú."
             }
           </p>
         </div>
@@ -170,12 +153,12 @@ export default function Convite() {
         <Card variant="glass">
           <CardHeader>
             <CardTitle className="text-center">
-              {referralCode ? "Cadastre-se com 10% OFF" : "Criar Conta Gratuita"}
+              {referralCode ? "Cadastre-se com 10% OFF" : "Criar conta"}
             </CardTitle>
             <CardDescription className="text-center">
               {referralCode 
                 ? "Cadastre-se e depois clique em 'COMPRAR PLANO' para ganhar 10% de desconto!" 
-                : "Preencha seus dados para ativar seu acesso de 30 dias"}
+                : "Preencha seus dados para criar sua conta"}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -229,7 +212,7 @@ export default function Convite() {
               </div>
 
               <Button type="submit" variant="default" className="w-full" disabled={loading}>
-                {loading ? "Criando conta..." : (referralCode ? "CADASTRAR COM 10% OFF" : "Ativar Meu Acesso Gratuito")}
+                {loading ? "Criando conta..." : (referralCode ? "CADASTRAR COM 10% OFF" : "Criar minha conta")}
               </Button>
             </form>
 
@@ -245,7 +228,7 @@ export default function Convite() {
 
             <div className="mt-6 p-4 bg-muted/30 rounded-lg border border-border/50">
               <p className="text-xs text-muted-foreground text-center">
-                Ao criar sua conta, você terá acesso gratuito por 30 dias a todos os recursos da Consultoria Gabriel Baú, incluindo treinos, nutrição e mentalidade personalizados.
+                Criar a conta não libera o acesso. Treinos, nutrição e acompanhamento ficam disponíveis com um plano ativo, contratado pelo site ou pela loja do aplicativo.
               </p>
             </div>
           </CardContent>

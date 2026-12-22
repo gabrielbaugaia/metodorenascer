@@ -1,6 +1,6 @@
 {
  "capturedAt": "2026-12-22",
- "note": "Leitura das regras de acesso no banco em uso (somente leitura). Atualize com a mesma consulta após qualquer migração.",
+ "note": "Leitura das regras de acesso no banco em uso (somente leitura). Tabelas subscriptions, protocolos e trial_usage relidas em 22/12/2026 após a aplicação de migracao-pendente-acessos.sql (07:04 UTC). Atualize com a mesma consulta após qualquer migração.",
  "tables": [
   {
    "table": "account_deletion_requests",
@@ -473,13 +473,6 @@
      "check": null
     },
     {
-     "name": "Users can insert own protocols",
-     "cmd": "INSERT",
-     "roles": "{public}",
-     "using": null,
-     "check": "(auth.uid() = user_id)"
-    },
-    {
      "name": "Users can view own protocols",
      "cmd": "SELECT",
      "roles": "{public}",
@@ -560,13 +553,6 @@
      "roles": "{service_role}",
      "using": "true",
      "check": null
-    },
-    {
-     "name": "Users can insert own subscription",
-     "cmd": "INSERT",
-     "roles": "{authenticated}",
-     "using": null,
-     "check": "(auth.uid() = user_id)"
     },
     {
      "name": "Users can view own subscription",
@@ -1015,6 +1001,12 @@
    "roles": "{authenticated}",
    "using": null,
    "check": "((bucket_id = 'client-documents'::text) AND ((storage.foldername(name))[1] = 'hyrox'::text) AND ((storage.foldername(name))[2] = (auth.uid())::text) AND (EXISTS ( SELECT 1\n   FROM hyrox_programs p\n  WHERE ((p.user_id = auth.uid()) AND (p.status = 'published'::text) AND hyrox_can_record(p.id)))))"
+  }
+ ],
+ "triggers": [
+  {
+   "table": "trial_usage",
+   "name": "trial_usage_guard"
   }
  ]
 }

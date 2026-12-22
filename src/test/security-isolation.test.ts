@@ -10,6 +10,7 @@ type Snapshot = {
   tables: { table: string; rls: boolean; policies: Policy[] }[];
   buckets: { id: string; public: boolean; limit: number | null }[];
   storage: Policy[];
+  triggers: { table: string; name: string }[];
 };
 
 const snapshot = JSON.parse(readFileSync(join(process.cwd(), "docs/seguranca/politicas-snapshot.json"), "utf8")) as Snapshot;
@@ -95,12 +96,20 @@ describe("isolamento entre alunos nas regras do banco", () => {
         if ([p.using, p.check].some((e) => e && kind(e) === "open")) expect(p.roles, `${t.table}: ${p.name}`).toBe("{service_role}");
   });
 
-  it("pendência conhecida: o aluno ainda pode gravar a própria assinatura, o próprio protocolo e o próprio contador de teste", () => {
-    // Usado pelo convite antigo (src/pages/Convite.tsx). Fechar exige migração no banco de produção: ver docs/seguranca/fase2-seguranca.md.
+  it("o aluno não grava a própria assinatura nem o próprio protocolo; no contador de teste só o UPDATE limitado pelo gatilho", () => {
+    // Fechado no banco em 22/12/2026: ver docs/seguranca/migracao-pendente-acessos.md.
     const writable = STUDENT_TABLES.filter((name) => ["subscriptions", "entitlements", "protocolos", "trial_usage", "asaas_subscriptions", "asaas_payment_orders"].includes(name)).filter(
       (name) => canDo(name, "INSERT", A, A.id) || canDo(name, "UPDATE", A, A.id),
     );
-    expect(writable).toEqual(["protocolos", "subscriptions", "trial_usage"]);
+    expect(writable).toEqual(["trial_usage"]);
+    expect(canDo("trial_usage", "INSERT", A, A.id)).toBe(false);
+    expect(snapshot.triggers).toContainEqual({ table: "trial_usage", name: "trial_usage_guard" });
+  });
+
+  it("o cadastro por /convite não concede acesso pelo navegador", () => {
+    const page = readFileSync(join(process.cwd(), "src/pages/Convite.tsx"), "utf8");
+    expect(page).not.toMatch(/from\(["']subscriptions["']\)/);
+    expect(page).not.toMatch(/30 dias|gratuit|grátis|cortesia/i);
   });
 });
 
