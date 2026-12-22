@@ -156,3 +156,20 @@
 - [x] Resumo de privacidade do app e descrição das lojas atualizados com check-in com fotos, cardio e lista de compras.
 - [ ] Projeto antigo "Gabriel Baú Connect" (pastas `android/`, `ios/`, telas `/connect`): remoção aguarda resposta do proprietário sobre alunos que ainda o usam.
 - [ ] Funções antigas do Stripe no servidor: desligar só depois de publicar o site, pois o site publicado ainda as chama.
+
+## Pedido atual — Fase 2: V1 nativa, segurança e coerência (somente prévia, sem publicar)
+- [x] Coerência: FAQ com suporte por e-mail e regra de cancelamento aprovada; privacidade cita OpenAI e Google (Gemini); landings antigas levam a `/auth` e `/oferta` aos planos; Admin (Planos de Venda, Planos Comerciais, ficha do cliente) sem botões de Stripe. Conferido no navegador em 390 px, sem estouro lateral.
+- [ ] `/atendimento` como "Acompanhamento": texto alterado, não conferido em tela; a conta do proprietário é levada ao Admin e não foi criada conta de teste no banco em uso.
+- [x] Compra pela loja, arquitetura: identificadores centralizados com `[CONFIRMAR NOS CONSOLES]`, adaptador isolado que nunca relata compra, validação no servidor que recusa tudo, tela Plano no app (3 planos, restaurar, gerenciar, ativo/inativo/vencido e origem) com link no Perfil. Tela conferida na Quick view com respostas simuladas do servidor: "Indisponível na loja" nos três, nenhum botão de assinar, restaurar não ativa nada. Sem link de compra externa dentro do app.
+- [ ] Compra pela loja de verdade: contas Apple e Google ativas, 3 produtos criados nos consoles com preço, chaves do servidor (Apple: 3; Google: 1), módulo nativo de compra (nova instalação), tabela de compras confirmadas e avisos das lojas ao servidor.
+- [x] Treino com carga e repetições por série, "Última vez", treino que sobrevive ao fechamento, envio offline sem duplicar, foto reduzida antes do envio: testes do app e do servidor; campos e "Última vez" vistos na Quick view com dados simulados.
+- [ ] Só aparelho prova: descanso com tela bloqueada, câmera e redução de foto, permissões negadas (saúde, fotos, notificação), uso sem relógio, modo avião e reenvio, botão "Gerenciar assinatura" abrindo a loja.
+- [ ] Não revisados nesta fase: login e recuperação de senha, Hoje, dieta e lista, avaliação (leitura), mensagens de foto grande e de sessão vencida em tela.
+- [x] Segurança: 33 testes aluno A x B sobre as regras lidas do banco (modelo, não teste ao vivo), 7 buckets privados, exclusão com fixtures cobrindo conta, 19 tabelas e arquivos e preservando pagamento.
+- [ ] Três permissões abertas no banco (aluno cria a própria assinatura, o próprio protocolo e zera o contador de teste): migração e reversão prontas em `docs/seguranca/migracao-pendente-acessos.*`, NÃO aplicadas. Aguardam autorização e a decisão sobre a cortesia de 30 dias do `/convite`.
+- [x] Backup, restauração e MFA documentados em `docs/seguranca/backup-restauracao-mfa.md`: backup diário não conferido na tela, restauração nunca testada, nenhum administrador com segunda etapa.
+- [ ] Ativar segunda etapa do administrador e testar restauração em projeto separado: aguardam autorização.
+- [x] Ficha do app: identificador `br.com.gabrielbau.app` nas duas lojas, versão 1.0.0, saúde só leitura, sem microfone, textos de permissão em português, ícone 1024 e tela de abertura escura; 5 testes. A tela de abertura e a redução de fotos exigem nova instalação do app.
+- [ ] Ficha das lojas (`store.config.json`): textos em português gravados sob a chave `en-US`; idioma e endereço público da política a definir no envio, depois de publicar o site.
+- [ ] Admin → Planos de Venda ainda lista planos antigos (R$ 49,90 a R$ 997) com chave de ativar: decidir se arquiva.
+- [ ] Publicar, enviar às lojas, textos `[CONFIRMAR]` do jurídico: fora desta fase.

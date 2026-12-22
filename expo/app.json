@@ -6,6 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
+    "backgroundColor": "#07090D",
     "scheme": "pa75d46a24cbd441681c49988ca4fb176",
     "platforms": [
       "ios",
@@ -45,6 +46,14 @@
           "photosPermission": "O Gabriel Baú usa as fotos que você escolher para o seu check-in de evolução e para registrar refeições no diário alimentar.",
           "cameraPermission": "O Gabriel Baú usa a câmera para as fotos do seu check-in de evolução e para a foto do prato no diário alimentar.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#07090D",
+          "image": "./assets/icon.png",
+          "imageWidth": 160
         }
       ]
     ],

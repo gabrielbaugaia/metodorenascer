@@ -93,7 +93,8 @@ export default function Perfil() {
       {session ? (
         <View>
           <SectionTitle>Acompanhamento</SectionTitle>
-          <LinkRow first label="Anamnese" onPress={() => router.push("/anamnese")} />
+          <LinkRow first label="Plano" detail={me.data ? (me.data.hasAccess ? "Ativo" : "Sem acesso") : undefined} onPress={() => router.push("/plano")} />
+          <LinkRow label="Anamnese" onPress={() => router.push("/anamnese")} />
           <LinkRow label="Conquistas" onPress={() => router.push("/conquistas")} />
           {me.data?.isAdmin ? <LinkRow label="Alunos" detail="Administrador" onPress={() => router.push("/alunos")} /> : null}
         </View>
