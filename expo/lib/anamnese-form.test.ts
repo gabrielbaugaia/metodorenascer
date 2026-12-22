@@ -17,3 +17,32 @@ test("reads a time of day the way it is typed", () => {
   expect(typedTime("0630")).toBe("06:30");
   expect(typedTime("25:00")).toBeNull();
 });
+
+import { anamnesePending, pendingSummary } from "./anamnese-form";
+
+const complete = {
+  birth: "21/12/1990", weightKg: 80, heightCm: 175, sex: "masculino", goal: "hipertrofia", level: "intermediario", place: "academia",
+  days: "4", meals: "4", sleep: "boa", stress: "moderado", wake: "06:00", bed: "22:00", trainingTime: "18:00", takesMedication: false, medication: "",
+};
+
+test("anamnese completa não tem pendência", () => {
+  expect(anamnesePending(complete)).toEqual([]);
+  expect(pendingSummary([])).toBeNull();
+});
+
+test("objetivo, dias por semana e refeições sem seleção ficam pendentes pelo nome", () => {
+  const pending = anamnesePending({ ...complete, goal: null, days: null, meals: null });
+  expect(pending.map((p) => p.field)).toEqual(["goal", "days", "meals"]);
+  expect(pendingSummary(pending)).toBe("Faltam responder: Objetivo, Dias por semana, Refeições por dia.");
+});
+
+test("medicamento ligado exige dizer qual; desligado não exige", () => {
+  expect(anamnesePending({ ...complete, takesMedication: true, medication: "  " }).map((p) => p.field)).toEqual(["medication"]);
+  expect(anamnesePending({ ...complete, takesMedication: true, medication: "Losartana" })).toEqual([]);
+  expect(pendingSummary(anamnesePending({ ...complete, takesMedication: true }))).toBe("Falta responder: Medicamentos.");
+});
+
+test("a pendência nunca repete a data de nascimento digitada", () => {
+  const pending = anamnesePending({ ...complete, birth: "31/02/1990" });
+  expect(JSON.stringify(pending)).not.toContain("1990");
+});

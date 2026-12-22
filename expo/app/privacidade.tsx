@@ -1,8 +1,12 @@
 import { Stack } from "expo-router";
 import { useState } from "react";
-import { Linking, Pressable, ScrollView, Text, View } from "react-native";
+import { Linking, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { stackHeader } from "@/components/choice";
+import { ScreenTitle } from "@/components/screen";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { getLinks } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
 import { space, useThemeColors } from "@/lib/theme";
@@ -68,26 +72,30 @@ export default function Privacidade() {
 
   return (
     <View className="flex-1 bg-background">
-      <Stack.Screen options={{ headerShown: true, title: "", headerBackTitle: "Perfil", headerShadowVisible: false, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.primary }} />
-      <ScrollView contentContainerStyle={{ ...readable, paddingHorizontal: space.margin, paddingTop: space.inset, paddingBottom: insets.bottom + space.group }}>
-        <Text accessibilityRole="header" className="font-display text-[34px] leading-[41px] text-foreground" style={{ letterSpacing: -0.8 }}>
-          Privacidade
-        </Text>
-        {SECTIONS.map((section) => (
-          <View key={section.title}>
-            <Text className="mb-item mt-group font-strong text-[13px] leading-[18px] text-muted-foreground">{section.title}</Text>
-            {section.lines.map((line) => (
-              <Text key={line} className="mb-stack font-body text-[17px] leading-[24px] text-foreground">
-                {line}
+      <Stack.Screen options={stackHeader("Perfil", colors)} />
+      <ScrollView contentContainerStyle={{ ...readable, paddingHorizontal: space.margin, paddingTop: space.inset, paddingBottom: insets.bottom + space.pause }}>
+        <ScreenTitle title="Privacidade" detail="O resumo do que o app usa e por quê." />
+        <View className="mt-margin gap-item">
+          {SECTIONS.map((section) => (
+            <Card key={section.title} className="p-inset">
+              <Text accessibilityRole="header" className="font-strong text-[17px] leading-[22px] text-foreground">
+                {section.title}
               </Text>
-            ))}
-          </View>
-        ))}
-        <Pressable accessibilityRole="link" onPress={openFull} className="mt-inset min-h-[44px] justify-center active:opacity-70">
-          <Text className="font-medium text-[17px] leading-[22px] text-primary">Ler a política completa</Text>
-        </Pressable>
+              {section.lines.map((line) => (
+                <Text key={line} className="mt-stack font-body text-[15px] leading-[22px] text-secondary-foreground">
+                  {line}
+                </Text>
+              ))}
+            </Card>
+          ))}
+        </View>
+        <Button variant="secondary" className="mt-margin" accessibilityRole="link" onPress={() => void openFull()}>
+          Ler a política completa
+        </Button>
         {failed ? (
-          <Text className="font-body text-[15px] leading-[20px] text-destructive">Não foi possível abrir a política agora. Confira a conexão e tente de novo.</Text>
+          <Text accessibilityLiveRegion="polite" className="mt-stack font-body text-[15px] leading-[20px] text-destructive">
+            Não foi possível abrir a política agora. Confira a conexão e tente de novo.
+          </Text>
         ) : null}
       </ScrollView>
     </View>

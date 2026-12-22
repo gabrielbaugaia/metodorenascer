@@ -26,3 +26,52 @@ export function typedTime(text: string): string | null {
   if (hour > 23 || minute > 59) return null;
   return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
 }
+
+export type AnamneseAnswers = {
+  birth: string;
+  weightKg: number | null;
+  heightCm: number | null;
+  sex: string | null;
+  goal: string | null;
+  level: string | null;
+  place: string | null;
+  days: string | null;
+  meals: string | null;
+  sleep: string | null;
+  stress: string | null;
+  wake: string;
+  bed: string;
+  trainingTime: string;
+  takesMedication: boolean;
+  medication: string;
+};
+
+export type AnamneseField = "birth" | "weight" | "height" | "sex" | "goal" | "level" | "place" | "days" | "meals" | "sleep" | "stress" | "wake" | "bed" | "trainingTime" | "medication";
+
+/** What still blocks saving, per field, in the order of the form. Empty when everything required is answered. */
+export function anamnesePending(answers: AnamneseAnswers): { field: AnamneseField; name: string; message: string }[] {
+  const pending: { field: AnamneseField; name: string; message: string }[] = [];
+  const add = (field: AnamneseField, name: string, message: string) => pending.push({ field, name, message });
+  if (!typedBirthDate(answers.birth)) add("birth", "Data de nascimento", "Informe como dia/mês/ano.");
+  if (!answers.sex) add("sex", "Sexo", "Escolha uma opção.");
+  if (answers.weightKg === null || answers.weightKg < 25 || answers.weightKg > 350) add("weight", "Peso", "Informe o peso em kg.");
+  if (answers.heightCm === null || answers.heightCm < 100 || answers.heightCm > 250) add("height", "Altura", "Informe a altura em centímetros.");
+  if (!answers.goal) add("goal", "Objetivo", "Escolha o objetivo principal.");
+  if (!answers.level) add("level", "Nível", "Escolha uma opção.");
+  if (!answers.place) add("place", "Onde você treina", "Escolha uma opção.");
+  if (!answers.days) add("days", "Dias por semana", "Escolha quantos dias.");
+  if (!typedTime(answers.trainingTime)) add("trainingTime", "Horário do treino", "Informe como 18:00.");
+  if (answers.takesMedication && !answers.medication.trim()) add("medication", "Medicamentos", "Informe quais medicamentos você usa.");
+  if (!answers.meals) add("meals", "Refeições por dia", "Escolha quantas refeições.");
+  if (!answers.sleep) add("sleep", "Qualidade do sono", "Escolha uma opção.");
+  if (!answers.stress) add("stress", "Nível de estresse", "Escolha uma opção.");
+  if (!typedTime(answers.wake)) add("wake", "Acordo às", "Informe como 06:00.");
+  if (!typedTime(answers.bed)) add("bed", "Durmo às", "Informe como 22:00.");
+  return pending;
+}
+
+/** The pending answers in one line: "Falta responder: Objetivo, Dias por semana". */
+export function pendingSummary(pending: readonly { name: string }[]): string | null {
+  if (pending.length === 0) return null;
+  return `${pending.length === 1 ? "Falta responder" : "Faltam responder"}: ${pending.map((p) => p.name).join(", ")}.`;
+}

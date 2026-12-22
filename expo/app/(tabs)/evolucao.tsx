@@ -2,20 +2,40 @@ import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { Pressable, RefreshControl, SectionList, Text, View } from "react-native";
 
-import { Notice, remoteState, RowLine, ScreenTitle, SignInNotice, useTabInsets } from "@/components/screen";
-import { GlassButton } from "@/components/ui/GlassButton";
+import { Notice, remoteState, ScreenTitle, SignInNotice, useTabInsets } from "@/components/screen";
+import { IconTile, StatusBadge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { TrendLine } from "@/components/ui/TrendLine";
 import { getEvolution, type GetEvolutionOutput } from "@/lib/api.gen";
 import { longDate, one } from "@/lib/format";
 import { tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { useSession } from "@/lib/supabase-auth";
 import { symbolProps } from "@/lib/symbols";
-import { accentDeep, space, useThemeColors } from "@/lib/theme";
+import { space, tabular, useThemeColors } from "@/lib/theme";
 import { useRemote } from "@/lib/use-remote";
+import { changeText, weightChange, weightSeries } from "@/lib/weight-trend";
 
 type Assessment = GetEvolutionOutput["assessments"][number];
 type Weight = GetEvolutionOutput["weights"][number];
-type Row = { kind: "assessment"; item: Assessment } | { kind: "weight"; item: Weight };
+type Row = { kind: "assessment"; item: Assessment } | { kind: "weight"; item: Weight; previous: Weight | undefined };
+
+const shortDate = (iso: string) => longDate(iso).replace(/ de \d{4}$/, "");
+
+function Figure({ label, value, unit }: { label: string; value: string; unit: string }) {
+  return (
+    <View className="flex-1">
+      <Text className="font-medium text-[13px] leading-[18px] text-muted-foreground">{label}</Text>
+      <View className="flex-row items-baseline">
+        <Text className="font-strong text-[17px] leading-[22px] text-foreground" style={tabular}>
+          {value}
+        </Text>
+        <Text className="ml-inline font-body text-[13px] leading-[18px] text-muted-foreground">{unit}</Text>
+      </View>
+    </View>
+  );
+}
 
 export default function Evolucao() {
   const tabInsets = useTabInsets();
@@ -27,14 +47,17 @@ export default function Evolucao() {
   const data = evolution.data;
   const pending = session ? remoteState(evolution, "Sua evolução") : undefined;
   const empty = data && data.weights.length === 0 && data.assessments.length === 0 && data.currentWeightKg === null;
-  const first = data?.weights[data.weights.length - 1];
-  const change = data && data.currentWeightKg !== null && first && data.weights.length > 1 ? data.currentWeightKg - first.weightKg : null;
+  const series = data ? weightSeries(data.weights) : [];
+  const change = weightChange(series);
+  const firstPoint = series[0];
+  const lastPoint = series[series.length - 1];
+  const newCheckin = () => router.push({ pathname: "/checkin", params: data && data.currentWeightKg !== null ? { peso: one(data.currentWeightKg) } : {} });
 
   const sections: { title: string; data: Row[] }[] =
     session && data
       ? [
+          { title: "Check-ins", data: data.weights.map((item, i) => ({ kind: "weight" as const, item, previous: data.weights[i + 1] })) },
           { title: "Avaliações físicas", data: data.assessments.map((item) => ({ kind: "assessment" as const, item })) },
-          { title: "Peso nos check-ins", data: data.weights.map((item) => ({ kind: "weight" as const, item })) },
         ].filter((section) => section.data.length > 0)
       : [];
 
@@ -46,31 +69,41 @@ export default function Evolucao() {
       ) : pending ? (
         pending
       ) : empty ? (
-        <Notice title="Sua evolução começa aqui" body="O peso dos seus check-ins e as avaliações físicas publicadas pela Equipe GB aparecem nesta tela." />
-      ) : data && data.currentWeightKg !== null ? (
+        <Notice title="Sua evolução começa no primeiro check-in" body="Peso e fotos de hoje viram o ponto de partida." action={{ label: "Fazer check-in", onPress: newCheckin }} />
+      ) : data ? (
         <View>
-          <View className="mt-group flex-row items-baseline" accessible accessibilityLabel={`Peso atual ${one(data.currentWeightKg)} quilos`}>
-            <Text className="font-strong text-[44px] leading-[52px] text-foreground" style={{ fontVariant: ["tabular-nums"], letterSpacing: -1 }}>
-              {one(data.currentWeightKg)}
-            </Text>
-            <Text className="ml-stack font-body text-[17px] leading-[22px] text-muted-foreground">kg</Text>
-          </View>
-          {change !== null && first ? (
-            <Text className="font-body text-[15px] leading-[20px] text-muted-foreground">
-              {Math.abs(change) < 0.05 ? "Mesmo peso" : `${change > 0 ? "+" : "−"}${one(Math.abs(change))} kg`} desde {longDate(first.date)}
-            </Text>
+          {data.currentWeightKg !== null ? (
+            <Card className="mt-margin p-inset">
+              <View className="flex-row items-end justify-between">
+                <View accessible accessibilityLabel={`Peso atual ${one(data.currentWeightKg)} quilos`}>
+                  <Text className="font-medium text-[13px] leading-[18px] text-muted-foreground">Peso atual</Text>
+                  <View className="flex-row items-baseline">
+                    <Text className="font-strong text-[34px] leading-[40px] text-foreground" style={{ ...tabular, letterSpacing: -0.6 }}>
+                      {one(data.currentWeightKg)}
+                    </Text>
+                    <Text className="ml-stack font-body text-[17px] leading-[22px] text-muted-foreground">kg</Text>
+                  </View>
+                </View>
+                {change ? <StatusBadge state="neutral" label={changeText(change.deltaKg)} /> : null}
+              </View>
+              {series.length > 1 && firstPoint && lastPoint ? (
+                <View className="mt-item">
+                  <TrendLine series={series} label={`Peso em ${series.length} check-ins, de ${one(firstPoint.weightKg)} a ${one(lastPoint.weightKg)} quilos`} />
+                  <View className="flex-row justify-between">
+                    <Text className="font-body text-[13px] leading-[18px] text-muted-foreground">{shortDate(firstPoint.date)}</Text>
+                    <Text className="font-body text-[13px] leading-[18px] text-muted-foreground">{shortDate(lastPoint.date)}</Text>
+                  </View>
+                </View>
+              ) : (
+                <Text className="mt-item font-body text-[15px] leading-[20px] text-muted-foreground">A tendência aparece a partir do segundo check-in.</Text>
+              )}
+            </Card>
           ) : null}
-        </View>
-      ) : undefined}
-      {session && data && evolution.status === "ready" ? (
-        <View className="mt-group">
-          <GlassButton
-            label="Novo check-in com fotos"
-            prominent
-            fullWidth
-            tint={accentDeep}
-            onPress={() => router.push({ pathname: "/checkin", params: data.currentWeightKg !== null ? { peso: one(data.currentWeightKg) } : {} })}
-          />
+          {evolution.status === "ready" ? (
+            <Button size="large" className="mt-item" icon="camera.fill" android="photo_camera" onPress={newCheckin}>
+              Novo check-in
+            </Button>
+          ) : null}
         </View>
       ) : undefined}
     </View>
@@ -83,60 +116,73 @@ export default function Evolucao() {
       keyExtractor={(row) => `${row.kind}-${row.item.id}`}
       ListHeaderComponent={header}
       stickySectionHeadersEnabled={false}
+      ItemSeparatorComponent={() => <View className="h-stack" />}
       refreshControl={session ? <RefreshControl refreshing={false} onRefresh={evolution.reload} tintColor={colors.primary} /> : undefined}
       contentContainerStyle={{ ...readable, ...tabInsets, paddingHorizontal: space.margin }}
       renderSectionHeader={({ section }) => (
-        <Text className="mb-item mt-group font-strong text-[13px] leading-[18px] text-muted-foreground">{section.title}</Text>
+        <Text accessibilityRole="header" className="mb-item mt-group font-strong text-[17px] leading-[22px] text-foreground">
+          {section.title}
+        </Text>
       )}
-      renderItem={({ item: row, index }) =>
-        row.kind === "assessment" ? (
+      renderItem={({ item: row }) => {
+        if (row.kind === "assessment") {
+          const { item } = row;
+          return (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Avaliação física de ${longDate(item.date)}`}
+              onPress={() => {
+                tick();
+                router.push({ pathname: "/avaliacao/[id]", params: { id: item.id } });
+              }}
+              className="active:opacity-80"
+            >
+              <Card className="p-inset">
+                <View className="flex-row items-center gap-item">
+                  <IconTile sf="ruler" android="straighten" />
+                  <Text className="flex-1 font-medium text-[17px] leading-[22px] text-foreground">{longDate(item.date)}</Text>
+                  <SymbolView {...symbolProps("chevron.right")} size={14} tintColor={colors.mutedForeground} />
+                </View>
+                {item.bodyFatPct !== null || item.weightKg !== null || item.leanMassKg !== null ? (
+                  <View className="mt-item flex-row gap-item">
+                    {item.bodyFatPct !== null ? <Figure label="Gordura" value={one(item.bodyFatPct)} unit="%" /> : null}
+                    {item.weightKg !== null ? <Figure label="Peso" value={one(item.weightKg)} unit="kg" /> : null}
+                    {item.leanMassKg !== null ? <Figure label="Massa magra" value={one(item.leanMassKg)} unit="kg" /> : null}
+                  </View>
+                ) : null}
+              </Card>
+            </Pressable>
+          );
+        }
+        const { item, previous } = row;
+        const delta = previous ? Math.round((item.weightKg - previous.weightKg) * 10) / 10 : null;
+        return (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Avaliação de ${longDate(row.item.date)}`}
+            accessibilityLabel={`Check-in de ${longDate(item.date)}, ${one(item.weightKg)} quilos`}
             onPress={() => {
               tick();
-              router.push({ pathname: "/avaliacao/[id]", params: { id: row.item.id } });
+              router.push({ pathname: "/analise/[id]", params: { id: item.id } });
             }}
-            className="min-h-[64px] flex-row items-center active:opacity-70"
+            className="active:opacity-80"
           >
-            {index > 0 ? <RowLine /> : null}
-            <View className="flex-1">
-              <Text className="font-medium text-[17px] leading-[22px] text-foreground">{longDate(row.item.date)}</Text>
-              {row.item.weightKg !== null ? (
-                <Text className="font-body text-[15px] leading-[20px] text-muted-foreground">{one(row.item.weightKg)} kg</Text>
-              ) : null}
-            </View>
-            {row.item.bodyFatPct !== null ? (
-              <View className="mr-stack flex-row items-baseline">
-                <Text className="font-strong text-[22px] leading-[28px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
-                  {one(row.item.bodyFatPct)}
-                </Text>
-                <Text className="ml-inline font-body text-[13px] leading-[18px] text-muted-foreground">% gordura</Text>
+            <Card className="min-h-[68px] flex-row items-center gap-item px-inset py-item">
+              <IconTile sf="camera.fill" android="photo_camera" />
+              <View className="flex-1">
+                <Text className="font-medium text-[17px] leading-[22px] text-foreground">{longDate(item.date)}</Text>
+                <Text className="font-body text-[15px] leading-[20px] text-muted-foreground">{delta === null ? "Ponto de partida" : `${changeText(delta)} desde o anterior`}</Text>
               </View>
-            ) : null}
-            <SymbolView {...symbolProps("chevron.right")} size={15} tintColor={colors.mutedForeground} />
+              <View className="flex-row items-baseline">
+                <Text className="font-strong text-[20px] leading-[26px] text-foreground" style={tabular}>
+                  {one(item.weightKg)}
+                </Text>
+                <Text className="ml-inline font-body text-[13px] leading-[18px] text-muted-foreground">kg</Text>
+              </View>
+              <SymbolView {...symbolProps("chevron.right")} size={14} tintColor={colors.mutedForeground} />
+            </Card>
           </Pressable>
-        ) : (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Check-in de ${longDate(row.item.date)}`}
-            onPress={() => {
-              tick();
-              router.push({ pathname: "/analise/[id]", params: { id: row.item.id } });
-            }}
-            className="min-h-[52px] flex-row items-center active:opacity-70"
-          >
-            {index > 0 ? <RowLine /> : null}
-            <Text className="flex-1 font-body text-[17px] leading-[22px] text-foreground">{longDate(row.item.date)}</Text>
-            <View className="flex-row items-baseline">
-              <Text className="font-strong text-[22px] leading-[28px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
-                {one(row.item.weightKg)}
-              </Text>
-              <Text className="ml-inline font-body text-[13px] leading-[18px] text-muted-foreground">kg</Text>
-            </View>
-          </Pressable>
-        )
-      }
+        );
+      }}
     />
   );
 }

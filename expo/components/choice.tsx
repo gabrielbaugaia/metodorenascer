@@ -2,8 +2,8 @@ import { Text, View } from "react-native";
 
 import { Chip } from "@/components/ui/Chip";
 
-/** One answer out of a few, as a wrapping row of chips. */
-export function Choice<T extends string>({ label, options, value, onChange }: { label: string; options: readonly { value: T; label: string }[]; value: T | null; onChange: (value: T) => void }) {
+/** One answer out of a few, as a wrapping row of chips. `problem` says what is missing, under the chips. */
+export function Choice<T extends string>({ label, options, value, onChange, problem }: { label: string; options: readonly { value: T; label: string }[]; value: T | null; onChange: (value: T) => void; problem?: string | null }) {
   return (
     <View className="mt-inset">
       <Text className="mb-stack font-medium text-[15px] leading-[20px] text-foreground">{label}</Text>
@@ -12,6 +12,7 @@ export function Choice<T extends string>({ label, options, value, onChange }: { 
           <Chip key={option.value} label={option.label} selected={option.value === value} onPress={() => onChange(option.value)} />
         ))}
       </View>
+      {problem ? <Text className="mt-stack font-body text-[13px] leading-[18px] text-destructive">{problem}</Text> : null}
     </View>
   );
 }

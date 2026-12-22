@@ -7,9 +7,9 @@ import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
 /** Detail that waits a tap away: a labelled row that opens what it names. */
-export function Collapsible({ label, children }: { label: string; children: ReactNode }) {
+export function Collapsible({ label, children, defaultOpen = false }: { label: string; children: ReactNode; defaultOpen?: boolean }) {
   const colors = useThemeColors();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   return (
     <View>
       <Pressable

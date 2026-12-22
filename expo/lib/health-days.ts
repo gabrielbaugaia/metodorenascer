@@ -14,7 +14,7 @@ export type DaySummary = {
 
 export type Workout = { id: string; start: string; end: string; kind: string; kcal: number | null };
 
-export type HealthSource = "apple" | "health-connect" | "exemplo";
+export type HealthSource = "apple" | "health-connect";
 
 export type HealthSnapshot = { days: DaySummary[]; workouts: Workout[]; source: HealthSource; readAt: string };
 

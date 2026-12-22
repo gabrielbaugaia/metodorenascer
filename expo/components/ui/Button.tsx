@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 interface ButtonProps extends Omit<PressableProps, "children"> {
   /** default: the screen's one main action. secondary: a quiet filled action. tinted: an action inside a card. */
-  variant?: "default" | "secondary" | "tinted" | "ghost";
+  variant?: "default" | "secondary" | "tinted" | "ghost" | "destructive";
   size?: "large" | "regular";
   /** Shows a spinner and stops presses while the action runs. */
   loading?: boolean;
@@ -28,6 +28,7 @@ const variantStyles = {
   secondary: "border-hairline border-foreground/15 bg-secondary active:bg-foreground/15",
   tinted: "border-hairline border-primary/40 bg-primary/15 active:bg-primary/25",
   ghost: "active:bg-secondary",
+  destructive: "bg-destructive active:bg-destructive/80",
 };
 
 const labelStyles = {
@@ -35,11 +36,12 @@ const labelStyles = {
   secondary: "text-foreground",
   tinted: "text-primary",
   ghost: "text-foreground",
+  destructive: "text-destructive-foreground",
 };
 
 export function Button({ variant = "default", size = "regular", loading, icon, android, disabled, children, className, ...props }: ButtonProps) {
   const colors = useThemeColors();
-  const ink = variant === "default" ? colors.background : variant === "tinted" ? colors.primary : colors.foreground;
+  const ink = variant === "default" ? colors.background : variant === "destructive" ? colors.destructiveForeground : variant === "tinted" ? colors.primary : colors.foreground;
   const off = disabled || loading;
   return (
     <Pressable

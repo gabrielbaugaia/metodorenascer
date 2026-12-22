@@ -1,11 +1,14 @@
 import { Image } from "expo-image";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { RowLine, ScreenTitle, SectionTitle } from "@/components/screen";
-import { GlassButton } from "@/components/ui/GlassButton";
+import { stackHeader } from "@/components/choice";
+import { ScreenTitle, SectionTitle } from "@/components/screen";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, createCheckin, type CreateCheckinInput, uploadCheckinPhoto } from "@/lib/api.gen";
@@ -13,15 +16,16 @@ import { success, tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
 import { typedNumber } from "@/lib/number-input";
+import { cameraNeedsPrimer, type PickedPhoto, photoPickerAvailable, pickPhoto, PHOTO_PROBLEM } from "@/lib/photo-picker";
 import { checkinSendProblem } from "@/lib/problem-text";
-import { type PickedPhoto, photoPickerAvailable, pickPhoto, PHOTO_PROBLEM } from "@/lib/photo-picker";
-import { accentDeep, space, useThemeColors } from "@/lib/theme";
+import { symbolProps } from "@/lib/symbols";
+import { space, tabular, useThemeColors } from "@/lib/theme";
 
 type View3 = keyof CreateCheckinInput["photos"];
 const VIEWS: { key: View3; label: string; hint: string }[] = [
-  { key: "frente", label: "Frente", hint: "De pé, braços soltos ao lado do corpo" },
-  { key: "lado", label: "Lado", hint: "De perfil, olhando para a frente" },
-  { key: "costas", label: "Costas", hint: "De costas, mesma distância das outras" },
+  { key: "frente", label: "Frente", hint: "De pé, braços soltos ao lado do corpo." },
+  { key: "lado", label: "Lado", hint: "De perfil, olhando para a frente." },
+  { key: "costas", label: "Costas", hint: "De costas, na mesma distância das outras." },
 ];
 
 export default function Checkin() {
@@ -33,21 +37,33 @@ export default function Checkin() {
   const [weight, setWeight] = useState(peso ?? "");
   const [note, setNote] = useState("");
   const [photos, setPhotos] = useState<Partial<Record<View3, PickedPhoto>>>({});
+  const [active, setActive] = useState<View3>("frente");
+  // Shown once before the system asks about the camera.
+  const [primer, setPrimer] = useState(false);
   const [progress, setProgress] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const current = VIEWS.find((view) => view.key === active) ?? VIEWS[0]!;
+  const chosen = VIEWS.filter((view) => photos[view.key]);
 
-  const pick = async (view: View3, from: "camera" | "library") => {
+  const pick = async (from: "camera" | "library", explained = false) => {
     tick();
     setProblem(null);
+    if (from === "camera" && !explained && (await cameraNeedsPrimer())) return setPrimer(true);
+    setPrimer(false);
+    const view = active;
     const result = await pickPhoto(from).catch(() => ({ kind: "unavailable" as const }));
-    if (result.kind === "picked") setPhotos((current) => ({ ...current, [view]: result.photo }));
-    if (result.kind === "denied" || result.kind === "unavailable" || result.kind === "too-large") setProblem(PHOTO_PROBLEM[result.kind]);
+    // A cancelled or refused pick changes nothing: weight, note and the photos already chosen stay.
+    if (result.kind === "denied" || result.kind === "unavailable" || result.kind === "too-large") return setProblem(PHOTO_PROBLEM[result.kind]);
+    if (result.kind !== "picked") return;
+    const next = { ...photos, [view]: result.photo };
+    setPhotos(next);
+    const empty = VIEWS.find((v) => !next[v.key]);
+    if (empty) setActive(empty.key);
   };
 
   const send = async () => {
     if (progress) return;
     const weightKg = typedNumber(weight);
-    const chosen = VIEWS.filter((view) => photos[view.key]);
     if (weightKg === null || weightKg < 25 || weightKg > 350) return setProblem("Informe o seu peso de hoje, em kg.");
     if (chosen.length === 0) return setProblem("Adicione pelo menos uma foto.");
     setProblem(null);
@@ -61,7 +77,7 @@ export default function Checkin() {
       setProgress("Registrando o check-in");
       const created = await createCheckin({ weightKg, photos: paths, ...(note.trim() ? { note: note.trim() } : {}) });
       success();
-      toast.show({ message: "Check-in enviado para a Equipe GB" });
+      toast.show({ message: "Check-in registrado" });
       // The check-in opens next, where the photos can be compared.
       router.replace({ pathname: "/analise/[id]", params: { id: created.id } });
     } catch (error) {
@@ -73,51 +89,106 @@ export default function Checkin() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"} className="bg-background">
-      <Stack.Screen options={{ headerShown: true, title: "", headerBackTitle: "Evolução", headerShadowVisible: false, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.primary }} />
+      <Stack.Screen options={stackHeader("Evolução", colors)} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ ...readable, paddingHorizontal: space.margin, paddingTop: space.inset, paddingBottom: insets.bottom + space.pause }}>
-        <ScreenTitle title="Check-in" detail="Peso de hoje e fotos de frente, lado e costas" />
+        <ScreenTitle title="Check-in" />
 
-        <SectionTitle>Peso de hoje (kg)</SectionTitle>
-        <Input accessibilityLabel="Peso de hoje em quilos" value={weight} onChangeText={setWeight} keyboardType="decimal-pad" placeholder="82,5" placeholderTextColor={colors.mutedForeground} className="font-body text-[17px]" />
+        <Card className="mt-margin items-center px-inset py-margin">
+          <Text className="font-medium text-[13px] leading-[18px] text-muted-foreground">Peso de hoje</Text>
+          <View className="mt-inline flex-row items-baseline justify-center">
+            <TextInput
+              accessibilityLabel="Peso de hoje em quilos"
+              value={weight}
+              onChangeText={setWeight}
+              keyboardType="decimal-pad"
+              placeholder="0,0"
+              placeholderTextColor={colors.mutedForeground}
+              maxLength={6}
+              className="min-h-[56px] min-w-[120px] text-center font-strong text-[40px] text-foreground"
+              style={tabular}
+            />
+            <Text className="font-body text-[17px] leading-[22px] text-muted-foreground">kg</Text>
+          </View>
+        </Card>
 
-        <SectionTitle>Fotos</SectionTitle>
-        {VIEWS.map((view, i) => {
-          const photo = photos[view.key];
-          return (
-            <View key={view.key} className="min-h-[96px] flex-row items-center py-item">
-              {i > 0 ? <RowLine /> : null}
-              {photo ? (
-                <Image source={{ uri: photo.uri }} accessibilityLabel={`Foto de ${view.label.toLowerCase()} escolhida`} contentFit="cover" style={{ width: 60, height: 80, borderRadius: 8 }} />
-              ) : (
-                <View className="h-[80px] w-[60px] rounded-[8px] bg-muted" />
-              )}
-              <View className="ml-item flex-1">
-                <Text className="font-medium text-[17px] leading-[22px] text-foreground">{view.label}</Text>
-                <Text className="font-body text-[13px] leading-[18px] text-muted-foreground">{view.hint}</Text>
-                <View className="mt-inline flex-row">
-                  <Pressable accessibilityRole="button" accessibilityLabel={`Tirar foto de ${view.label.toLowerCase()}`} disabled={!photoPickerAvailable} onPress={() => pick(view.key, "camera")} className="mr-inset min-h-[44px] justify-center active:opacity-70">
-                    <Text className="font-medium text-[15px] leading-[20px] text-primary">Câmera</Text>
-                  </Pressable>
-                  <Pressable accessibilityRole="button" accessibilityLabel={`Escolher foto de ${view.label.toLowerCase()} da galeria`} disabled={!photoPickerAvailable} onPress={() => pick(view.key, "library")} className="min-h-[44px] justify-center active:opacity-70">
-                    <Text className="font-medium text-[15px] leading-[20px] text-primary">Galeria</Text>
-                  </Pressable>
-                </View>
-              </View>
-            </View>
-          );
-        })}
-        {photoPickerAvailable ? null : (
-          <Text className="mt-stack font-body text-[15px] leading-[20px] text-muted-foreground">A câmera e a galeria chegam na próxima atualização do app instalado.</Text>
-        )}
-
-        <SectionTitle>Observação (opcional)</SectionTitle>
-        <Input accessibilityLabel="Observação" value={note} onChangeText={setNote} multiline maxLength={1000} placeholder="Como foi a semana" placeholderTextColor={colors.mutedForeground} className="min-h-[88px] font-body text-[17px]" style={{ textAlignVertical: "top" }} />
-
-        {problem ? <Text className="mt-item font-body text-[15px] leading-[20px] text-destructive">{problem}</Text> : null}
-        <View className="mt-group">
-          <GlassButton label={progress ?? "Enviar check-in"} prominent fullWidth tint={accentDeep} onPress={send} />
+        <View className="mb-item mt-group flex-row items-baseline justify-between">
+          <Text accessibilityRole="header" className="font-strong text-[17px] leading-[22px] text-foreground">
+            Fotos
+          </Text>
+          <Text className="font-medium text-[15px] leading-[20px] text-muted-foreground">
+            {chosen.length} de {VIEWS.length}
+          </Text>
         </View>
-        <Text className="mt-item font-body text-[13px] leading-[18px] text-muted-foreground">As fotos ficam guardadas na sua área privada e são vistas apenas por você e pela Equipe GB.</Text>
+        <View accessibilityRole="radiogroup" accessibilityLabel="Qual foto adicionar" className="flex-row gap-stack">
+          {VIEWS.map((view) => {
+            const photo = photos[view.key];
+            const selected = view.key === active;
+            return (
+              <Pressable
+                key={view.key}
+                accessibilityRole="radio"
+                accessibilityState={{ selected }}
+                aria-checked={selected}
+                accessibilityLabel={`${view.label}, ${photo ? "foto escolhida" : "sem foto"}`}
+                onPress={() => {
+                  tick();
+                  setActive(view.key);
+                }}
+                className="flex-1 active:opacity-80"
+              >
+                <View className={selected ? "overflow-hidden rounded-card border-[2px] border-foreground bg-card" : "overflow-hidden rounded-card border-[2px] border-foreground/10 bg-card"} style={{ aspectRatio: 3 / 4 }}>
+                  {photo ? (
+                    <Image source={{ uri: photo.uri }} contentFit="cover" style={{ flex: 1 }} />
+                  ) : (
+                    <View className="flex-1 items-center justify-center">
+                      <SymbolView {...symbolProps("figure.stand", { android: "accessibility_new" })} size={44} tintColor={colors.border} />
+                    </View>
+                  )}
+                  {photo ? (
+                    <View className="absolute right-[6px] top-[6px] h-[24px] w-[24px] items-center justify-center rounded-full bg-sage">
+                      <SymbolView {...symbolProps("checkmark")} size={13} tintColor={colors.sageForeground} />
+                    </View>
+                  ) : null}
+                </View>
+                <Text className={selected ? "mt-inline text-center font-strong text-[15px] leading-[20px] text-foreground" : "mt-inline text-center font-medium text-[15px] leading-[20px] text-muted-foreground"}>{view.label}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <Text className="mt-item font-body text-[15px] leading-[20px] text-muted-foreground">{current.hint}</Text>
+        <View className="mt-item flex-row gap-stack">
+          <Button variant="secondary" className="flex-1" icon="camera.fill" android="photo_camera" disabled={!photoPickerAvailable} accessibilityLabel={`Tirar foto de ${current.label.toLowerCase()}`} onPress={() => void pick("camera")}>
+            Câmera
+          </Button>
+          <Button variant="secondary" className="flex-1" icon="photo" android="image" disabled={!photoPickerAvailable} accessibilityLabel={`Escolher foto de ${current.label.toLowerCase()} da galeria`} onPress={() => void pick("library")}>
+            Galeria
+          </Button>
+        </View>
+        {photoPickerAvailable ? null : <Text className="mt-stack font-body text-[13px] leading-[18px] text-muted-foreground">A câmera e a galeria chegam na próxima atualização do app instalado.</Text>}
+        {primer ? (
+          <View className="mt-item rounded-control border-hairline border-primary/40 bg-primary/15 p-inset">
+            <Text className="font-body text-[15px] leading-[21px] text-foreground">A câmera é usada só para as fotos do check-in, vistas por você e pela Equipe GB.</Text>
+            <Button className="mt-item" onPress={() => void pick("camera", true)}>
+              Continuar
+            </Button>
+          </View>
+        ) : null}
+
+        <SectionTitle>Observação</SectionTitle>
+        <Input accessibilityLabel="Observação, opcional" value={note} onChangeText={setNote} multiline maxLength={1000} placeholder="Como foi a semana (opcional)" placeholderTextColor={colors.mutedForeground} className="min-h-[72px]" style={{ textAlignVertical: "top" }} />
+
+        {problem ? (
+          <Text accessibilityLiveRegion="polite" className="mt-item font-body text-[15px] leading-[20px] text-destructive">
+            {problem}
+          </Text>
+        ) : null}
+        <Button size="large" className="mt-group" loading={progress !== null} onPress={() => void send()}>
+          {progress ?? "Enviar check-in"}
+        </Button>
+        <View className="mt-item flex-row items-center gap-stack">
+          <SymbolView {...symbolProps("lock.fill", { android: "lock" })} size={13} tintColor={colors.mutedForeground} />
+          <Text className="flex-1 font-body text-[13px] leading-[18px] text-muted-foreground">Fotos privadas: só você e a Equipe GB veem.</Text>
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );

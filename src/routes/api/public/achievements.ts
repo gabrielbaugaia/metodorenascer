@@ -3,7 +3,11 @@ import { z } from "zod/v4";
 
 import { apiGet, apiHandlers } from "@/lib/api-route";
 import { loadPhoneAccess, saoPauloDay } from "@/lib/phone/access.server";
-import { achievementProgress } from "@/lib/phone/extras";
+import {
+  achievementProgress,
+  restDaysAllowed,
+  trainingStreaks,
+} from "@/lib/phone/extras";
 import { isStrengthCompletion } from "@/lib/phone/protocol";
 
 export const Route = createFileRoute("/api/public/achievements")({
@@ -51,12 +55,12 @@ export const Route = createFileRoute("/api/public/achievements")({
                 .order("id"),
               supabase
                 .from("user_streaks")
-                .select("current_streak, longest_streak, last_activity_date")
+                .select("longest_streak")
                 .eq("user_id", userId)
                 .maybeSingle(),
               supabase
                 .from("workout_completions")
-                .select("workout_name")
+                .select("workout_name, workout_date")
                 .eq("user_id", userId)
                 .order("workout_date", { ascending: false })
                 .order("id", { ascending: false })
@@ -67,19 +71,18 @@ export const Route = createFileRoute("/api/public/achievements")({
                 .eq("user_id", userId),
               supabase
                 .from("profiles")
-                .select("created_at")
+                .select("created_at, dias_disponiveis")
                 .eq("id", userId)
                 .maybeSingle(),
             ]);
           for (const result of [types, streak, workouts, checkins, profile])
             if (result.error) throw result.error;
-          const today = saoPauloDay();
-          const yesterday = new Date(`${today}T12:00:00Z`);
-          yesterday.setUTCDate(yesterday.getUTCDate() - 1);
-          const last = streak.data?.last_activity_date ?? null;
-          // A streak whose last day is before yesterday is already broken.
-          const alive =
-            last !== null && last >= yesterday.toISOString().slice(0, 10);
+          // The sequence counts training days and is not broken by the rest the plan itself leaves in the week.
+          const streaks = trainingStreaks(
+            (workouts.data ?? []).map((row) => row.workout_date),
+            saoPauloDay(),
+            restDaysAllowed(profile.data?.dias_disponiveis),
+          );
           const strength = (workouts.data ?? []).filter((row) =>
             isStrengthCompletion(row.workout_name),
           ).length;
@@ -89,7 +92,11 @@ export const Route = createFileRoute("/api/public/achievements")({
           const facts = {
             workouts: strength,
             checkins: checkins.count ?? 0,
-            longestStreak: streak.data?.longest_streak ?? 0,
+            // A sequence already recorded under the older rule is never taken back.
+            longestStreak: Math.max(
+              streak.data?.longest_streak ?? 0,
+              streaks.longest,
+            ),
             daysInProgram: Math.max(
               0,
               Math.floor((Date.now() - started) / 86_400_000),
@@ -97,7 +104,7 @@ export const Route = createFileRoute("/api/public/achievements")({
           };
           return {
             hasAccess: true,
-            currentStreak: alive ? (streak.data?.current_streak ?? 0) : 0,
+            currentStreak: streaks.current,
             longestStreak: facts.longestStreak,
             workouts: facts.workouts,
             checkins: facts.checkins,

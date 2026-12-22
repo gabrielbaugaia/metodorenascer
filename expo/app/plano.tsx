@@ -1,18 +1,22 @@
 import Constants from "expo-constants";
 import { Stack } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { useEffect, useMemo, useState } from "react";
-import { Linking, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Linking, Platform, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { stackHeader } from "@/components/choice";
-import { remoteState, RowLine, ScreenTitle, SectionTitle } from "@/components/screen";
-import { GlassButton } from "@/components/ui/GlassButton";
+import { remoteState, ScreenTitle, SectionTitle } from "@/components/screen";
+import { StatusBadge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Card, FeatureCard } from "@/components/ui/Card";
 import { getSubscription, validateStorePurchase } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
 import { getStore, type StoreProduct } from "@/lib/store/adapter";
 import { buy, manageUrl, planCards, restore, type Validate } from "@/lib/store/paywall";
-import { outcomeText, planText, type PaywallOutcome } from "@/lib/store/plan-text";
-import { accentDeep, space, useThemeColors } from "@/lib/theme";
+import { offerMode, outcomeText, planText, type PaywallOutcome } from "@/lib/store/plan-text";
+import { symbolProps } from "@/lib/symbols";
+import { space, useThemeColors } from "@/lib/theme";
 import { useRemote } from "@/lib/use-remote";
 
 const SUPPORT_EMAIL = "suporte@gabrielbau.com.br";
@@ -45,9 +49,9 @@ export default function Plano() {
     };
   }, [store, availability.kind, productIds]);
 
-  const unavailableReason = availability.kind === "unavailable" ? availability.reason : "A compra pela loja ainda não está disponível.";
   const cards = data ? planCards(data.plans, data.purchasesReady, availability, products) : [];
-  const anyCanBuy = cards.some((card) => card.canBuy);
+  // Without a working store purchase the screen does not sell: no price, no button, no "restore".
+  const mode = offerMode(cards);
   const text = data ? planText(data) : null;
 
   // The server asks Apple or Google before answering; anything but a confirmed purchase is a refusal.
@@ -98,69 +102,71 @@ export default function Plano() {
           pending
         ) : data && text ? (
           <View>
-            <View className="mt-group">
-              <Text className={data.status === "active" ? "font-display text-[28px] leading-[34px] text-primary" : "font-display text-[28px] leading-[34px] text-foreground"}>{text.headline}</Text>
-              {text.origin ? <Text className="mt-stack font-body text-[17px] leading-[22px] text-foreground">{text.origin}</Text> : null}
+            <FeatureCard className="mt-margin">
+              <View className="flex-row items-start justify-between gap-item">
+                <Text className="flex-1 font-strong text-[22px] leading-[28px] text-foreground">{text.headline}</Text>
+                <StatusBadge state={text.state === "active" ? "done" : "pending"} label={text.stateLabel} />
+              </View>
+              {text.origin ? <Text className="mt-stack font-body text-[15px] leading-[20px] text-secondary-foreground">{text.origin}</Text> : null}
               {text.period ? <Text className="mt-inline font-body text-[15px] leading-[20px] text-muted-foreground">{text.period}</Text> : null}
-              {data.status === "expired" ? (
-                <Text className="mt-stack font-body text-[15px] leading-[21px] text-muted-foreground">O conteúdo do acompanhamento volta a aparecer quando um plano estiver ativo nesta conta.</Text>
+              {text.state !== "active" ? (
+                <Text className="mt-stack font-body text-[15px] leading-[21px] text-muted-foreground">Treino, dieta e evolução voltam a aparecer com um plano ativo nesta conta.</Text>
               ) : null}
-            </View>
-
-            {text.manage === "store" && storeUrl ? (
-              <View className="mt-group">
-                <GlassButton label="Gerenciar assinatura" fullWidth onPress={() => void open(storeUrl)} />
-                <Text className="mt-stack font-body text-[13px] leading-[18px] text-muted-foreground">Troca de plano e cancelamento são feitos na sua conta da loja.</Text>
-              </View>
-            ) : null}
-            {text.manage === "email" ? (
-              <View className="mt-group">
-                <GlassButton label="Escrever para o suporte" fullWidth onPress={() => void open(`mailto:${SUPPORT_EMAIL}`)} />
-                <Text className="mt-stack font-body text-[13px] leading-[18px] text-muted-foreground">
-                  Este plano foi contratado fora do app. Cancelamento e troca são pedidos por {SUPPORT_EMAIL}.
-                </Text>
-              </View>
-            ) : null}
-            {linkFailed ? (
-              <Text className="mt-stack font-body text-[15px] leading-[20px] text-destructive">Não foi possível abrir agora. Escreva para {SUPPORT_EMAIL}.</Text>
-            ) : null}
-
-            <SectionTitle>Planos</SectionTitle>
-            {anyCanBuy ? null : (
-              <Text className="mb-item font-body text-[15px] leading-[21px] text-muted-foreground">
-                {availability.kind === "unavailable" ? unavailableReason : "Os planos ainda não estão disponíveis na loja para compra pelo app."}
-              </Text>
-            )}
-            {cards.map((card, index) => (
-              <View key={card.slug} className="py-inset">
-                {index > 0 ? <RowLine /> : null}
-                <View className="flex-row items-baseline">
-                  <Text className="flex-1 font-display text-[22px] leading-[28px] text-foreground">{card.name}</Text>
-                  <Text className={card.priceLabel ? "ml-item font-medium text-[17px] leading-[22px] text-primary" : "ml-item font-body text-[15px] leading-[20px] text-muted-foreground"}>
-                    {card.priceLabel ?? "Indisponível na loja"}
-                  </Text>
+              {text.manage === "store" && storeUrl ? (
+                <View>
+                  <Button variant="secondary" className="mt-inset" onPress={() => void open(storeUrl)}>
+                    Gerenciar assinatura
+                  </Button>
+                  <Text className="mt-stack font-body text-[13px] leading-[18px] text-muted-foreground">Troca e cancelamento são feitos na sua conta da loja.</Text>
                 </View>
-                {card.intro ? <Text className="mt-inline font-body text-[15px] leading-[21px] text-muted-foreground">{card.intro}</Text> : null}
-                <View className="mt-stack">
-                  {card.features.map((feature) => (
-                    <Text key={feature} className="mt-inline font-body text-[15px] leading-[21px] text-foreground">
-                      {feature}
-                    </Text>
+              ) : null}
+              {text.manage === "email" ? (
+                <View>
+                  <Button variant="secondary" className="mt-inset" icon="envelope.fill" android="mail" onPress={() => void open(`mailto:${SUPPORT_EMAIL}`)}>
+                    Escrever para o suporte
+                  </Button>
+                  <Text className="mt-stack font-body text-[13px] leading-[18px] text-muted-foreground">Plano contratado fora do app: troca e cancelamento por e-mail.</Text>
+                </View>
+              ) : null}
+            </FeatureCard>
+            {linkFailed ? (
+              <Text accessibilityLiveRegion="polite" className="mt-stack font-body text-[15px] leading-[20px] text-destructive">
+                Não foi possível abrir agora. Escreva para {SUPPORT_EMAIL}.
+              </Text>
+            ) : null}
+
+            {cards.length > 0 ? (
+              <View>
+                <SectionTitle>Planos</SectionTitle>
+                {mode === "info" ? <Text className="mb-item font-body text-[15px] leading-[21px] text-muted-foreground">Para comparar. Esta versão do app não vende assinaturas.</Text> : null}
+                <View className="gap-item">
+                  {cards.map((card) => (
+                    <Card key={card.slug} className="p-inset">
+                      <View className="flex-row items-baseline gap-item">
+                        <Text className="flex-1 font-strong text-[17px] leading-[22px] text-foreground">{card.name}</Text>
+                        {mode === "store" && card.priceLabel ? <Text className="font-strong text-[17px] leading-[22px] text-foreground">{card.priceLabel}</Text> : null}
+                      </View>
+                      {card.intro ? <Text className="mt-inline font-body text-[15px] leading-[20px] text-muted-foreground">{card.intro}</Text> : null}
+                      <View className="mt-item gap-stack">
+                        {card.features.map((feature) => (
+                          <View key={feature} className="flex-row items-start gap-stack">
+                            <View className="pt-[3px]">
+                              <SymbolView {...symbolProps("checkmark")} size={14} tintColor={colors.primary} />
+                            </View>
+                            <Text className="flex-1 font-body text-[15px] leading-[20px] text-foreground">{feature}</Text>
+                          </View>
+                        ))}
+                      </View>
+                      {mode === "store" && card.canBuy && card.productId ? (
+                        <Button className="mt-inset" loading={busy === card.productId} disabled={busy !== null && busy !== card.productId} onPress={() => void onBuy(card.productId as string)}>
+                          {busy === card.productId ? "Aguardando a loja" : `Assinar ${card.name}`}
+                        </Button>
+                      ) : null}
+                    </Card>
                   ))}
                 </View>
-                {card.canBuy && card.productId ? (
-                  <View className="mt-item">
-                    <GlassButton
-                      label={busy === card.productId ? "Aguardando a loja" : `Assinar ${card.name}`}
-                      prominent
-                      fullWidth
-                      tint={accentDeep}
-                      onPress={() => void onBuy(card.productId as string)}
-                    />
-                  </View>
-                ) : null}
               </View>
-            ))}
+            ) : null}
 
             {message ? (
               <Text accessibilityLiveRegion="polite" className="mt-item font-body text-[15px] leading-[21px] text-foreground">
@@ -168,12 +174,21 @@ export default function Plano() {
               </Text>
             ) : null}
 
-            <Pressable accessibilityRole="button" disabled={busy !== null} onPress={() => void onRestore()} className="mt-group min-h-[50px] items-center justify-center rounded-control bg-secondary active:opacity-80">
-              <Text className="font-medium text-[17px] leading-[22px] text-foreground">{busy === "restore" ? "Consultando a loja" : "Restaurar compras"}</Text>
-            </Pressable>
-            <Text className="mt-item font-body text-[13px] leading-[18px] text-muted-foreground">
-              O plano só é liberado depois que a loja confirma o pagamento. O cancelamento de uma assinatura feita pelo app segue as regras da loja.
-            </Text>
+            {mode === "store" ? (
+              <View>
+                <Button variant="secondary" className="mt-group" loading={busy === "restore"} disabled={busy !== null && busy !== "restore"} onPress={() => void onRestore()}>
+                  {busy === "restore" ? "Consultando a loja" : "Restaurar compras"}
+                </Button>
+                <Text className="mt-item font-body text-[13px] leading-[18px] text-muted-foreground">O plano é liberado depois que a loja confirma o pagamento. O cancelamento segue as regras da loja.</Text>
+              </View>
+            ) : text.manage !== "email" ? (
+              <View className="mt-group">
+                <Button variant="secondary" icon="envelope.fill" android="mail" onPress={() => void open(`mailto:${SUPPORT_EMAIL}`)}>
+                  Falar com o suporte
+                </Button>
+                <Text className="mt-stack font-body text-[13px] leading-[18px] text-muted-foreground">Dúvidas sobre o seu acesso, por e-mail.</Text>
+              </View>
+            ) : null}
           </View>
         ) : null}
       </ScrollView>

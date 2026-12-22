@@ -3,11 +3,14 @@ import { Stack, useLocalSearchParams } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { remoteState, RowLine, SectionTitle } from "@/components/screen";
+import { stackHeader } from "@/components/choice";
+import { remoteState, ScreenTitle, SectionTitle } from "@/components/screen";
+import { Card } from "@/components/ui/Card";
+import { Collapsible } from "@/components/ui/Collapsible";
 import { getAssessment } from "@/lib/api.gen";
 import { longDate, one } from "@/lib/format";
 import { readable, useColumns } from "@/lib/layout";
-import { space, useThemeColors } from "@/lib/theme";
+import { space, tabular, useThemeColors } from "@/lib/theme";
 import { useRemote } from "@/lib/use-remote";
 
 const SKINFOLD: Record<string, string> = {
@@ -24,11 +27,11 @@ const readableName = (name: string, names: Record<string, string>) => names[name
 
 function Reading({ label, value, unit, first }: { label: string; value: string; unit?: string; first?: boolean }) {
   return (
-    <View className="min-h-[52px] flex-row items-center">
-      {first ? null : <RowLine />}
-      <Text className="flex-1 font-body text-[17px] leading-[22px] text-foreground">{label}</Text>
+    <View className="min-h-[44px] flex-row items-center">
+      {first ? null : <View className="absolute left-0 right-0 top-0 h-hairline bg-foreground/10" />}
+      <Text className="flex-1 font-body text-[15px] leading-[20px] text-foreground">{label}</Text>
       <View className="flex-row items-baseline">
-        <Text className="font-strong text-[22px] leading-[28px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+        <Text className="font-strong text-[17px] leading-[22px] text-foreground" style={tabular}>
           {value}
         </Text>
         {unit ? <Text className="ml-inline font-body text-[13px] leading-[18px] text-muted-foreground">{unit}</Text> : null}
@@ -49,69 +52,55 @@ export default function Avaliacao() {
   const summary: { label: string; value: number; unit: string }[] = [];
   if (data) {
     const rows: [string, number | null, string][] = [
+      ["Gordura", data.bodyFatPct, "%"],
       ["Peso", data.weightKg, "kg"],
       ["Massa magra", data.leanMassKg, "kg"],
       ["Massa gorda", data.fatMassKg, "kg"],
       ["IMC", data.bmi, ""],
-      ["Relação cintura-quadril", data.waistHipRatio, ""],
-      ["Relação cintura-estatura", data.waistHeightRatio, ""],
+      ["Cintura-quadril", data.waistHipRatio, ""],
+      ["Cintura-estatura", data.waistHeightRatio, ""],
       ["Soma das dobras", data.skinfoldSumMm, "mm"],
     ];
     for (const [label, value, unit] of rows) if (value !== null) summary.push({ label, value, unit });
   }
+  const pairs = Array.from({ length: Math.ceil(summary.length / 2) }, (_, i) => summary.slice(i * 2, i * 2 + 2));
 
   return (
     <View className="flex-1 bg-background">
-      <Stack.Screen options={{ headerShown: true, title: "", headerBackTitle: "Evolução", headerShadowVisible: false, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.primary }} />
-      <ScrollView contentContainerStyle={{ ...readable, paddingHorizontal: space.margin, paddingTop: space.inset, paddingBottom: insets.bottom + space.group }}>
+      <Stack.Screen options={stackHeader("Evolução", colors)} />
+      <ScrollView contentContainerStyle={{ ...readable, paddingHorizontal: space.margin, paddingTop: space.inset, paddingBottom: insets.bottom + space.pause }}>
+        <ScreenTitle title="Avaliação física" detail={data ? longDate(data.date) : null} />
         {pending || !data ? (
           pending
         ) : (
           <View>
-            <Text className="font-medium text-[15px] leading-[20px] text-muted-foreground">Avaliação física, {longDate(data.date)}</Text>
-            {data.bodyFatPct !== null ? (
-              <View className="mt-stack flex-row items-baseline" accessible accessibilityLabel={`${one(data.bodyFatPct)} por cento de gordura`}>
-                <Text className="font-strong text-[44px] leading-[52px] text-foreground" style={{ fontVariant: ["tabular-nums"], letterSpacing: -1 }}>
-                  {one(data.bodyFatPct)}
-                </Text>
-                <Text className="ml-stack font-body text-[17px] leading-[22px] text-muted-foreground">% de gordura</Text>
-              </View>
-            ) : null}
-
-            <View className="mt-group">
-              {summary.map(({ label, value, unit }, i) => (
-                <Reading key={label} first={i === 0} label={label} value={value < 5 ? value.toFixed(2).replace(".", ",") : one(value)} unit={unit} />
-              ))}
-            </View>
-
-            {data.circumferences.length > 0 ? (
-              <View>
-                <SectionTitle>Circunferências</SectionTitle>
-                {data.circumferences.map((m, i) => (
-                  <Reading key={m.name} first={i === 0} label={readableName(m.name, CIRCUMFERENCE)} value={one(m.value)} unit="cm" />
-                ))}
-              </View>
-            ) : null}
-
-            {data.skinfolds.length > 0 ? (
-              <View>
-                <SectionTitle>Dobras cutâneas</SectionTitle>
-                {data.skinfolds.map((m, i) => (
-                  <Reading key={m.name} first={i === 0} label={readableName(m.name, SKINFOLD)} value={one(m.value)} unit="mm" />
+            {summary.length > 0 ? (
+              <View className="mt-margin gap-item">
+                {pairs.map((pair) => (
+                  <View key={pair[0]?.label} className="flex-row gap-item">
+                    {pair.map(({ label, value, unit }) => (
+                      <Card key={label} accessible accessibilityLabel={`${label}, ${one(value)} ${unit}`} className="min-h-[84px] flex-1 justify-between p-inset">
+                        <Text className="font-medium text-[13px] leading-[18px] text-muted-foreground">{label}</Text>
+                        <View className="mt-stack flex-row items-baseline">
+                          <Text className="font-strong text-[22px] leading-[28px] text-foreground" style={tabular}>
+                            {value < 5 ? value.toFixed(2).replace(".", ",") : one(value)}
+                          </Text>
+                          {unit ? <Text className="ml-inline font-body text-[13px] leading-[18px] text-muted-foreground">{unit}</Text> : null}
+                        </View>
+                      </Card>
+                    ))}
+                    {pair.length === 1 ? <View className="flex-1" /> : null}
+                  </View>
                 ))}
               </View>
             ) : null}
 
             {data.recommendations ? (
               <View>
-                <SectionTitle>Recomendações da Equipe GB</SectionTitle>
-                <Text className="font-body text-[17px] leading-[24px] text-foreground">{data.recommendations}</Text>
-              </View>
-            ) : null}
-            {data.notes ? (
-              <View>
-                <SectionTitle>Observações</SectionTitle>
-                <Text className="font-body text-[17px] leading-[24px] text-foreground">{data.notes}</Text>
+                <SectionTitle>Recomendações</SectionTitle>
+                <Card className="p-inset">
+                  <Text className="font-body text-[15px] leading-[22px] text-foreground">{data.recommendations}</Text>
+                </Card>
               </View>
             ) : null}
 
@@ -126,12 +115,45 @@ export default function Avaliacao() {
                         contentFit="cover"
                         transition={200}
                         accessibilityLabel={`Foto: ${readableName(photo.position, POSITION)}`}
-                        style={{ width, height: width * 1.33, borderRadius: 12, backgroundColor: colors.muted }}
+                        style={{ width, height: width * 1.33, borderRadius: 14, backgroundColor: colors.muted }}
                       />
-                      <Text className="mt-inline font-body text-[13px] leading-[18px] text-muted-foreground">{readableName(photo.position, POSITION)}</Text>
+                      <Text className="mt-inline font-medium text-[13px] leading-[18px] text-muted-foreground">{readableName(photo.position, POSITION)}</Text>
                     </View>
                   ))}
                 </View>
+              </View>
+            ) : null}
+
+            {data.circumferences.length > 0 || data.skinfolds.length > 0 || data.notes ? (
+              <View>
+                <SectionTitle>Medidas</SectionTitle>
+                <Card className="px-inset py-inline">
+                  {data.circumferences.length > 0 ? (
+                    <Collapsible label={`Circunferências (${data.circumferences.length})`}>
+                      {data.circumferences.map((m, i) => (
+                        <Reading key={m.name} first={i === 0} label={readableName(m.name, CIRCUMFERENCE)} value={one(m.value)} unit="cm" />
+                      ))}
+                    </Collapsible>
+                  ) : null}
+                  {data.skinfolds.length > 0 ? (
+                    <View>
+                      {data.circumferences.length > 0 ? <View className="h-hairline bg-foreground/10" /> : null}
+                      <Collapsible label={`Dobras cutâneas (${data.skinfolds.length})`}>
+                        {data.skinfolds.map((m, i) => (
+                          <Reading key={m.name} first={i === 0} label={readableName(m.name, SKINFOLD)} value={one(m.value)} unit="mm" />
+                        ))}
+                      </Collapsible>
+                    </View>
+                  ) : null}
+                  {data.notes ? (
+                    <View>
+                      {data.circumferences.length > 0 || data.skinfolds.length > 0 ? <View className="h-hairline bg-foreground/10" /> : null}
+                      <Collapsible label="Observações">
+                        <Text className="font-body text-[15px] leading-[22px] text-foreground">{data.notes}</Text>
+                      </Collapsible>
+                    </View>
+                  ) : null}
+                </Card>
               </View>
             ) : null}
           </View>

@@ -108,6 +108,15 @@ describe("estado da assinatura", () => {
     expect(result).toMatchObject({ status: "active", source: "team", endsAt: "2027-01-05T00:00:00Z" });
   });
 
+  it("acesso liberado pela equipe não herda a data de um período antigo já vencido", () => {
+    // Visto em 22/12/2026: a tela dizia "ativo até 16/12" porque a data vinha de um período encerrado.
+    const result = describeSubscription(
+      { level: "full", isAdmin: false, subscription: { current_period_end: "2026-12-16T00:14:55.921Z", plan_name: "GRATUITO" }, asaas: [], store: [] },
+      NOW,
+    );
+    expect(result).toEqual({ status: "active", source: "team", planName: "GRATUITO", endsAt: null });
+  });
+
   it("um registro de loja nunca dá acesso por si só: quem decide é a regra de acesso", () => {
     const result = describeSubscription({ ...none, store: [{ platform: "android", expires_at: "2027-01-22T00:00:00Z", plan_name: "Start" }] }, NOW);
     expect(result.status).toBe("inactive");

@@ -85,7 +85,10 @@ export function describeSubscription(
       return { status: "active", source: store.platform === "ios" ? "apple" : "google", planName: store.plan_name ?? planName, endsAt: store.expires_at };
     const asaas = facts.asaas.find((row) => row.status.toLowerCase() === "active" && future(row.paid_until, now));
     if (asaas) return { status: "active", source: "asaas", planName: asaas.plan_name ?? planName, endsAt: asaas.paid_until };
-    return { status: "active", source: "team", planName, endsAt: facts.subscription?.current_period_end ?? null };
+    // Access here comes from a release by the team, not from the subscription's period: a period that already ended
+    // is not this access's end date, so it is never reported as one.
+    const end = facts.subscription?.current_period_end ?? null;
+    return { status: "active", source: "team", planName, endsAt: end !== null && !past(end, now) ? end : null };
   }
   const ended = [
     ...facts.store.map((row) => row.expires_at),

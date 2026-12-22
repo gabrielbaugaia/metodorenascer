@@ -1,11 +1,17 @@
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { SymbolView } from "expo-symbols";
+import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { stackHeader } from "@/components/choice";
+import { ScreenTitle } from "@/components/screen";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { ApiError, deleteAccount } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
 import { signOut } from "@/lib/supabase-auth";
+import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 
 const ERASED = [
@@ -43,66 +49,62 @@ export default function ExcluirConta() {
 
   return (
     <View className="flex-1 bg-background">
-      <Stack.Screen options={{ headerShown: true, title: "", headerBackTitle: "Perfil", headerBackVisible: !finished && step !== "working", headerShadowVisible: false, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.primary }} />
-      <ScrollView contentContainerStyle={{ ...readable, paddingHorizontal: space.margin, paddingTop: space.inset, paddingBottom: insets.bottom + space.group }}>
-        <Text accessibilityRole="header" className="font-display text-[34px] leading-[41px] text-foreground" style={{ letterSpacing: -0.8 }}>
-          {finished ? (step === "done" ? "Conta excluída" : "Pedido registrado") : "Excluir conta"}
-        </Text>
+      <Stack.Screen options={{ ...stackHeader("Perfil", colors), headerBackVisible: !finished && step !== "working" }} />
+      <ScrollView contentContainerStyle={{ ...readable, paddingHorizontal: space.margin, paddingTop: space.inset, paddingBottom: insets.bottom + space.pause }}>
+        <ScreenTitle title={finished ? (step === "done" ? "Conta excluída" : "Pedido registrado") : "Excluir conta"} detail={finished ? null : "Definitivo: não há como desfazer."} />
 
         {finished ? (
-          <View>
-            <Text className="mt-inset font-body text-[17px] leading-[24px] text-muted-foreground">
+          <Card className="mt-margin p-margin">
+            <Text accessibilityLiveRegion="polite" className="font-body text-[15px] leading-[22px] text-foreground">
               {step === "done"
                 ? "Sua conta e os dados do seu acompanhamento foram apagados. Você saiu do app."
                 : "Você saiu do app e a Equipe GB conclui a exclusão em até 15 dias, com confirmação por e-mail."}
             </Text>
-            <Pressable accessibilityRole="button" onPress={() => router.dismissTo("/")} className="mt-group min-h-[50px] items-center justify-center rounded-control bg-secondary active:opacity-80">
-              <Text className="font-medium text-[17px] leading-[22px] text-foreground">Fechar</Text>
-            </Pressable>
-          </View>
+            <Button variant="secondary" size="large" className="mt-inset" onPress={() => router.dismissTo("/")}>
+              Fechar
+            </Button>
+          </Card>
         ) : (
           <View>
-            <Text className="mt-inset font-body text-[17px] leading-[24px] text-muted-foreground">
-              A exclusão é definitiva e não pode ser desfeita. É apagado:
-            </Text>
-            <View className="mt-item">
+            <Card className="mt-margin p-inset">
+              <Text accessibilityRole="header" className="font-strong text-[17px] leading-[22px] text-foreground">
+                O que é apagado
+              </Text>
               {ERASED.map((line) => (
-                <Text key={line} className="mb-stack font-body text-[17px] leading-[24px] text-foreground">
-                  {line}
-                </Text>
+                <View key={line} className="mt-item flex-row items-start gap-stack">
+                  <View className="pt-[3px]">
+                    <SymbolView {...symbolProps("xmark")} size={14} tintColor={colors.destructive} />
+                  </View>
+                  <Text className="flex-1 font-body text-[15px] leading-[21px] text-foreground">{line}</Text>
+                </View>
               ))}
-            </View>
-            <Text className="mt-item font-body text-[15px] leading-[21px] text-muted-foreground">
+            </Card>
+            <Text className="mt-item font-body text-[13px] leading-[19px] text-muted-foreground">
               Registros de pagamento são mantidos pelo prazo legal. Se você tem um plano com cobrança mensal, a Equipe GB encerra a cobrança ao receber este pedido.
             </Text>
-            {problem ? <Text className="mt-inset font-body text-[15px] leading-[20px] text-destructive">{problem}</Text> : null}
+            {problem ? (
+              <Text accessibilityLiveRegion="polite" className="mt-inset font-body text-[15px] leading-[20px] text-destructive">
+                {problem}
+              </Text>
+            ) : null}
 
             {step === "explain" ? (
-              <Pressable accessibilityRole="button" onPress={() => setStep("confirm")} className="mt-group min-h-[50px] items-center justify-center rounded-control bg-secondary active:opacity-80">
-                <Text className="font-medium text-[17px] leading-[22px] text-destructive">Excluir minha conta</Text>
-              </Pressable>
+              <Button variant="secondary" size="large" className="mt-group" onPress={() => setStep("confirm")}>
+                Excluir minha conta
+              </Button>
             ) : (
-              <View className="mt-group">
-                <Text className="font-medium text-[17px] leading-[22px] text-foreground">Tem certeza? Não há como recuperar depois.</Text>
-                <Pressable
-                  accessibilityRole="button"
-                  disabled={step === "working"}
-                  onPress={erase}
-                  className="mt-inset min-h-[50px] items-center justify-center rounded-control bg-destructive active:opacity-80"
-                >
-                  <Text className="font-strong text-[17px] leading-[22px] text-destructive-foreground">
-                    {step === "working" ? "Excluindo…" : "Excluir definitivamente"}
-                  </Text>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  disabled={step === "working"}
-                  onPress={() => router.back()}
-                  className="mt-item min-h-[50px] items-center justify-center rounded-control bg-secondary active:opacity-80"
-                >
-                  <Text className="font-medium text-[17px] leading-[22px] text-foreground">Manter minha conta</Text>
-                </Pressable>
-              </View>
+              <Card className="mt-group p-inset">
+                <Text accessibilityRole="header" className="font-strong text-[17px] leading-[22px] text-foreground">
+                  Tem certeza?
+                </Text>
+                <Text className="mt-inline font-body text-[15px] leading-[21px] text-muted-foreground">Seus dados não podem ser recuperados depois.</Text>
+                <Button variant="destructive" size="large" className="mt-inset" loading={step === "working"} onPress={() => void erase()}>
+                  {step === "working" ? "Excluindo" : "Excluir definitivamente"}
+                </Button>
+                <Button variant="secondary" size="large" className="mt-item" disabled={step === "working"} onPress={() => router.back()}>
+                  Manter minha conta
+                </Button>
+              </Card>
             )}
           </View>
         )}

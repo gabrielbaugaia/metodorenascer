@@ -118,6 +118,40 @@ export function recipeTitle(recipe: string): string {
   return cleanRecipeText(line ?? "Receita").slice(0, 120) || "Receita";
 }
 
+/**
+ * How many rest days in a row keep a training sequence alive: the days the plan itself leaves free in a week
+ * (7 minus the planned training days), between 1 and 4. Two when the plan's frequency is not known.
+ */
+export function restDaysAllowed(daysPerWeek: string | number | null | undefined): number {
+  const planned = typeof daysPerWeek === "number" ? daysPerWeek : Number.parseInt(String(daysPerWeek ?? ""), 10);
+  if (!Number.isFinite(planned) || planned < 1 || planned > 7) return 2;
+  return Math.max(1, Math.min(4, 7 - planned));
+}
+
+const dayNumber = (day: string): number | null => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(day);
+  return match ? Math.round(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])) / 86_400_000) : null;
+};
+
+/**
+ * The training sequence, counted in training days. Planned rest does not break it: a gap of up to `rest` days between
+ * two training days keeps the sequence. The current one is alive while today is still inside that allowance.
+ */
+export function trainingStreaks(days: readonly string[], today: string, rest: number): { current: number; longest: number } {
+  const todayN = dayNumber(today);
+  const sorted = [...new Set(days.map(dayNumber).filter((n): n is number => n !== null && (todayN === null || n <= todayN)))].sort((a, b) => a - b);
+  let longest = 0;
+  let run = 0;
+  let previous: number | null = null;
+  for (const day of sorted) {
+    run = previous !== null && day - previous - 1 <= rest ? run + 1 : 1;
+    longest = Math.max(longest, run);
+    previous = day;
+  }
+  const alive = previous !== null && todayN !== null && todayN - previous - 1 <= rest;
+  return { current: alive ? run : 0, longest };
+}
+
 export interface AchievementType {
   id: string;
   name: string;

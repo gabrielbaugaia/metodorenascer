@@ -10,6 +10,8 @@ import {
   foodTotals,
   medicalRestrictions,
   recipeTitle,
+  restDaysAllowed,
+  trainingStreaks,
 } from "./extras";
 
 describe("phone extras", () => {
@@ -121,5 +123,43 @@ describe("phone extras", () => {
       { title: "Resumo", lines: ["Texto livre"] },
     ]);
     expect(analysisSections(null)).toEqual([]);
+  });
+});
+
+describe("sequência de treinos", () => {
+  // As datas reais de treino de força conferidas em 22/12/2026 (23 treinos).
+  const real = [
+    "2025-12-16", "2026-01-05", "2026-01-07", "2026-01-08", "2026-01-09", "2026-01-11", "2026-01-12", "2026-01-21", "2026-01-25",
+    "2026-01-27", "2026-03-05", "2026-03-25", "2026-04-01", "2026-04-12", "2026-04-13", "2026-05-23", "2026-08-05", "2026-09-12",
+    "2026-09-24", "2026-10-13", "2026-10-24", "2026-11-09", "2026-12-18",
+  ];
+
+  it("o descanso que o plano deixa na semana não quebra a sequência", () => {
+    expect(restDaysAllowed("5")).toBe(2);
+    expect(restDaysAllowed("3")).toBe(4);
+    expect(restDaysAllowed("6")).toBe(1);
+    expect(restDaysAllowed("2")).toBe(4);
+    expect(restDaysAllowed(null)).toBe(2);
+    // Segunda a sexta, fim de semana de descanso, segunda de novo: seis treinos em sequência.
+    const week = ["2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14"];
+    expect(trainingStreaks(week, "2026-12-14", 2)).toEqual({ current: 6, longest: 6 });
+    // Pela regra antiga (dias corridos) o fim de semana zerava a contagem.
+    expect(trainingStreaks(week, "2026-12-14", 0)).toEqual({ current: 1, longest: 5 });
+  });
+
+  it("a sequência continua viva durante o descanso permitido e termina depois dele", () => {
+    const days = ["2026-12-17", "2026-12-18"];
+    expect(trainingStreaks(days, "2026-12-20", 2).current).toBe(2);
+    expect(trainingStreaks(days, "2026-12-21", 2).current).toBe(2);
+    expect(trainingStreaks(days, "2026-12-22", 2).current).toBe(0);
+    expect(trainingStreaks(days, "2026-12-22", 2).longest).toBe(2);
+  });
+
+  it("com os registros reais: melhor sequência de 6 treinos e nenhuma em andamento em 22/12", () => {
+    expect(new Set(real).size).toBe(23);
+    expect(trainingStreaks(real, "2026-12-22", 2)).toEqual({ current: 0, longest: 6 });
+    // Dias repetidos e datas ilegíveis não contam duas vezes nem quebram a conta.
+    expect(trainingStreaks([...real, "2026-01-08", "x"], "2026-12-22", 2).longest).toBe(6);
+    expect(trainingStreaks([], "2026-12-22", 2)).toEqual({ current: 0, longest: 0 });
   });
 });

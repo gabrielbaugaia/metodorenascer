@@ -7,7 +7,7 @@ let lastSent = "";
 
 /** Sends the watch readings to the student's follow-up. Quiet by design: the screen already shows the readings. */
 export async function sendHealth(snapshot: HealthSnapshot): Promise<void> {
-  if (snapshot.source === "exemplo" || !isBackendAvailable()) return;
+  if (!isBackendAvailable()) return;
   if (!(await getAccessToken())) return;
   const payload = {
     source: snapshot.source,

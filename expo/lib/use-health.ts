@@ -3,17 +3,17 @@ import { AppState } from "react-native";
 
 import type { HealthSnapshot } from "./health-days";
 import { connectHealth, forgetConnection, healthAvailability, readHealth, wasConnected } from "./health-read";
-import { sampleSnapshot } from "./health-sample";
 import { sendHealth } from "./health-sync";
 
 type State = {
-  snapshot: HealthSnapshot;
-  /** `example` until the person connects; `failed` keeps the last snapshot on screen. */
-  status: "example" | "reading" | "connected" | "failed";
+  /** Null until the watch has been read: the app never shows figures that are not the person's own. */
+  snapshot: HealthSnapshot | null;
+  /** `disconnected` until the person connects; `failed` keeps the last snapshot on screen. */
+  status: "disconnected" | "reading" | "connected" | "failed";
 };
 
 // One store for the whole app, so the primer screen and Hoje agree.
-let state: State = { snapshot: sampleSnapshot(new Date()), status: "example" };
+let state: State = { snapshot: null, status: "disconnected" };
 const listeners = new Set<() => void>();
 const set = (next: State) => {
   state = next;
@@ -40,7 +40,7 @@ async function connect(): Promise<boolean> {
 
 async function disconnect(): Promise<void> {
   await forgetConnection();
-  set({ snapshot: sampleSnapshot(new Date()), status: "example" });
+  set({ snapshot: null, status: "disconnected" });
 }
 
 let started = false;
