@@ -13,7 +13,8 @@ const SECTIONS: { title: string; lines: string[] }[] = [
     lines: [
       "Sua conta: nome, e-mail e senha protegida.",
       "Seu acompanhamento: treino, dieta, treinos e cardio registrados, lista de compras, peso e fotos dos check-ins e avaliações físicas.",
-      "Câmera e fotos: usadas só quando você escolhe enviar as fotos do check-in, vistas por você e pela Equipe GB.",
+      "Câmera e fotos: usadas só quando você escolhe enviar as fotos do check-in, vistas por você e pela Equipe GB, ou a foto de um prato, que é lida para estimar os alimentos e não fica guardada.",
+      "Anamnese, diário alimentar e receitas salvas, quando você os preenche.",
       "Dados do relógio, se você conectar: passos, distância, sono, frequência cardíaca em repouso, variabilidade, calorias ativas, minutos de exercício e treinos.",
     ],
   },
