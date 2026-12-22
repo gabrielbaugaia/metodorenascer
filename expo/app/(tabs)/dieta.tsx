@@ -73,9 +73,13 @@ export default function Dieta() {
             </View>
           ) : null}
           {day.note ? <Text className="mt-item font-body text-[15px] leading-[20px] text-muted-foreground">{day.note}</Text> : null}
-          <Pressable accessibilityRole="button" onPress={() => router.push("/compras")} className="mt-item min-h-[44px] justify-center self-start active:opacity-70">
-            <Text className="font-medium text-[17px] leading-[22px] text-primary">Lista de compras</Text>
-          </Pressable>
+          <View className="mt-item flex-row flex-wrap gap-x-group">
+            {([["/diario", "Diário de hoje"], ["/compras", "Lista de compras"], ["/receitas", "Receitas"]] as const).map(([path, label]) => (
+              <Pressable key={path} accessibilityRole="button" onPress={() => router.push(path)} className="min-h-[44px] justify-center active:opacity-70">
+                <Text className="font-medium text-[17px] leading-[22px] text-primary">{label}</Text>
+              </Pressable>
+            ))}
+          </View>
           <SectionTitle>Refeições</SectionTitle>
         </View>
       )}

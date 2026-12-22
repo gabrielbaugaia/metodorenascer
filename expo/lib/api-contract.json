@@ -3,6 +3,216 @@
   "unknownEnumValue": "__unknown__",
   "operations": [
     {
+      "name": "addFoods",
+      "method": "POST",
+      "path": "/api/public/food-log",
+      "file": "src/routes/api/public/food-log.ts",
+      "summary": "Adds one or more foods to today's log, under one meal.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "meal": {
+            "type": "string",
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner",
+              "snack"
+            ]
+          },
+          "foods": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "portion": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "calories": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 5000
+                },
+                "proteinG": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 500
+                },
+                "carbsG": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "fatG": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 500
+                }
+              },
+              "required": [
+                "name",
+                "portion",
+                "calories",
+                "proteinG",
+                "carbsG",
+                "fatG"
+              ]
+            }
+          }
+        },
+        "required": [
+          "meal",
+          "foods"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "meal": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "portion": {
+                  "type": "string"
+                },
+                "calories": {
+                  "type": "number"
+                },
+                "proteinG": {
+                  "type": "number"
+                },
+                "carbsG": {
+                  "type": "number"
+                },
+                "fatG": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "meal",
+                "name",
+                "portion",
+                "calories",
+                "proteinG",
+                "carbsG",
+                "fatG"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "analyzeCheckin",
+      "method": "POST",
+      "path": "/api/public/checkins/$id/analysis",
+      "file": "src/routes/api/public/checkins.$id.analysis.ts",
+      "summary": "Compares the photos of one check-in with the student's first photos and stores the written result on that check-in.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+          },
+          "weightKg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hasPhotos": {
+            "type": "boolean"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "title",
+                "lines"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "weightKg",
+          "hasPhotos",
+          "sections"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "completeWorkout",
       "method": "POST",
       "path": "/api/public/training",
@@ -162,6 +372,418 @@
         },
         "required": [
           "completed"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "deleteRecipe",
+      "method": "DELETE",
+      "path": "/api/public/recipes/$id",
+      "file": "src/routes/api/public/recipes.$id.ts",
+      "summary": "Removes one of the student's saved recipes.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "generateRecipe",
+      "method": "POST",
+      "path": "/api/public/recipes",
+      "file": "src/routes/api/public/recipes.ts",
+      "summary": "Writes one recipe from the ingredients the student has; nothing is saved until they keep it.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ingredients": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            }
+          }
+        },
+        "required": [
+          "ingredients"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "content"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getAchievements",
+      "method": "GET",
+      "path": "/api/public/achievements",
+      "file": "src/routes/api/public/achievements.ts",
+      "summary": "The student's training streak, totals and each achievement with its progress, counted from their real records.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "hasAccess": {
+            "type": "boolean"
+          },
+          "currentStreak": {
+            "type": "number"
+          },
+          "longestStreak": {
+            "type": "number"
+          },
+          "workouts": {
+            "type": "number"
+          },
+          "checkins": {
+            "type": "number"
+          },
+          "achievements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "requirement": {
+                  "type": "number"
+                },
+                "current": {
+                  "type": "number"
+                },
+                "unlocked": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "description",
+                "requirement",
+                "current",
+                "unlocked"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "hasAccess",
+          "currentStreak",
+          "longestStreak",
+          "workouts",
+          "checkins",
+          "achievements"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getAnamnese",
+      "method": "GET",
+      "path": "/api/public/anamnese",
+      "file": "src/routes/api/public/anamnese.ts",
+      "summary": "Whether the student's initial questionnaire is done, with the answers already on file to prefill it.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "completed": {
+            "type": "boolean"
+          },
+          "hasAccess": {
+            "type": "boolean"
+          },
+          "birthDate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sex": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "weightKg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "heightCm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "goal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trainedBefore": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "place": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "daysPerWeek": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "healthConditions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "injuries": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "takesMedication": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mealsPerDay": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "foodRestrictions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sleep": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stress": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "wakeTime": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sleepTime": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trainingTime": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trainingPreferences": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "completed",
+          "hasAccess",
+          "birthDate",
+          "sex",
+          "weightKg",
+          "heightCm",
+          "goal",
+          "trainedBefore",
+          "place",
+          "daysPerWeek",
+          "level",
+          "healthConditions",
+          "injuries",
+          "takesMedication",
+          "mealsPerDay",
+          "foodRestrictions",
+          "sleep",
+          "stress",
+          "wakeTime",
+          "sleepTime",
+          "trainingTime",
+          "trainingPreferences",
+          "notes"
         ],
         "additionalProperties": false
       }
@@ -389,6 +1011,87 @@
       }
     },
     {
+      "name": "getCheckinAnalysis",
+      "method": "GET",
+      "path": "/api/public/checkins/$id/analysis",
+      "file": "src/routes/api/public/checkins.$id.analysis.ts",
+      "summary": "One of the student's own check-ins with the written comparison of their photos, when it exists.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+          },
+          "weightKg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hasPhotos": {
+            "type": "boolean"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "title",
+                "lines"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "weightKg",
+          "hasPhotos",
+          "sections"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getEvolution",
       "method": "GET",
       "path": "/api/public/evolution",
@@ -496,6 +1199,135 @@
           "currentWeightKg",
           "weights",
           "assessments"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getFoodDay",
+      "method": "GET",
+      "path": "/api/public/food-log",
+      "file": "src/routes/api/public/food-log.ts",
+      "summary": "What the student logged eating today, the day's totals and their calorie and macro targets when set.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "hasAccess": {
+            "type": "boolean"
+          },
+          "date": {
+            "type": "string"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "meal": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "portion": {
+                  "type": "string"
+                },
+                "calories": {
+                  "type": "number"
+                },
+                "proteinG": {
+                  "type": "number"
+                },
+                "carbsG": {
+                  "type": "number"
+                },
+                "fatG": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "meal",
+                "name",
+                "portion",
+                "calories",
+                "proteinG",
+                "carbsG",
+                "fatG"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "calories": {
+                "type": "number"
+              },
+              "proteinG": {
+                "type": "number"
+              },
+              "carbsG": {
+                "type": "number"
+              },
+              "fatG": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "calories",
+              "proteinG",
+              "carbsG",
+              "fatG"
+            ],
+            "additionalProperties": false
+          },
+          "targets": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "calories": {
+                    "type": "number"
+                  },
+                  "proteinG": {
+                    "type": "number"
+                  },
+                  "carbsG": {
+                    "type": "number"
+                  },
+                  "fatG": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "calories",
+                  "proteinG",
+                  "carbsG",
+                  "fatG"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "hasAccess",
+          "date",
+          "entries",
+          "totals",
+          "targets"
         ],
         "additionalProperties": false
       }
@@ -1156,6 +1988,154 @@
       }
     },
     {
+      "name": "listRecipes",
+      "method": "GET",
+      "path": "/api/public/recipes",
+      "file": "src/routes/api/public/recipes.ts",
+      "summary": "The student's saved recipes, newest first, and whether they can generate another one.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "hasAccess": {
+            "type": "boolean"
+          },
+          "canGenerate": {
+            "type": "boolean"
+          },
+          "recipes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "ingredients": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "content": {
+                  "type": "string"
+                },
+                "favorite": {
+                  "type": "boolean"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "ingredients",
+                "content",
+                "favorite",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "hasAccess",
+          "canGenerate",
+          "recipes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listStudents",
+      "method": "GET",
+      "path": "/api/public/students",
+      "file": "src/routes/api/public/students.ts",
+      "summary": "For the consultancy's administrator only: active students with their last workout and last check-in.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "students": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "anamneseDone": {
+                  "type": "boolean"
+                },
+                "lastWorkout": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lastCheckin": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "weightKg": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "anamneseDone",
+                "lastWorkout",
+                "lastCheckin",
+                "weightKg"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "students"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "logCardio",
       "method": "POST",
       "path": "/api/public/cardio",
@@ -1278,6 +2258,455 @@
           "kcal",
           "avgHr",
           "fasting"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "removeFood",
+      "method": "DELETE",
+      "path": "/api/public/food-log/$id",
+      "file": "src/routes/api/public/food-log.$id.ts",
+      "summary": "Removes one entry from the student's own food log.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "requestProtocol",
+      "method": "POST",
+      "path": "/api/public/anamnese",
+      "file": "src/routes/api/public/anamnese.ts",
+      "summary": "Asks for the student's first training, diet or mindset plan from the questionnaire on file; the monthly limit still applies.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "treino",
+              "nutricao",
+              "mindset"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "created": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "created"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "saveAnamnese",
+      "method": "PUT",
+      "path": "/api/public/anamnese",
+      "file": "src/routes/api/public/anamnese.ts",
+      "summary": "Stores the student's initial questionnaire on their own profile.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "birthDate": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "sex": {
+            "type": "string",
+            "enum": [
+              "masculino",
+              "feminino"
+            ]
+          },
+          "weightKg": {
+            "type": "number",
+            "minimum": 25,
+            "maximum": 350
+          },
+          "heightCm": {
+            "type": "number",
+            "minimum": 100,
+            "maximum": 250
+          },
+          "goal": {
+            "type": "string",
+            "enum": [
+              "emagrecimento",
+              "hipertrofia",
+              "definicao",
+              "saude",
+              "condicionamento",
+              "força"
+            ]
+          },
+          "trainedBefore": {
+            "type": "boolean"
+          },
+          "place": {
+            "type": "string",
+            "enum": [
+              "casa",
+              "academia",
+              "ambos"
+            ]
+          },
+          "daysPerWeek": {
+            "type": "string",
+            "enum": [
+              "2",
+              "3",
+              "4",
+              "5",
+              "6"
+            ]
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "iniciante",
+              "intermediario",
+              "avancado"
+            ]
+          },
+          "healthConditions": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "injuries": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "takesMedication": {
+            "type": "boolean"
+          },
+          "medication": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "mealsPerDay": {
+            "type": "string",
+            "enum": [
+              "2",
+              "3",
+              "4",
+              "5",
+              "6+"
+            ]
+          },
+          "foodRestrictions": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "sleep": {
+            "type": "string",
+            "enum": [
+              "excelente",
+              "boa",
+              "regular",
+              "ruim"
+            ]
+          },
+          "stress": {
+            "type": "string",
+            "enum": [
+              "baixo",
+              "moderado",
+              "alto",
+              "muito_alto"
+            ]
+          },
+          "wakeTime": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "sleepTime": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "trainingTime": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "trainingPreferences": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1500
+          }
+        },
+        "required": [
+          "birthDate",
+          "sex",
+          "weightKg",
+          "heightCm",
+          "goal",
+          "trainedBefore",
+          "place",
+          "daysPerWeek",
+          "level",
+          "healthConditions",
+          "injuries",
+          "takesMedication",
+          "medication",
+          "mealsPerDay",
+          "foodRestrictions",
+          "sleep",
+          "stress",
+          "wakeTime",
+          "sleepTime",
+          "trainingTime",
+          "trainingPreferences",
+          "notes"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "completed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "completed"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "saveRecipe",
+      "method": "PUT",
+      "path": "/api/public/recipes",
+      "file": "src/routes/api/public/recipes.ts",
+      "summary": "Keeps a generated recipe in the student's own list.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "ingredients": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            }
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "favorite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "title",
+          "ingredients",
+          "content"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "ingredients": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "content": {
+            "type": "string"
+          },
+          "favorite": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "ingredients",
+          "content",
+          "favorite",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "scanMeal",
+      "method": "PUT",
+      "path": "/api/public/food-log",
+      "file": "src/routes/api/public/food-log.ts",
+      "summary": "Reads a photo of a plate and returns the foods it finds with estimated portions; nothing is logged until the student confirms.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "jpegBase64": {
+            "type": "string",
+            "minLength": 100,
+            "maxLength": 6500000
+          }
+        },
+        "required": [
+          "jpegBase64"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "foods": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "portion": {
+                  "type": "string"
+                },
+                "calories": {
+                  "type": "number"
+                },
+                "proteinG": {
+                  "type": "number"
+                },
+                "carbsG": {
+                  "type": "number"
+                },
+                "fatG": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "name",
+                "portion",
+                "calories",
+                "proteinG",
+                "carbsG",
+                "fatG"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "foods"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "setRecipeFavorite",
+      "method": "PATCH",
+      "path": "/api/public/recipes/$id",
+      "file": "src/routes/api/public/recipes.$id.ts",
+      "summary": "Marks or unmarks one of the student's saved recipes as a favourite.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "favorite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "favorite"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "favorite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "favorite"
         ],
         "additionalProperties": false
       }
@@ -1525,17 +2954,26 @@
     "src/lib/phone/access.ts": "sha256:53dfa41da0f9449063bf9a41d227fef21d70933dac369d3a095ddfb8f0b1583f",
     "src/lib/phone/account.server.ts": "sha256:92077301b0c9c0e459522a24081ce4fb6bdda9b243a50e82a6e6a670312c92b4",
     "src/lib/phone/checkin.ts": "sha256:4a6029036d222e19bf00aaeb445d9c32283a991773024c806899d4a7267a7dea",
+    "src/lib/phone/extras.ts": "sha256:2d8c1238efb391f039300691a33f4c223a42b566f6c37358ab0c7d4391fcbffc",
     "src/lib/phone/protocol.ts": "sha256:7ae6bb900be37e2a91759e936a205bd2287b24b329412cc241e2d71cda8face9",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/account.ts": "sha256:7a3a3dc802fb014605e74bb0479818473ec7cf118bfad91e6bf3489ce3905515",
+    "src/routes/api/public/achievements.ts": "sha256:8fe6f5f02580576997c68480bab2cd0c5728a8773e91b039a62d0ca2f884c4e1",
+    "src/routes/api/public/anamnese.ts": "sha256:cf7bdec62c57b5f82398c8abc41ec60eb1ffe320d7e3b43470dd0a9e514dfd77",
     "src/routes/api/public/assessments.$id.ts": "sha256:1ddaecea4654f9c872e505160718e8bb098402f6279192f0e8d8bc53a7c57ea4",
     "src/routes/api/public/cardio.ts": "sha256:e88d2124b386987a68816ce118012d0c9ad9a7bdcdf452f17e91fc1a9c51fd0d",
+    "src/routes/api/public/checkins.$id.analysis.ts": "sha256:d751f684532b9cd8129805eb7926b1db1d89a4c36a13b6853faa09b8ae4ceb11",
     "src/routes/api/public/checkins.ts": "sha256:13921568c1c44aa889359eee28050ed9844a4a9a4a77f729e66a4213297ef114",
     "src/routes/api/public/evolution.ts": "sha256:0687f47917c7e32d6123a05c48c3f977fb681045e624f84dfda91e257024d17d",
+    "src/routes/api/public/food-log.$id.ts": "sha256:c748f96ca94953b302e41b47373a6300ba2464d101ec35ab30a675002c9fa274",
+    "src/routes/api/public/food-log.ts": "sha256:39b6a0b98b306c39252541eae3e2e305221c71aeec9bd8594f64ea5a87b07694",
     "src/routes/api/public/health.ts": "sha256:d92979a1b8dcadcc86add22aa73c153aec9e45c61da9f5e954e4a631a29b9d03",
     "src/routes/api/public/links.ts": "sha256:c56afbd66c8cdf476d38ca762d3a0161a1c93d0f006b441dd324884d3b93e55f",
     "src/routes/api/public/me.ts": "sha256:fb0193542175bc18ba6deb9b905ff47b93524824e7b8abd040d8b9f1706b8ca4",
     "src/routes/api/public/nutrition.ts": "sha256:b6e1a7b32db26c645247e6e823c0acb7ff9c06d5142f7be292ca82c61965a4b9",
+    "src/routes/api/public/recipes.$id.ts": "sha256:7d50110517e58ebda53cddb5886fae881e46e368958de854a52fed68dae343fd",
+    "src/routes/api/public/recipes.ts": "sha256:83e5a3a4744d9a8312c10f6a05fcb2a014e3a43b3eb41cca0359b0a553284c79",
+    "src/routes/api/public/students.ts": "sha256:6e51492fd023794f8d81d15dc46a55379dfb9208887d630404ff983809d38575",
     "src/routes/api/public/training.ts": "sha256:860c82fd3f5d29dba925810de444ccfcaf44c97eb2ce83816f5ec3c6ae43305f",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
   }

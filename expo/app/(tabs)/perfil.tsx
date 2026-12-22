@@ -90,6 +90,15 @@ export default function Perfil() {
         </View>
       )}
 
+      {session ? (
+        <View>
+          <SectionTitle>Acompanhamento</SectionTitle>
+          <LinkRow first label="Anamnese" onPress={() => router.push("/anamnese")} />
+          <LinkRow label="Conquistas" onPress={() => router.push("/conquistas")} />
+          {me.data?.isAdmin ? <LinkRow label="Alunos" detail="Administrador" onPress={() => router.push("/alunos")} /> : null}
+        </View>
+      ) : null}
+
       <SectionTitle>Relógio</SectionTitle>
       {watchAvailable ? (
         connected ? (

@@ -6,6 +6,57 @@ export { ApiError } from "./lovable-api";
 
 setTokenProvider(getAccessToken);
 
+export interface AddFoodsInput {
+  meal: "breakfast" | "lunch" | "dinner" | "snack";
+  /**
+   * @minItems 1
+   * @maxItems 20
+   */
+  foods: {
+    name: string;
+    portion: string;
+    calories: number;
+    proteinG: number;
+    carbsG: number;
+    fatG: number;
+  }[];
+}
+export interface AddFoodsOutput {
+  entries: {
+    id: string;
+    meal: string;
+    name: string;
+    portion: string;
+    calories: number;
+    proteinG: number;
+    carbsG: number;
+    fatG: number;
+  }[];
+}
+/** Adds one or more foods to today's log, under one meal. */
+export function addFoods(input: AddFoodsInput): Promise<AddFoodsOutput> {
+  return api.post<AddFoodsOutput>(`/api/public/food-log`, input);
+}
+
+export interface AnalyzeCheckinInput {
+  id: string;
+}
+export interface AnalyzeCheckinOutput {
+  id: string;
+  date: string;
+  weightKg: number | null;
+  hasPhotos: boolean;
+  sections: {
+    title: string;
+    lines: string[];
+  }[];
+}
+/** Compares the photos of one check-in with the student's first photos and stores the written result on that check-in. */
+export function analyzeCheckin(input: AnalyzeCheckinInput): Promise<AnalyzeCheckinOutput> {
+  const { id, ...rest } = input;
+  return api.post<AnalyzeCheckinOutput>(`/api/public/checkins/${encodeURIComponent(String(id))}/analysis`, rest);
+}
+
 export interface CompleteWorkoutInput {
   workoutLabel: string;
   exercisesCompleted: number;
@@ -52,6 +103,84 @@ export function deleteAccount(input: DeleteAccountInput): Promise<DeleteAccountO
   return api.delete<DeleteAccountOutput>(`/api/public/account` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface DeleteRecipeInput {
+  id: string;
+}
+export interface DeleteRecipeOutput {
+  id: string;
+}
+/** Removes one of the student's saved recipes. */
+export function deleteRecipe(input: DeleteRecipeInput): Promise<DeleteRecipeOutput> {
+  const { id, ...rest } = input;
+  return api.delete<DeleteRecipeOutput>(`/api/public/recipes/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface GenerateRecipeInput {
+  /**
+   * @minItems 1
+   * @maxItems 20
+   */
+  ingredients: string[];
+}
+export interface GenerateRecipeOutput {
+  title: string;
+  content: string;
+}
+/** Writes one recipe from the ingredients the student has; nothing is saved until they keep it. */
+export function generateRecipe(input: GenerateRecipeInput): Promise<GenerateRecipeOutput> {
+  return api.post<GenerateRecipeOutput>(`/api/public/recipes`, input);
+}
+
+export interface GetAchievementsOutput {
+  hasAccess: boolean;
+  currentStreak: number;
+  longestStreak: number;
+  workouts: number;
+  checkins: number;
+  achievements: {
+    id: string;
+    name: string;
+    description: string;
+    requirement: number;
+    current: number;
+    unlocked: boolean;
+  }[];
+}
+/** The student's training streak, totals and each achievement with its progress, counted from their real records. */
+export function getAchievements(): Promise<GetAchievementsOutput> {
+  return api.get<GetAchievementsOutput>(`/api/public/achievements`);
+}
+
+export interface GetAnamneseOutput {
+  completed: boolean;
+  hasAccess: boolean;
+  birthDate: string | null;
+  sex: string | null;
+  weightKg: number | null;
+  heightCm: number | null;
+  goal: string | null;
+  trainedBefore: boolean | null;
+  place: string | null;
+  daysPerWeek: string | null;
+  level: string | null;
+  healthConditions: string | null;
+  injuries: string | null;
+  takesMedication: boolean | null;
+  mealsPerDay: string | null;
+  foodRestrictions: string | null;
+  sleep: string | null;
+  stress: string | null;
+  wakeTime: string | null;
+  sleepTime: string | null;
+  trainingTime: string | null;
+  trainingPreferences: string | null;
+  notes: string | null;
+}
+/** Whether the student's initial questionnaire is done, with the answers already on file to prefill it. */
+export function getAnamnese(): Promise<GetAnamneseOutput> {
+  return api.get<GetAnamneseOutput>(`/api/public/anamnese`);
+}
+
 export interface GetAssessmentInput {
   id: string;
 }
@@ -88,6 +217,25 @@ export function getAssessment(input: GetAssessmentInput): Promise<GetAssessmentO
   return api.get<GetAssessmentOutput>(`/api/public/assessments/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface GetCheckinAnalysisInput {
+  id: string;
+}
+export interface GetCheckinAnalysisOutput {
+  id: string;
+  date: string;
+  weightKg: number | null;
+  hasPhotos: boolean;
+  sections: {
+    title: string;
+    lines: string[];
+  }[];
+}
+/** One of the student's own check-ins with the written comparison of their photos, when it exists. */
+export function getCheckinAnalysis(input: GetCheckinAnalysisInput): Promise<GetCheckinAnalysisOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetCheckinAnalysisOutput>(`/api/public/checkins/${encodeURIComponent(String(id))}/analysis` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
 export interface GetEvolutionOutput {
   currentWeightKg: number | null;
   weights: {
@@ -106,6 +254,37 @@ export interface GetEvolutionOutput {
 /** The student's weight history from check-ins and their published physical assessments. */
 export function getEvolution(): Promise<GetEvolutionOutput> {
   return api.get<GetEvolutionOutput>(`/api/public/evolution`);
+}
+
+export interface GetFoodDayOutput {
+  hasAccess: boolean;
+  date: string;
+  entries: {
+    id: string;
+    meal: string;
+    name: string;
+    portion: string;
+    calories: number;
+    proteinG: number;
+    carbsG: number;
+    fatG: number;
+  }[];
+  totals: {
+    calories: number;
+    proteinG: number;
+    carbsG: number;
+    fatG: number;
+  };
+  targets: {
+    calories: number;
+    proteinG: number;
+    carbsG: number;
+    fatG: number;
+  } | null;
+}
+/** What the student logged eating today, the day's totals and their calorie and macro targets when set. */
+export function getFoodDay(): Promise<GetFoodDayOutput> {
+  return api.get<GetFoodDayOutput>(`/api/public/food-log`);
 }
 
 export interface GetLinksOutput {
@@ -222,6 +401,38 @@ export function listCardio(): Promise<ListCardioOutput> {
   return api.get<ListCardioOutput>(`/api/public/cardio`);
 }
 
+export interface ListRecipesOutput {
+  hasAccess: boolean;
+  canGenerate: boolean;
+  recipes: {
+    id: string;
+    title: string;
+    ingredients: string[];
+    content: string;
+    favorite: boolean;
+    createdAt: string;
+  }[];
+}
+/** The student's saved recipes, newest first, and whether they can generate another one. */
+export function listRecipes(): Promise<ListRecipesOutput> {
+  return api.get<ListRecipesOutput>(`/api/public/recipes`);
+}
+
+export interface ListStudentsOutput {
+  students: {
+    id: string;
+    name: string;
+    anamneseDone: boolean;
+    lastWorkout: string | null;
+    lastCheckin: string | null;
+    weightKg: number | null;
+  }[];
+}
+/** For the consultancy's administrator only: active students with their last workout and last check-in. */
+export function listStudents(): Promise<ListStudentsOutput> {
+  return api.get<ListStudentsOutput>(`/api/public/students`);
+}
+
 export interface LogCardioInput {
   kind: "rua" | "esteira" | "bike" | "eliptico" | "natacao" | "caminhada" | "outro";
   durationMin?: number;
@@ -244,6 +455,116 @@ export interface LogCardioOutput {
 /** Records today's cardio session; it counts toward the day's activity, apart from the strength workout. */
 export function logCardio(input: LogCardioInput): Promise<LogCardioOutput> {
   return api.post<LogCardioOutput>(`/api/public/cardio`, input);
+}
+
+export interface RemoveFoodInput {
+  id: string;
+}
+export interface RemoveFoodOutput {
+  id: string;
+}
+/** Removes one entry from the student's own food log. */
+export function removeFood(input: RemoveFoodInput): Promise<RemoveFoodOutput> {
+  const { id, ...rest } = input;
+  return api.delete<RemoveFoodOutput>(`/api/public/food-log/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface RequestProtocolInput {
+  kind: "treino" | "nutricao" | "mindset";
+}
+export interface RequestProtocolOutput {
+  created: boolean;
+}
+/** Asks for the student's first training, diet or mindset plan from the questionnaire on file; the monthly limit still applies. */
+export function requestProtocol(input: RequestProtocolInput): Promise<RequestProtocolOutput> {
+  return api.post<RequestProtocolOutput>(`/api/public/anamnese`, input);
+}
+
+export interface SaveAnamneseInput {
+  birthDate: string;
+  sex: "masculino" | "feminino";
+  weightKg: number;
+  heightCm: number;
+  goal: "emagrecimento" | "hipertrofia" | "definicao" | "saude" | "condicionamento" | "força";
+  trainedBefore: boolean;
+  place: "casa" | "academia" | "ambos";
+  daysPerWeek: "2" | "3" | "4" | "5" | "6";
+  level: "iniciante" | "intermediario" | "avancado";
+  healthConditions: string;
+  injuries: string;
+  takesMedication: boolean;
+  medication: string;
+  mealsPerDay: "2" | "3" | "4" | "5" | "6+";
+  foodRestrictions: string;
+  sleep: "excelente" | "boa" | "regular" | "ruim";
+  stress: "baixo" | "moderado" | "alto" | "muito_alto";
+  wakeTime: string;
+  sleepTime: string;
+  trainingTime: string;
+  trainingPreferences: string;
+  notes: string;
+}
+export interface SaveAnamneseOutput {
+  completed: boolean;
+}
+/** Stores the student's initial questionnaire on their own profile. */
+export function saveAnamnese(input: SaveAnamneseInput): Promise<SaveAnamneseOutput> {
+  return api.put<SaveAnamneseOutput>(`/api/public/anamnese`, input);
+}
+
+export interface SaveRecipeInput {
+  title: string;
+  /**
+   * @minItems 1
+   * @maxItems 20
+   */
+  ingredients: string[];
+  content: string;
+  favorite?: boolean;
+}
+export interface SaveRecipeOutput {
+  id: string;
+  title: string;
+  ingredients: string[];
+  content: string;
+  favorite: boolean;
+  createdAt: string;
+}
+/** Keeps a generated recipe in the student's own list. */
+export function saveRecipe(input: SaveRecipeInput): Promise<SaveRecipeOutput> {
+  return api.put<SaveRecipeOutput>(`/api/public/recipes`, input);
+}
+
+export interface ScanMealInput {
+  jpegBase64: string;
+}
+export interface ScanMealOutput {
+  foods: {
+    name: string;
+    portion: string;
+    calories: number;
+    proteinG: number;
+    carbsG: number;
+    fatG: number;
+  }[];
+}
+/** Reads a photo of a plate and returns the foods it finds with estimated portions; nothing is logged until the student confirms. */
+export function scanMeal(input: ScanMealInput): Promise<ScanMealOutput> {
+  return api.put<ScanMealOutput>(`/api/public/food-log`, input);
+}
+
+export interface SetRecipeFavoriteInput {
+  id: string;
+  favorite: boolean;
+}
+export interface SetRecipeFavoriteOutput {
+  id: string;
+  favorite: boolean;
+}
+/** Marks or unmarks one of the student's saved recipes as a favourite. */
+export function setRecipeFavorite(input: SetRecipeFavoriteInput): Promise<SetRecipeFavoriteOutput> {
+  const { id, ...rest } = input;
+  return api.patch<SetRecipeFavoriteOutput>(`/api/public/recipes/${encodeURIComponent(String(id))}`, rest);
 }
 
 export interface SyncHealthInput {

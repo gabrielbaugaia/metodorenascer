@@ -59,10 +59,11 @@ export default function Checkin() {
         if (photo) paths[view.key] = (await uploadCheckinPhoto({ view: view.key, jpegBase64: photo.base64 })).path;
       }
       setProgress("Registrando o check-in");
-      await createCheckin({ weightKg, photos: paths, ...(note.trim() ? { note: note.trim() } : {}) });
+      const created = await createCheckin({ weightKg, photos: paths, ...(note.trim() ? { note: note.trim() } : {}) });
       success();
       toast.show({ message: "Check-in enviado para a Equipe GB" });
-      router.back();
+      // The check-in opens next, where the photos can be compared.
+      router.replace({ pathname: "/analise/[id]", params: { id: created.id } });
     } catch (error) {
       setProblem(
         error instanceof BackendUnavailableError

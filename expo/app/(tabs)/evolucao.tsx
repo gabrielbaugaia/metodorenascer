@@ -117,7 +117,15 @@ export default function Evolucao() {
             <SymbolView {...symbolProps("chevron.right")} size={15} tintColor={colors.mutedForeground} />
           </Pressable>
         ) : (
-          <View className="min-h-[52px] flex-row items-center">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Check-in de ${longDate(row.item.date)}`}
+            onPress={() => {
+              tick();
+              router.push({ pathname: "/analise/[id]", params: { id: row.item.id } });
+            }}
+            className="min-h-[52px] flex-row items-center active:opacity-70"
+          >
             {index > 0 ? <RowLine /> : null}
             <Text className="flex-1 font-body text-[17px] leading-[22px] text-foreground">{longDate(row.item.date)}</Text>
             <View className="flex-row items-baseline">
@@ -126,7 +134,7 @@ export default function Evolucao() {
               </Text>
               <Text className="ml-inline font-body text-[13px] leading-[18px] text-muted-foreground">kg</Text>
             </View>
-          </View>
+          </Pressable>
         )
       }
     />
