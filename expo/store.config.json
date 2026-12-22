@@ -3,10 +3,22 @@
   "apple": {
     "info": {
       "en-US": {
-        "title": "Gabriel Baú: Treino e Dieta",
-        "subtitle": "Consultoria com personal",
+        "title": "GB Engenharia do Movimento",
+        "subtitle": "Consultoria Gabriel Baú",
         "description": "O aplicativo dos alunos da consultoria Gabriel Baú. Seu treino, sua dieta e sua evolução no mesmo lugar, com os dados do seu relógio ao lado.\n\nO que você encontra:\n\n• Treino: os treinos da sua semana, com séries, repetições, descanso e orientações de cada exercício. Marque cada série, com o intervalo de descanso contado para você, e registre o esforço ao terminar.\n• Cardio: registro das sessões aeróbicas, à parte do treino de força.\n• Dieta: calorias e macronutrientes do dia, refeições, horários, substituições, lista de compras, diário do dia com leitura da foto do prato e receitas com o que você tem em casa.\n• Evolução: check-in com peso e fotos de frente, lado e costas, e as avaliações físicas publicadas pela equipe, com percentual de gordura, medidas, dobras e fotos.\n• Hoje: passos, sono, frequência cardíaca em repouso, variabilidade, calorias ativas, exercício e treinos lidos do app Saúde.\n• Lembrete diário de treino no horário que você escolher.\n\nO acesso é feito com a conta de aluno criada pela Equipe GB no início do acompanhamento. Os dados de saúde são lidos apenas para acompanhar a sua recuperação e orientar o seu plano, e você pode desligar a leitura quando quiser.",
-        "keywords": ["musculacao", "academia", "fitness", "nutricao", "emagrecer", "hipertrofia", "saude", "sono", "avaliacao", "evolucao", "aluno"],
+        "keywords": [
+          "musculacao",
+          "academia",
+          "fitness",
+          "nutricao",
+          "emagrecer",
+          "hipertrofia",
+          "saude",
+          "sono",
+          "avaliacao",
+          "evolucao",
+          "aluno"
+        ],
         "promoText": "Treino, dieta, avaliações físicas e os dados do seu relógio reunidos no aplicativo dos alunos da consultoria Gabriel Baú."
       }
     }
