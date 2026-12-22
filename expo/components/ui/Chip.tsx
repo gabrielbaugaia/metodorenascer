@@ -6,12 +6,14 @@ import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
 /** One option of a few. The chosen one is filled with the ink and carries a check, so it never reads by color alone. */
-export function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+export function Chip({ label, selected, onPress, role = "radio" }: { label: string; selected: boolean; onPress: () => void; role?: "radio" | "checkbox" }) {
   const colors = useThemeColors();
   return (
     <Pressable
-      accessibilityRole="radio"
-      accessibilityState={{ selected }}
+      accessibilityRole={role}
+      accessibilityState={role === "checkbox" ? { checked: selected } : { selected }}
+      // Quick view reads the aria form; the phones read accessibilityState.
+      aria-checked={selected}
       onPress={() => {
         tick();
         onPress();

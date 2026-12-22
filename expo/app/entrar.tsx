@@ -1,42 +1,56 @@
+import { Image } from "expo-image";
 import { Stack, useRouter } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, type TextInputInstance, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { GlassButton } from "@/components/ui/GlassButton";
-import { Input } from "@/components/ui/Input";
+import { stackHeader } from "@/components/choice";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Field } from "@/components/ui/Input";
 import { supabase } from "@/integrations/supabase/client";
 import { getLinks } from "@/lib/api.gen";
-import { success } from "@/lib/haptics";
+import { success, tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { passwordResetProblem, PASSWORD_RESET_SENT, signInProblem, SUPPORT_EMAIL } from "@/lib/problem-text";
 import { openSitePage } from "@/lib/site-links";
 import { signIn } from "@/lib/supabase-auth";
-import { accentDeep, space, useThemeColors } from "@/lib/theme";
+import { symbolProps } from "@/lib/symbols";
+import { space, useThemeColors } from "@/lib/theme";
+
+// entrar: e-mail and password. recuperar: only the e-mail, to ask for the link. enviado: the request was accepted.
+type Step = "entrar" | "recuperar" | "enviado";
 
 export default function Entrar() {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const router = useRouter();
   const password = useRef<TextInputInstance>(null);
+  const [step, setStep] = useState<Step>("entrar");
   const [email, setEmail] = useState("");
   const [secret, setSecret] = useState("");
+  const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
 
   const address = email.trim().toLowerCase();
+  const go = (next: Step) => {
+    setProblem(null);
+    setStep(next);
+  };
 
   const enter = async () => {
     if (busy) return;
-    if (!address || !secret) return setMessage({ text: "Informe o e-mail e a senha.", error: true });
+    if (!address || !secret) return setProblem("Informe o e-mail e a senha.");
     setBusy(true);
-    setMessage(null);
+    setProblem(null);
     try {
       await signIn(address, secret);
       success();
       router.back();
     } catch (error) {
-      setMessage({ text: signInProblem(error), error: true });
+      setProblem(signInProblem(error));
     } finally {
       setBusy(false);
     }
@@ -44,16 +58,17 @@ export default function Entrar() {
 
   const reset = async () => {
     if (busy) return;
-    if (!address) return setMessage({ text: "Informe o seu e-mail acima para receber o link de nova senha.", error: true });
+    if (!address) return setProblem("Informe o seu e-mail.");
     setBusy(true);
-    setMessage(null);
+    setProblem(null);
     try {
       const { passwordResetUrl } = await getLinks();
       const { error } = await supabase.auth.resetPasswordForEmail(address, { redirectTo: passwordResetUrl });
       if (error) throw error;
-      setMessage({ text: PASSWORD_RESET_SENT, error: false });
+      // The same answer whether or not the e-mail has an account.
+      setStep("enviado");
     } catch (error) {
-      setMessage({ text: passwordResetProblem(error), error: true });
+      setProblem(passwordResetProblem(error));
     } finally {
       setBusy(false);
     }
@@ -63,81 +78,119 @@ export default function Entrar() {
     try {
       await openSitePage(page);
     } catch {
-      setMessage({ text: `Não foi possível abrir a página agora. Confira a conexão ou escreva para ${SUPPORT_EMAIL}.`, error: true });
+      setProblem(`Não foi possível abrir a página agora. Confira a conexão ou escreva para ${SUPPORT_EMAIL}.`);
     }
   };
 
+  const emailField = (
+    <Field
+      label="E-mail"
+      value={email}
+      onChangeText={setEmail}
+      autoCapitalize="none"
+      autoCorrect={false}
+      autoComplete="email"
+      textContentType="username"
+      keyboardType="email-address"
+      returnKeyType={step === "entrar" ? "next" : "send"}
+      onSubmitEditing={() => (step === "entrar" ? password.current?.focus() : void reset())}
+    />
+  );
+
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"} className="bg-background">
-      <Stack.Screen options={{ headerShown: true, title: "", headerBackTitle: "Voltar", headerShadowVisible: false, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.primary }} />
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ ...readable, paddingHorizontal: space.margin, paddingTop: space.group, paddingBottom: insets.bottom + space.group }}
-      >
-        <Text accessibilityRole="header" className="font-display text-[34px] leading-[41px] text-foreground" style={{ letterSpacing: -0.8 }}>
-          Entrar
-        </Text>
-        <Text className="mt-stack font-body text-[17px] leading-[24px] text-muted-foreground">
-          Use o mesmo e-mail e a mesma senha da sua área de aluno.
-        </Text>
-
-        <Text className="mb-stack mt-group font-medium text-[15px] leading-[20px] text-foreground">E-mail</Text>
-        <Input
-          value={email}
-          onChangeText={setEmail}
-          accessibilityLabel="E-mail"
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="email"
-          textContentType="username"
-          keyboardType="email-address"
-          returnKeyType="next"
-          placeholderTextColor={colors.mutedForeground}
-          onSubmitEditing={() => password.current?.focus()}
-          className="font-body text-[17px]"
-        />
-        <Text className="mb-stack mt-inset font-medium text-[15px] leading-[20px] text-foreground">Senha</Text>
-        <Input
-          ref={password}
-          value={secret}
-          onChangeText={setSecret}
-          accessibilityLabel="Senha"
-          secureTextEntry
-          autoCapitalize="none"
-          autoComplete="current-password"
-          textContentType="password"
-          returnKeyType="go"
-          placeholderTextColor={colors.mutedForeground}
-          onSubmitEditing={enter}
-          className="font-body text-[17px]"
-        />
-
-        {message ? (
-          <Text accessibilityLiveRegion="polite" className={message.error ? "mt-item font-body text-[15px] leading-[20px] text-destructive" : "mt-item font-body text-[15px] leading-[20px] text-foreground"}>
-            {message.text}
-          </Text>
-        ) : null}
-
-        <View className="mt-group">
-          <GlassButton label={busy ? "Aguarde…" : "Entrar"} prominent fullWidth tint={accentDeep} onPress={enter} />
+      <Stack.Screen options={stackHeader("Voltar", colors)} />
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ ...readable, paddingHorizontal: space.margin, paddingTop: space.inset, paddingBottom: insets.bottom + space.group }}>
+        <View className="flex-row items-center gap-item">
+          <Image source={require("../assets/icon.png")} accessibilityIgnoresInvertColors style={{ width: 48, height: 48, borderRadius: 12 }} />
+          <View className="flex-1">
+            <Text className="font-strong text-[17px] leading-[22px] text-foreground">GB</Text>
+            <Text className="font-body text-[13px] leading-[18px] text-muted-foreground">Engenharia do Movimento</Text>
+          </View>
         </View>
-        <Pressable accessibilityRole="button" onPress={reset} className="mt-stack min-h-[44px] items-center justify-center active:opacity-70">
-          <Text className="font-medium text-[15px] leading-[20px] text-primary">Esqueci minha senha</Text>
-        </Pressable>
+
+        <Text accessibilityRole="header" className="mt-group font-display text-[28px] leading-[34px] text-foreground" style={{ letterSpacing: -0.4 }}>
+          {step === "entrar" ? "Entrar" : step === "recuperar" ? "Nova senha" : "Confira o seu e-mail"}
+        </Text>
+
+        {step === "enviado" ? (
+          <View>
+            <Card accessibilityLiveRegion="polite" className="mt-margin flex-row items-start gap-item p-inset">
+              <SymbolView {...symbolProps("envelope")} size={20} tintColor={colors.sageForeground} />
+              <Text className="flex-1 font-body text-[15px] leading-[21px] text-foreground">{PASSWORD_RESET_SENT}</Text>
+            </Card>
+            <Button size="large" className="mt-margin" onPress={() => go("entrar")}>
+              Voltar para entrar
+            </Button>
+          </View>
+        ) : (
+          <View>
+            <Text className="mt-inline font-body text-[15px] leading-[20px] text-muted-foreground">
+              {step === "entrar" ? "Use o e-mail e a senha do seu cadastro." : "Enviamos um link para você criar outra senha."}
+            </Text>
+
+            <View className="mt-margin">{emailField}</View>
+            {step === "entrar" ? (
+              <Field
+                ref={password}
+                className="mt-inset"
+                label="Senha"
+                value={secret}
+                onChangeText={setSecret}
+                secureTextEntry={!visible}
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="current-password"
+                textContentType="password"
+                returnKeyType="go"
+                onSubmitEditing={enter}
+                trailing={
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={visible ? "Ocultar senha" : "Mostrar senha"}
+                    onPress={() => {
+                      tick();
+                      setVisible((v) => !v);
+                    }}
+                    className="min-h-[48px] min-w-[48px] items-center justify-center active:opacity-70"
+                  >
+                    <SymbolView {...symbolProps(visible ? "eye.slash" : "eye")} size={20} tintColor={colors.mutedForeground} />
+                  </Pressable>
+                }
+              />
+            ) : null}
+
+            {problem ? (
+              <View accessibilityLiveRegion="polite" className="mt-item flex-row items-start gap-stack">
+                <SymbolView {...symbolProps("exclamationmark.triangle")} size={16} tintColor={colors.destructive} />
+                <Text className="flex-1 font-body text-[15px] leading-[20px] text-destructive">{problem}</Text>
+              </View>
+            ) : null}
+
+            <Button size="large" className="mt-margin" loading={busy} onPress={() => void (step === "entrar" ? enter() : reset())}>
+              {step === "entrar" ? "Entrar" : "Enviar link"}
+            </Button>
+            <Pressable accessibilityRole="button" onPress={() => go(step === "entrar" ? "recuperar" : "entrar")} className="mt-stack min-h-[44px] items-center justify-center active:opacity-70">
+              <Text className="font-medium text-[15px] leading-[20px] text-secondary-foreground">{step === "entrar" ? "Esqueci minha senha" : "Voltar para entrar"}</Text>
+            </Pressable>
+          </View>
+        )}
 
         <Text className="mt-group font-body text-[13px] leading-[18px] text-muted-foreground">
-          A conta é criada pela Equipe GB quando o seu acompanhamento começa. Não consegue entrar? Escreva para {SUPPORT_EMAIL}.
+          O acesso vem da assinatura feita no app ou de um cadastro ativo. Ajuda: {SUPPORT_EMAIL}.
         </Text>
-        <View className="mt-stack flex-row flex-wrap gap-x-group">
-          <Pressable accessibilityRole="link" onPress={() => router.push("/privacidade")} className="min-h-[44px] justify-center active:opacity-70">
-            <Text className="font-medium text-[15px] leading-[20px] text-primary">Privacidade</Text>
-          </Pressable>
-          <Pressable accessibilityRole="link" onPress={() => void openPage("termsUrl")} className="min-h-[44px] justify-center active:opacity-70">
-            <Text className="font-medium text-[15px] leading-[20px] text-primary">Termos de Uso</Text>
-          </Pressable>
-          <Pressable accessibilityRole="link" onPress={() => void openPage("supportUrl")} className="min-h-[44px] justify-center active:opacity-70">
-            <Text className="font-medium text-[15px] leading-[20px] text-primary">Suporte</Text>
-          </Pressable>
+        <View className="flex-row flex-wrap gap-x-margin">
+          {(
+            [
+              ["Privacidade", () => router.push("/privacidade")],
+              ["Termos de Uso", () => void openPage("termsUrl")],
+              ["Suporte", () => void openPage("supportUrl")],
+            ] as const
+          ).map(([label, onPress]) => (
+            <Pressable key={label} accessibilityRole="link" onPress={onPress} className="min-h-[44px] justify-center active:opacity-70">
+              <Text className="font-medium text-[13px] leading-[18px] text-muted-foreground underline">{label}</Text>
+            </Pressable>
+          ))}
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

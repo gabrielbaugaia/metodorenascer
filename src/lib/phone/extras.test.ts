@@ -5,6 +5,8 @@ import {
   ageOn,
   analysisSections,
   canGenerateRecipe,
+  cleanRecipeText,
+  sameRecipe,
   foodTotals,
   medicalRestrictions,
   recipeTitle,
@@ -34,6 +36,20 @@ describe("phone extras", () => {
     expect(canGenerateRecipe("trial", 0)).toBe(true);
     expect(canGenerateRecipe("trial", 1)).toBe(false);
     expect(canGenerateRecipe("none", 0)).toBe(false);
+  });
+  it("stores recipes without markdown markers or shouted headings", () => {
+    const raw = "**FRANGO ASSADO COM ERVAS**\n\n**INGREDIENTES**\n- 200g de filé de FRANGO\n\n\n\n## MODO DE PREPARO\n1. Preaqueça o forno a 200°C.\n\n**INFORMAÇÕES NUTRICIONAIS (por porção)**\n- Calorias: 380 kcal";
+    expect(cleanRecipeText(raw)).toBe(
+      "Frango assado com ervas\n\nIngredientes\n- 200g de filé de FRANGO\n\nModo de preparo\n1. Preaqueça o forno a 200°C.\n\nInformações nutricionais (por porção)\n- Calorias: 380 kcal",
+    );
+    expect(cleanRecipeText(cleanRecipeText(raw))).toBe(cleanRecipeText(raw));
+  });
+  it("recognises the same recipe saved again, also when the old copy still has markdown", () => {
+    const old = { title: "FRANGO ASSADO**", content: "**FRANGO ASSADO**\n\n**INGREDIENTES**\n- 200g de frango" };
+    const again = { title: "Frango assado", content: "Frango assado\n\nIngredientes\n- 200g de frango" };
+    expect(sameRecipe(old, again)).toBe(true);
+    expect(sameRecipe(old, { ...again, content: again.content + "\n- sal" })).toBe(false);
+    expect(sameRecipe(old, { ...again, title: "Frango grelhado" })).toBe(false);
   });
   it("takes the recipe title from the first written line", () => {
     expect(recipeTitle("\n## **Omelete de frango**\nIngredientes")).toBe(

@@ -124,8 +124,8 @@ export default function Cardio() {
               ))}
             </View>
             <View className="mt-inset flex-row gap-item">
-              <Field label="Duração" unit="min" accessibilityLabel="Duração em minutos" value={minutes} onChangeText={setMinutes} keyboardType="number-pad" placeholder="30" />
-              <Field label="Distância" unit="km" accessibilityLabel="Distância em quilômetros" value={distance} onChangeText={setDistance} keyboardType="decimal-pad" placeholder="5,0" />
+              <Field className="flex-1" label="Duração" unit="min" accessibilityLabel="Duração em minutos" value={minutes} onChangeText={setMinutes} keyboardType="number-pad" placeholder="30" />
+              <Field className="flex-1" label="Distância" unit="km" accessibilityLabel="Distância em quilômetros" value={distance} onChangeText={setDistance} keyboardType="decimal-pad" placeholder="5,0" />
             </View>
             <View className="mt-inset h-hairline bg-foreground/10" />
             <View className="mt-stack">

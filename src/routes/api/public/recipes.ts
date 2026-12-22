@@ -9,7 +9,7 @@ import {
   apiPut,
 } from "@/lib/api-route";
 import { loadPhoneAccess } from "@/lib/phone/access.server";
-import { canGenerateRecipe, recipeTitle } from "@/lib/phone/extras";
+import { canGenerateRecipe, cleanRecipeText, recipeTitle, sameRecipe } from "@/lib/phone/extras";
 
 const Recipe = z.object({
   id: z.uuid(),
@@ -126,10 +126,7 @@ export const Route = createFileRoute("/api/public/recipes")({
             }
           }
           // The team's content standard: no markdown asterisks reach the student.
-          const clean = content
-            .replace(/\*+/g, "")
-            .replace(/^#+\s*/gm, "")
-            .trim();
+          const clean = cleanRecipeText(content);
           return { title: recipeTitle(clean), content: clean };
         },
       }),
@@ -147,13 +144,30 @@ export const Route = createFileRoute("/api/public/recipes")({
           const access = await loadPhoneAccess(supabase, userId);
           if (access.level === "none")
             throw apiError(403, "Plano sem acesso ativo");
+          // Stored clean, whatever the caller sent.
+          const title = recipeTitle(input.title);
+          const content = cleanRecipeText(input.content);
+          if (!content) throw apiError(400, "Receita vazia");
+          // Saving the same recipe twice keeps one: the one already there is the answer.
+          const saved = await supabase
+            .from("saved_recipes")
+            .select(COLUMNS)
+            .eq("user_id", userId)
+            .order("created_at", { ascending: false })
+            .order("id", { ascending: false })
+            .limit(60);
+          if (saved.error) throw saved.error;
+          const twin = (saved.data ?? []).find((row) =>
+            sameRecipe({ title: row.title, content: row.recipe_content }, { title, content }),
+          );
+          if (twin) return toRecipe(twin);
           const { data, error } = await supabase
             .from("saved_recipes")
             .insert({
               user_id: userId,
-              title: input.title,
+              title,
               ingredients: input.ingredients,
-              recipe_content: input.content,
+              recipe_content: content,
               is_favorite: input.favorite === true,
             })
             .select(COLUMNS)

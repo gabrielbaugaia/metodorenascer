@@ -74,12 +74,48 @@ export function canGenerateRecipe(
   return level === "full" || (level === "trial" && usedRecipes < 1);
 }
 
+/**
+ * A recipe as it is stored and shown: no markdown markers, no heading shouting in capitals, no runs of blank lines.
+ * List lines ("- 200g de frango", "1. Preaqueça") keep their text as written.
+ */
+export function cleanRecipeText(raw: string): string {
+  return raw
+    .replace(/\r/g, "")
+    .split("\n")
+    .map((line) => {
+      const text = line
+        .replace(/[*`]+/g, "")
+        .replace(/^\s*#+\s*/, "")
+        .replace(/^_+|_+$/g, "")
+        .trimEnd();
+      if (/^\s*(?:[-•]|\d+[.)])\s/.test(text)) return text;
+      const letters = text.replace(/[^A-Za-zÀ-ÿ]/g, "");
+      const upper = letters.replace(/[^A-ZÀ-Þ]/g, "").length;
+      if (letters.length < 3 || upper / letters.length <= 0.6) return text;
+      const lower = text.trim().toLowerCase();
+      return lower.charAt(0).toUpperCase() + lower.slice(1);
+    })
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+const recipeKey = (text: string) => cleanRecipeText(text).toLowerCase().replace(/\s+/g, " ");
+
+/** Two recipes that read the same once cleaned: the same title and the same text. */
+export function sameRecipe(
+  a: { title: string; content: string },
+  b: { title: string; content: string },
+): boolean {
+  return recipeKey(a.title) === recipeKey(b.title) && recipeKey(a.content) === recipeKey(b.content);
+}
+
 export function recipeTitle(recipe: string): string {
   const line = recipe
     .split("\n")
     .map((l) => l.replace(/[#*_`]/g, "").trim())
     .find((l) => l.length > 0);
-  return (line ?? "Receita").slice(0, 120);
+  return cleanRecipeText(line ?? "Receita").slice(0, 120) || "Receita";
 }
 
 export interface AchievementType {

@@ -188,5 +188,16 @@ Etapa 1 — base visual, navegação, Hoje, Treino, detalhe do treino e Cardio
 - [ ] Conferência em iPhone e Android reais (barra inferior nativa, interruptor nativo, teclado sobre os campos de carga): só aparelho prova. A nova cor de fundo/abertura exige nova instalação do app.
 - [ ] "Feito/Pendente" por treino e "Próximo treino" usam o que este celular registrou; o servidor só informa a contagem da semana. Sem histórico no aparelho, o próximo treino segue a ordem do plano pela contagem.
 
-Etapa 2 e 3 — demais telas (Dieta, Diário/foto do prato, Receitas, Compras, Evolução, Check-in, Avaliação, Perfil, Plano, Entrar e outras)
-- [ ] Ainda com o layout anterior; já recebem a paleta, o botão principal, os chips e os números novos pela base compartilhada.
+
+Etapa 2 — Entrar, Dieta, Diário, Lista de compras, Receitas e coerência (feita na prévia)
+- [x] Entrar: marca GB Engenharia do Movimento, mostrar/ocultar senha, recuperação em passo próprio (o aviso do link só aparece depois do pedido e é o mesmo com ou sem conta), sem "conta criada pela Equipe GB". Evidência: Quick view 390 px.
+- [x] Dieta: macros de cada dia vêm das refeições daquele dia (`expo/lib/diet.ts`, 7 testes). Fonte da incoerência: o plano guarda um só `macros_diarios` (o do dia de treino) e a tela mostrava esse conjunto também no descanso; as refeições do descanso já trazem os próprios macros. Sem macros nas refeições, a tela mostra só as kcal e "Macros deste dia não informados no plano".
+- [x] Diário: registro digitado sem macros aparece como "macros não informados", nunca 0/0/0 (`expo/lib/food-day.ts`, 4 testes); foto do prato como ação principal; macros opcionais ao digitar; explicação antes do pedido da câmera.
+- [x] Lista de compras: progresso, categorias recolhíveis, item riscado com marca; marcações preservadas (conferido após recarregar).
+- [x] Receitas: texto limpo na tela (`expo/lib/recipe-text.ts`, 5 testes), sem título repetido, tempo/kcal/macros só quando a receita informa, favorita com ícone, exclusão com confirmação. Servidor passa a salvar limpo e devolve a receita já existente em vez de duplicar (`src/lib/phone/extras.ts`, 2 testes) — vale no site publicado só após publicar.
+- [ ] Receitas já salvas continuam gravadas com asteriscos (11 de 11) e há 1 par duplicado: nada foi apagado nem regravado; aguardam autorização.
+- [ ] Conferência em aparelho: teclado sobre os campos de Entrar e do Diário, pedido de câmera, leitura real de foto do prato.
+- [ ] Nome do app nas lojas e no Perfil segue "Gabriel Baú" (ficha das lojas não foi tocada).
+
+Etapa 3 — Evolução, Check-in, Avaliação, Perfil, Plano, Conquistas, Anamnese, Conectar e demais
+- [ ] Ainda com o layout anterior.

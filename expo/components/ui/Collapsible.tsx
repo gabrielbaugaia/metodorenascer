@@ -15,6 +15,7 @@ export function Collapsible({ label, children }: { label: string; children: Reac
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
+        aria-expanded={open}
         onPress={() => {
           tick();
           setOpen((v) => !v);

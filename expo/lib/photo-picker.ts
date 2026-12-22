@@ -19,6 +19,18 @@ export type PickResult =
 
 export { PHOTO_PROBLEM } from "./problem-text";
 
+/** Whether the system has not yet asked about the camera, so the app explains why before it does. */
+export async function cameraNeedsPrimer(): Promise<boolean> {
+  if (!available || Platform.OS === "web") return false;
+  try {
+    const picker = await import("expo-image-picker");
+    const permission = await picker.getCameraPermissionsAsync();
+    return !permission.granted && permission.canAskAgain && permission.status === picker.PermissionStatus.UNDETERMINED;
+  } catch {
+    return false;
+  }
+}
+
 /** Takes a photo or picks one from the library, shrunk to a JPEG small enough to send in one request. */
 export async function pickPhoto(from: "camera" | "library"): Promise<PickResult> {
   if (!available) return { kind: "unavailable" };

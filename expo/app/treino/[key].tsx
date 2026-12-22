@@ -243,6 +243,7 @@ export default function TreinoDoDia() {
                 <View>
                   <View className="mt-item flex-row gap-item">
                     <Field
+                      className="flex-1"
                       label={item.lastLoad ? `Carga · última ${String(item.lastLoad.weightKg).replace(".", ",")}` : "Carga"}
                       unit="kg"
                       accessibilityLabel={`Carga de ${item.name} em quilos`}
@@ -252,6 +253,7 @@ export default function TreinoDoDia() {
                       placeholder="0"
                     />
                     <Field
+                      className="flex-1"
                       label={item.lastLoad ? `Reps · última ${item.lastLoad.reps}` : "Reps"}
                       accessibilityLabel={`Repetições de ${item.name}`}
                       value={typed[index]?.reps ?? ""}
