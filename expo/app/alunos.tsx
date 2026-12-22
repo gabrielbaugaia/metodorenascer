@@ -61,7 +61,7 @@ export default function Alunos() {
             </View>
             {item.weightKg !== null ? (
               <View className="ml-item flex-row items-baseline">
-                <Text className="font-display text-[22px] leading-[28px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>{one(item.weightKg)}</Text>
+                <Text className="font-strong text-[22px] leading-[28px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>{one(item.weightKg)}</Text>
                 <Text className="ml-inline font-body text-[13px] leading-[18px] text-muted-foreground">kg</Text>
               </View>
             ) : null}

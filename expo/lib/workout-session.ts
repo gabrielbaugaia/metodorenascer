@@ -31,17 +31,22 @@ function load(): Promise<void> {
   return loaded;
 }
 
-export function useWorkoutSession(key: string): WorkoutSession | null {
+/** The workout in progress on this phone, whichever it is. */
+export function useActiveWorkout(): WorkoutSession | null {
   useEffect(() => {
     void load();
   }, []);
-  const current = useSyncExternalStore(
+  return useSyncExternalStore(
     (l) => {
       listeners.add(l);
       return () => listeners.delete(l);
     },
     () => session,
   );
+}
+
+export function useWorkoutSession(key: string): WorkoutSession | null {
+  const current = useActiveWorkout();
   return current?.key === key ? current : null;
 }
 

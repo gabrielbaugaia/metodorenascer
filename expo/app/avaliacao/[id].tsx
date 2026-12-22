@@ -28,7 +28,7 @@ function Reading({ label, value, unit, first }: { label: string; value: string; 
       {first ? null : <RowLine />}
       <Text className="flex-1 font-body text-[17px] leading-[22px] text-foreground">{label}</Text>
       <View className="flex-row items-baseline">
-        <Text className="font-display text-[22px] leading-[28px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+        <Text className="font-strong text-[22px] leading-[28px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
           {value}
         </Text>
         {unit ? <Text className="ml-inline font-body text-[13px] leading-[18px] text-muted-foreground">{unit}</Text> : null}
@@ -71,7 +71,7 @@ export default function Avaliacao() {
             <Text className="font-medium text-[15px] leading-[20px] text-muted-foreground">Avaliação física, {longDate(data.date)}</Text>
             {data.bodyFatPct !== null ? (
               <View className="mt-stack flex-row items-baseline" accessible accessibilityLabel={`${one(data.bodyFatPct)} por cento de gordura`}>
-                <Text className="font-display text-[76px] leading-[90px] text-foreground" style={{ fontVariant: ["tabular-nums"], letterSpacing: -2 }}>
+                <Text className="font-strong text-[44px] leading-[52px] text-foreground" style={{ fontVariant: ["tabular-nums"], letterSpacing: -1 }}>
                   {one(data.bodyFatPct)}
                 </Text>
                 <Text className="ml-stack font-body text-[17px] leading-[22px] text-muted-foreground">% de gordura</Text>

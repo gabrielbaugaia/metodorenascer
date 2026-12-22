@@ -30,7 +30,7 @@ export default function Conquistas() {
       ) : data ? (
         <View>
           <View className="mt-group flex-row items-baseline">
-            <Text className="font-display text-[68px] leading-[80px] text-primary" style={{ fontVariant: ["tabular-nums"], letterSpacing: -1.5 }}>{data.currentStreak}</Text>
+            <Text className="font-strong text-[44px] leading-[52px] text-primary" style={{ fontVariant: ["tabular-nums"], letterSpacing: -1 }}>{data.currentStreak}</Text>
             <Text className="ml-stack font-body text-[17px] leading-[22px] text-muted-foreground">{data.currentStreak === 1 ? "dia seguido de treino" : "dias seguidos de treino"}</Text>
           </View>
           <Text className="font-body text-[15px] leading-[20px] text-muted-foreground">

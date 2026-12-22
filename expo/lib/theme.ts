@@ -4,7 +4,7 @@ import { type ColorValue, DynamicColorIOS, Platform, StyleSheet } from "react-na
 
 export { innerRadius, radius } from "./radius";
 
-// Type: Fraunces for figures and titles, Inter Tight for everything read.
+// Type: Inter Tight for everything read and every figure; Fraunces only for a screen's editorial title.
 export const font = {
   display: "Fraunces_500Medium",
   body: "InterTight_400Regular",
@@ -18,40 +18,48 @@ export const space = { inline: 4, stack: 8, item: 12, inset: 16, margin: 20, gro
 // One device pixel: the width of every separator line (`border-hairline`, `h-hairline` in classes).
 export const hairline = StyleSheet.hairlineWidth;
 
-// The idea: a bronze plate on graphite. Figures in Fraunces, the week as a bronze rule, everything else quiet.
+// Figures that change keep their width.
+export const tabular = { fontVariant: ["tabular-nums" as const] };
+
+// The idea: black ground, graphite surfaces in layers, warm white ink. Bronze marks progress and what is selected;
+// grey-green marks what is done.
 // Hex mirror of the RGB channels in global.css — change a token in both places.
 export const palette = {
   light: {
-    background: "#07090d",
-    foreground: "#f2efe8",
-    card: "#111722",
-    cardForeground: "#f2efe8",
+    background: "#0b0b0b",
+    foreground: "#edebe7",
+    card: "#1e1e1e",
+    cardForeground: "#edebe7",
     primary: "#b08a57",
-    primaryForeground: "#07090d",
-    secondary: "#171d29",
-    secondaryForeground: "#f2efe8",
-    muted: "#171d29",
-    mutedForeground: "#a09a8c",
+    primaryForeground: "#0b0b0b",
+    secondary: "#2a2a2a",
+    secondaryForeground: "#cfcfcf",
+    muted: "#2a2a2a",
+    mutedForeground: "#a3a39f",
     destructive: "#ff6b6b",
-    destructiveForeground: "#07090d",
-    border: "#1f2633",
-    input: "#171d29",
+    destructiveForeground: "#0b0b0b",
+    border: "#3a3a3a",
+    input: "#2a2a2a",
+    sage: "#2f3a36",
+    sageForeground: "#b8c9c1",
   },
   dark: {
-    background: "#07090d",
-    foreground: "#f2efe8",
-    card: "#111722",
-    cardForeground: "#f2efe8",
+    background: "#0b0b0b",
+    foreground: "#edebe7",
+    card: "#1e1e1e",
+    cardForeground: "#edebe7",
     primary: "#b08a57",
-    primaryForeground: "#07090d",
-    secondary: "#171d29",
-    secondaryForeground: "#f2efe8",
-    muted: "#171d29",
-    mutedForeground: "#a09a8c",
+    primaryForeground: "#0b0b0b",
+    secondary: "#2a2a2a",
+    secondaryForeground: "#cfcfcf",
+    muted: "#2a2a2a",
+    mutedForeground: "#a3a39f",
     destructive: "#ff6b6b",
-    destructiveForeground: "#07090d",
-    border: "#1f2633",
-    input: "#171d29",
+    destructiveForeground: "#0b0b0b",
+    border: "#3a3a3a",
+    input: "#2a2a2a",
+    sage: "#2f3a36",
+    sageForeground: "#b8c9c1",
   },
 } as const;
 

@@ -176,3 +176,17 @@
 - [ ] Ficha das lojas (`store.config.json`): mantida sob a chave `en-US`, a única que o envio pelo Lovable lê; os textos já estão em português e não há tradução em inglês. O idioma principal "Português (Brasil)" é escolhido nos consoles das lojas, no envio; endereço público da política depois de publicar o site.
 - [x] Admin → Planos de Venda virou histórico somente leitura (5 planos antigos marcados "Encerrado", sem chave, edição ou ação); teste impede preço antigo em tela de aluno; conferido no navegador em 390 px.
 - [ ] Publicar, enviar às lojas, textos `[CONFIRMAR]` do jurídico: fora desta fase.
+
+## Pedido atual — redesign visual do app nativo (3 etapas, somente prévia, sem publicar)
+
+Etapa 1 — base visual, navegação, Hoje, Treino, detalhe do treino e Cardio
+- [x] Paleta nova (preto #0B0B0B, grafite #1E1E1E, #3A3A3A, branco quente #EDEBE7, cinza-esverdeado #2F3A36, bronze só como acento) em `expo/global.css`, `expo/lib/theme.ts`, `expo/tailwind.config.ts`, `expo/app.json` (fundo e abertura). Evidência: Quick view em 390 px.
+- [x] Componentes compartilhados em `expo/components/ui`: Button (um só botão principal em iPhone, Android e Quick view), Card/FeatureCard, Chip, Field/Input, ProgressBar/Segments, StatusBadge/IconTile/LetterTile, MetricTile, Collapsible; avisos, esqueleto de carregamento, interruptor e barra inferior ajustados.
+- [x] Números sem serifa em todo o app (inclusive Dieta, Evolução, Compras, Diário, Conquistas, Avaliação e Alunos, só a fonte e o tamanho); serifa apenas no título da tela.
+- [x] Hoje, Treino, detalhe do treino e Cardio redesenhados. Evidência: Quick view com respostas simuladas em 390 px, sem estouro lateral; última ação do treino acima da barra fixa (medido).
+- [x] Testes do app: 64 em 12 arquivos; tipos (app e Quick view) e lint sem erros.
+- [ ] Conferência em iPhone e Android reais (barra inferior nativa, interruptor nativo, teclado sobre os campos de carga): só aparelho prova. A nova cor de fundo/abertura exige nova instalação do app.
+- [ ] "Feito/Pendente" por treino e "Próximo treino" usam o que este celular registrou; o servidor só informa a contagem da semana. Sem histórico no aparelho, o próximo treino segue a ordem do plano pela contagem.
+
+Etapa 2 e 3 — demais telas (Dieta, Diário/foto do prato, Receitas, Compras, Evolução, Check-in, Avaliação, Perfil, Plano, Entrar e outras)
+- [ ] Ainda com o layout anterior; já recebem a paleta, o botão principal, os chips e os números novos pela base compartilhada.

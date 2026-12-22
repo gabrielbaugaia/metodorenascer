@@ -51,7 +51,7 @@ export default function Compras() {
         <Notice title="Sem itens por enquanto" body="A lista aparece aqui assim que a Equipe GB publicar o seu plano alimentar." />
       ) : (
         <View className="mt-group flex-row items-baseline" accessible accessibilityLabel={`${inCart} de ${all.length} itens no carrinho`}>
-          <Text className="font-display text-[76px] leading-[90px] text-foreground" style={{ fontVariant: ["tabular-nums"], letterSpacing: -2 }}>
+          <Text className="font-strong text-[44px] leading-[52px] text-foreground" style={{ fontVariant: ["tabular-nums"], letterSpacing: -1 }}>
             {inCart}
           </Text>
           <Text className="ml-stack flex-1 font-body text-[17px] leading-[22px] text-muted-foreground">de {all.length} itens no carrinho</Text>

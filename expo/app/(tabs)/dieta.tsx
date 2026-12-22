@@ -43,7 +43,7 @@ export default function Dieta() {
       ) : (
         <View>
           <View className="mt-group flex-row items-baseline" accessible accessibilityLabel={kcal === null ? "Calorias do dia sem definição" : `${Math.round(kcal)} quilocalorias por dia`}>
-            <Text className="font-display text-[76px] leading-[90px] text-foreground" style={{ fontVariant: ["tabular-nums"], letterSpacing: -2 }}>
+            <Text className="font-strong text-[44px] leading-[52px] text-foreground" style={{ fontVariant: ["tabular-nums"], letterSpacing: -1 }}>
               {kcal === null ? "—" : String(Math.round(kcal)).replace(/\B(?=(\d{3})+(?!\d))/g, ".")}
             </Text>
             <Text className="ml-stack font-body text-[17px] leading-[22px] text-muted-foreground">kcal por dia</Text>
@@ -58,7 +58,7 @@ export default function Dieta() {
             ).map(([label, value]) => (
               <View key={label} className="flex-1">
                 <View className="flex-row items-baseline">
-                  <Text className="font-display text-[22px] leading-[28px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+                  <Text className="font-strong text-[22px] leading-[28px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
                     {grams(value)}
                   </Text>
                   {value === null ? null : <Text className="ml-inline font-body text-[13px] leading-[18px] text-muted-foreground">g</Text>}
@@ -127,7 +127,7 @@ export default function Dieta() {
             <Text className="flex-1 font-medium text-[17px] leading-[22px] text-foreground">{item.name}</Text>
             {item.kcal !== null ? (
               <View className="ml-item flex-row items-baseline">
-                <Text className="font-display text-[22px] leading-[28px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+                <Text className="font-strong text-[22px] leading-[28px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
                   {Math.round(item.kcal)}
                 </Text>
                 <Text className="ml-inline font-body text-[13px] leading-[18px] text-muted-foreground">kcal</Text>

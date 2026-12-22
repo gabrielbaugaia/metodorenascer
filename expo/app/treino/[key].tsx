@@ -6,9 +6,14 @@ import { FlatList, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, Te
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Countdown, LiveTime } from "@/components/native";
-import { remoteState, RowLine } from "@/components/screen";
-import { GlassButton } from "@/components/ui/GlassButton";
-import { Input } from "@/components/ui/Input";
+import { stackHeader } from "@/components/choice";
+import { remoteState } from "@/components/screen";
+import { StatusBadge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Collapsible } from "@/components/ui/Collapsible";
+import { Field } from "@/components/ui/Input";
+import { ProgressBar, Segments } from "@/components/ui/Progress";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, completeWorkout, type CompleteWorkoutInput, getTraining, type GetTrainingOutput } from "@/lib/api.gen";
 import { saoPauloDay } from "@/lib/day";
@@ -20,10 +25,13 @@ import { useNotificationPermission } from "@/lib/os/notifications";
 import { keepForLater } from "@/lib/outbox-store";
 import { notifications } from "@/lib/reminders";
 import { symbolProps } from "@/lib/symbols";
-import { accentDeep, space, useThemeColors } from "@/lib/theme";
+import { useToastClearance } from "@/lib/toast-clearance";
+import { space, tabular, useThemeColors } from "@/lib/theme";
 import { lastTraining, rememberTraining } from "@/lib/training-store";
 import { useRemote } from "@/lib/use-remote";
+import { exerciseCount } from "@/lib/workout-progress";
 import { parseRestSeconds, parseSetCount, sessionMinutes } from "@/lib/workout-math";
+import { rememberWorkoutDone } from "@/lib/workout-progress-store";
 import { addRest, clearWorkoutSession, completeSet, endRest, undoSet, useWorkoutSession } from "@/lib/workout-session";
 import { setsToSend } from "@/lib/workout-state";
 
@@ -36,8 +44,8 @@ const EFFORTS: { value: Effort; label: string; detail: string }[] = [
   { value: "intenso", label: "Intenso", detail: "Perto do limite" },
   { value: "maximo", label: "Máximo", detail: "Não sobrou nada" },
 ];
-const ACTION_HEIGHT = 50;
-const REST_HEIGHT = 64;
+// The bottom bar before it is measured: the main action and its padding.
+const BAR_FALLBACK = 96;
 
 export default function TreinoDoDia() {
   const { key } = useLocalSearchParams<{ key: string }>();
@@ -48,6 +56,10 @@ export default function TreinoDoDia() {
   const [asking, setAsking] = useState(false);
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  // The bottom bar grows with the rest timer; the list keeps that much room under its last card.
+  const [barHeight, setBarHeight] = useState(BAR_FALLBACK);
+  // "Série registrada · Desfazer" rises above the bar instead of over the main action.
+  useToastClearance(Math.max(0, barHeight - insets.bottom));
   // What the student typed for the next set of each exercise; it rides along when the set is marked.
   const [typed, setTyped] = useState<Record<number, { kg: string; reps: string }>>({});
   const cached = lastTraining();
@@ -103,6 +115,7 @@ export default function TreinoDoDia() {
     };
     const done = (message: string, completedThisWeek?: number) => {
       if (data) rememberTraining({ ...data, doneToday: true, completedThisWeek: completedThisWeek ?? data.completedThisWeek + (data.doneToday ? 0 : 1) });
+      rememberWorkoutDone(key, record.performedOn ?? saoPauloDay());
       success();
       clearWorkoutSession();
       setAsking(false);
@@ -137,23 +150,35 @@ export default function TreinoDoDia() {
     <View>
       {workout ? (
         <View>
-          <Text accessibilityRole="header" className="font-display text-[34px] leading-[41px] text-foreground" style={{ letterSpacing: -0.8 }}>
+          <Text accessibilityRole="header" className="font-display text-[28px] leading-[34px] text-foreground" style={{ letterSpacing: -0.4 }}>
             {workout.label}
           </Text>
-          {workout.focus ? <Text className="mt-inline font-body text-[17px] leading-[22px] text-muted-foreground">{workout.focus}</Text> : null}
-          {live ? (
-            <View className="mt-inset flex-row items-baseline" accessible accessibilityLabel="Tempo de treino">
-              <LiveTime date={new Date(live.startedAt)} format="timer" size={28} weight="medium" />
-              <Text className="ml-stack flex-1 font-body text-[15px] leading-[20px] text-muted-foreground">
-                de treino · {finished} de {workout.exercises.length} exercícios
-              </Text>
-            </View>
-          ) : (
-            <Text className="mt-inset font-body text-[15px] leading-[20px] text-muted-foreground">
-              Marque cada série ao terminar. O tempo de treino e o intervalo começam sozinhos.
-            </Text>
-          )}
-          <View className="h-[32px]" />
+          {workout.focus ? <Text className="mt-inline font-body text-[15px] leading-[20px] text-muted-foreground">{workout.focus}</Text> : null}
+          <Card className="mb-item mt-margin p-inset">
+            {live ? (
+              <View>
+                <View className="flex-row items-center justify-between">
+                  <View className="flex-row items-baseline" accessible accessibilityLabel="Tempo de treino">
+                    <LiveTime date={new Date(live.startedAt)} format="timer" size={28} weight="semibold" />
+                    <Text className="ml-stack font-body text-[15px] leading-[20px] text-muted-foreground">de treino</Text>
+                  </View>
+                  <Text className="font-medium text-[15px] leading-[20px] text-secondary-foreground" style={tabular}>
+                    {finished} de {workout.exercises.length}
+                  </Text>
+                </View>
+                <View className="mt-item">
+                  <ProgressBar value={workout.exercises.length ? finished / workout.exercises.length : 0} label={`${finished} de ${workout.exercises.length} exercícios concluídos`} />
+                </View>
+              </View>
+            ) : (
+              <View className="flex-row items-center gap-item">
+                <SymbolView {...symbolProps("timer")} size={20} tintColor={colors.primary} />
+                <Text className="flex-1 font-body text-[15px] leading-[20px] text-muted-foreground">
+                  {exerciseCount(workout.exercises.length)}. O tempo começa na primeira série registrada.
+                </Text>
+              </View>
+            )}
+          </Card>
         </View>
       ) : (
         (pending ?? <Text className="font-body text-[17px] leading-[22px] text-muted-foreground">Este treino não está mais no seu plano.</Text>)
@@ -163,142 +188,185 @@ export default function TreinoDoDia() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"} className="bg-background">
-      <Stack.Screen options={{ headerShown: true, title: "", headerBackTitle: "Treino", headerShadowVisible: false, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.primary }} />
+      <Stack.Screen options={stackHeader("Treino", colors)} />
       <FlatList<Exercise>
         data={workout?.exercises ?? []}
         keyExtractor={(_, i) => String(i)}
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={header}
-        contentContainerStyle={{ ...readable, paddingHorizontal: space.margin, paddingTop: space.inset, paddingBottom: insets.bottom + ACTION_HEIGHT + (resting ? REST_HEIGHT : 0) + space.pause }}
-        renderItem={({ item, index }) => (
-          <View className="min-h-[64px] py-item">
-            {index > 0 ? <RowLine /> : null}
-            <View className="flex-row items-baseline">
-              <Text className="flex-1 font-medium text-[17px] leading-[22px] text-foreground">{item.name}</Text>
-              <Text className="ml-item font-display text-[22px] leading-[28px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
-                {[item.sets, item.reps].filter(Boolean).join(" × ") || "—"}
-              </Text>
-            </View>
-            {item.rest ? <Text className="mt-inline font-body text-[15px] leading-[20px] text-muted-foreground">Descanso {item.rest}</Text> : null}
-            {item.tips ? <Text className="mt-inline font-body text-[15px] leading-[20px] text-muted-foreground">{item.tips}</Text> : null}
-            {item.lastLoad ? (
-              <Text className="mt-inline font-body text-[15px] leading-[20px] text-muted-foreground" style={{ fontVariant: ["tabular-nums"] }}>
-                Última vez: {String(item.lastLoad.weightKg).replace(".", ",")} kg × {item.lastLoad.reps}
-              </Text>
-            ) : null}
-            {(live?.done[index] ?? 0) < setsOf(item) ? (
-              <View className="mt-stack flex-row items-center gap-stack">
-                <Input
-                  accessibilityLabel={`Carga de ${item.name} em quilos`}
-                  value={typed[index]?.kg ?? ""}
-                  onChangeText={(kg) => setTyped((current) => ({ ...current, [index]: { kg, reps: current[index]?.reps ?? "" } }))}
-                  keyboardType="decimal-pad"
-                  placeholder="Carga (kg)"
-                  placeholderTextColor={colors.mutedForeground}
-                  className="w-[128px] font-body text-[17px]"
-                />
-                <Input
-                  accessibilityLabel={`Repetições de ${item.name}`}
-                  value={typed[index]?.reps ?? ""}
-                  onChangeText={(reps) => setTyped((current) => ({ ...current, [index]: { kg: current[index]?.kg ?? "", reps } }))}
-                  keyboardType="number-pad"
-                  placeholder="Reps"
-                  placeholderTextColor={colors.mutedForeground}
-                  className="w-[96px] font-body text-[17px]"
-                />
-              </View>
-            ) : null}
-            <View className="mt-stack flex-row items-center">
-              {(live?.done[index] ?? 0) >= setsOf(item) ? (
-                <View accessible accessibilityLabel="Todas as séries feitas" className="min-h-[44px] flex-1 flex-row items-center">
-                  <SymbolView {...symbolProps("checkmark.circle")} size={18} tintColor={colors.primary} />
-                  <Text className="ml-stack font-body text-[15px] leading-[20px] text-muted-foreground">{setsOf(item)} séries feitas</Text>
-                </View>
-              ) : (
-                <View className="flex-1 flex-row">
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`Registrar série ${(live?.done[index] ?? 0) + 1} de ${setsOf(item)} de ${item.name}`}
-                    onPress={() => markSet(item, index)}
-                    className="min-h-[44px] justify-center rounded-control bg-secondary px-inset active:opacity-70"
-                  >
-                    <Text className="font-medium text-[15px] leading-[20px] text-primary" style={{ fontVariant: ["tabular-nums"] }}>
-                      Série {(live?.done[index] ?? 0) + 1} de {setsOf(item)} feita
+        ItemSeparatorComponent={() => <View className="h-item" />}
+        contentContainerStyle={{ ...readable, paddingHorizontal: space.margin, paddingTop: space.inset, paddingBottom: (workout ? barHeight : insets.bottom) + space.group }}
+        renderItem={({ item, index }) => {
+          const total = setsOf(item);
+          const made = Math.min(total, live?.done[index] ?? 0);
+          const complete = made >= total;
+          const prescription = [item.sets, item.reps].filter(Boolean).join(" × ");
+          return (
+            <Card className={complete ? "border-sage-foreground/30 p-inset" : "p-inset"}>
+              <View className="flex-row items-start gap-item">
+                <View className={complete ? "h-[32px] w-[32px] items-center justify-center rounded-full bg-sage" : "h-[32px] w-[32px] items-center justify-center rounded-full bg-foreground/[0.07]"}>
+                  {complete ? (
+                    <SymbolView {...symbolProps("checkmark")} size={15} tintColor={colors.sageForeground} />
+                  ) : (
+                    <Text className="font-strong text-[13px] leading-[18px] text-secondary-foreground" style={tabular}>
+                      {index + 1}
                     </Text>
-                  </Pressable>
+                  )}
+                </View>
+                <View className="flex-1">
+                  <Text className="font-strong text-[17px] leading-[22px] text-foreground">{item.name}</Text>
+                  {item.rest ? <Text className="font-body text-[13px] leading-[18px] text-muted-foreground">Descanso {item.rest}</Text> : null}
+                </View>
+                {prescription ? (
+                  <View className="min-h-[32px] justify-center rounded-control bg-foreground/[0.07] px-[10px]">
+                    <Text className="font-strong text-[15px] leading-[20px] text-foreground" style={tabular}>
+                      {prescription}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
+
+              <View className="mt-item flex-row items-center gap-item">
+                <View className="flex-1">
+                  <Segments total={total} done={made} label={`${made} de ${total} séries feitas`} />
+                </View>
+                {complete ? (
+                  <StatusBadge state="done" label="Concluído" />
+                ) : (
+                  <Text className="font-medium text-[13px] leading-[18px] text-muted-foreground" style={tabular}>
+                    {made} de {total} séries
+                  </Text>
+                )}
+              </View>
+
+              {complete ? null : (
+                <View>
+                  <View className="mt-item flex-row gap-item">
+                    <Field
+                      label={item.lastLoad ? `Carga · última ${String(item.lastLoad.weightKg).replace(".", ",")}` : "Carga"}
+                      unit="kg"
+                      accessibilityLabel={`Carga de ${item.name} em quilos`}
+                      value={typed[index]?.kg ?? ""}
+                      onChangeText={(kg) => setTyped((current) => ({ ...current, [index]: { kg, reps: current[index]?.reps ?? "" } }))}
+                      keyboardType="decimal-pad"
+                      placeholder="0"
+                    />
+                    <Field
+                      label={item.lastLoad ? `Reps · última ${item.lastLoad.reps}` : "Reps"}
+                      accessibilityLabel={`Repetições de ${item.name}`}
+                      value={typed[index]?.reps ?? ""}
+                      onChangeText={(reps) => setTyped((current) => ({ ...current, [index]: { kg: current[index]?.kg ?? "", reps } }))}
+                      keyboardType="number-pad"
+                      placeholder="0"
+                    />
+                  </View>
+                  <Button
+                    variant="tinted"
+                    className="mt-item"
+                    icon="checkmark"
+                    accessibilityLabel={`Registrar série ${made + 1} de ${total} de ${item.name}`}
+                    onPress={() => markSet(item, index)}
+                  >
+                    {`Registrar série ${made + 1}`}
+                  </Button>
                 </View>
               )}
-              {item.videoUrl ? (
-                <Pressable
-                  accessibilityRole="link"
-                  onPress={() => item.videoUrl && Linking.openURL(item.videoUrl)}
-                  className="ml-item min-h-[44px] justify-center active:opacity-70"
-                >
-                  <Text className="font-medium text-[15px] leading-[20px] text-primary">Ver execução</Text>
-                </Pressable>
+
+              {item.tips || item.videoUrl ? (
+                <View className="mt-stack">
+                  <View className="h-hairline bg-foreground/10" />
+                  {item.tips ? (
+                    <Collapsible label="Orientações">
+                      <Text className="font-body text-[15px] leading-[21px] text-muted-foreground">{item.tips}</Text>
+                    </Collapsible>
+                  ) : null}
+                  {item.videoUrl ? (
+                    <Pressable accessibilityRole="link" onPress={() => item.videoUrl && Linking.openURL(item.videoUrl)} className="min-h-[44px] flex-row items-center gap-stack active:opacity-70">
+                      <SymbolView {...symbolProps("play.circle")} size={18} tintColor={colors.primary} />
+                      <Text className="flex-1 font-medium text-[15px] leading-[20px] text-secondary-foreground">Ver execução</Text>
+                      <SymbolView {...symbolProps("chevron.right")} size={15} tintColor={colors.mutedForeground} />
+                    </Pressable>
+                  ) : null}
+                </View>
               ) : null}
-            </View>
-          </View>
-        )}
+            </Card>
+          );
+        }}
       />
 
       {workout ? (
-        <View className="absolute bottom-0 left-0 right-0 bg-background" style={{ paddingHorizontal: space.margin, paddingTop: space.item, paddingBottom: insets.bottom + space.item }}>
+        <View
+          onLayout={(event) => setBarHeight(Math.ceil(event.nativeEvent.layout.height))}
+          className="absolute bottom-0 left-0 right-0 border-t-hairline border-foreground/10 bg-background"
+          style={{ paddingHorizontal: space.margin, paddingTop: space.item, paddingBottom: insets.bottom + space.item }}
+        >
           <View style={readable}>
             {live?.restEndsAt != null ? (
-              <View className="mb-item min-h-[52px] flex-row items-center rounded-control bg-card px-inset">
-                <View className="flex-1 flex-row items-baseline" accessible accessibilityLabel="Intervalo de descanso">
+              <View className="mb-item min-h-[60px] flex-row items-center rounded-card border-hairline border-primary/40 bg-card px-inset">
+                <View className="flex-1" accessible accessibilityLabel="Intervalo de descanso">
+                  <Text className="font-medium text-[13px] leading-[18px] text-muted-foreground">Descanso</Text>
                   <Countdown
                     to={new Date(live.restEndsAt)}
-                    size={28}
-                    weight="medium"
+                    size={22}
+                    weight="semibold"
                     color={colors.primary}
                     onEnd={() => {
                       success();
                       endRest();
                     }}
                   />
-                  <Text className="ml-stack font-body text-[15px] leading-[20px] text-muted-foreground">de descanso</Text>
                 </View>
-                <Pressable accessibilityRole="button" accessibilityLabel="Mais 15 segundos de descanso" onPress={() => { tick(); addRest(15); }} className="min-h-[44px] min-w-[56px] items-center justify-center active:opacity-70">
-                  <Text className="font-medium text-[15px] leading-[20px] text-foreground">+15 s</Text>
+                <Pressable accessibilityRole="button" accessibilityLabel="Mais 15 segundos de descanso" onPress={() => { tick(); addRest(15); }} className="min-h-[44px] min-w-[64px] items-center justify-center rounded-control bg-foreground/[0.07] px-item active:opacity-70">
+                  <Text className="font-strong text-[15px] leading-[20px] text-foreground">+15 s</Text>
                 </Pressable>
-                <Pressable accessibilityRole="button" accessibilityLabel="Pular o descanso" onPress={() => { tick(); endRest(); }} className="ml-stack min-h-[44px] min-w-[56px] items-center justify-center active:opacity-70">
-                  <Text className="font-medium text-[15px] leading-[20px] text-primary">Pular</Text>
+                <Pressable accessibilityRole="button" accessibilityLabel="Pular o descanso" onPress={() => { tick(); endRest(); }} className="ml-stack min-h-[44px] min-w-[64px] items-center justify-center rounded-control bg-foreground/[0.07] px-item active:opacity-70">
+                  <Text className="font-strong text-[15px] leading-[20px] text-foreground">Pular</Text>
                 </Pressable>
               </View>
             ) : null}
             {data?.doneToday ? (
-              <View accessibilityRole="text" className="min-h-[50px] items-center justify-center rounded-control bg-secondary px-inset">
-                <Text className="font-body text-[15px] leading-[20px] text-muted-foreground">Treino de hoje registrado</Text>
+              <View accessibilityRole="text" className="min-h-[54px] flex-row items-center justify-center gap-stack rounded-[16px] bg-sage px-inset">
+                <SymbolView {...symbolProps("checkmark.circle.fill", { android: "check_circle" })} size={18} tintColor={colors.sageForeground} />
+                <Text className="font-strong text-[15px] leading-[20px] text-sage-foreground">Treino de hoje registrado</Text>
               </View>
             ) : (
-              <GlassButton label="Concluir treino" prominent fullWidth tint={accentDeep} onPress={() => { tick(); setAsking(true); }} />
+              <Button size="large" onPress={() => { tick(); setAsking(true); }}>
+                Concluir treino
+              </Button>
             )}
           </View>
         </View>
       ) : null}
 
       <Modal visible={asking} transparent animationType="slide" onRequestClose={() => setAsking(false)}>
-        <Pressable className="flex-1" accessibilityLabel="Fechar" onPress={() => setAsking(false)} />
-        <View className="rounded-t-[28px] bg-card" style={{ paddingHorizontal: space.margin, paddingTop: space.group, paddingBottom: insets.bottom + space.group }}>
+        <Pressable className="flex-1 bg-background/60" accessibilityLabel="Fechar" onPress={() => setAsking(false)} />
+        <View className="rounded-t-[24px] border-t-hairline border-foreground/15 bg-card" style={{ paddingHorizontal: space.margin, paddingTop: space.margin, paddingBottom: insets.bottom + space.margin }}>
           <View style={readable}>
-            <Text accessibilityRole="header" className="font-display text-[22px] leading-[28px] text-foreground">Como foi o esforço?</Text>
-            <View className="mt-inset">
+            <Text accessibilityRole="header" className="font-strong text-[22px] leading-[28px] text-foreground">Como foi o esforço?</Text>
+            <View className="mt-inset gap-stack">
               {EFFORTS.map((effort, i) => (
                 <Pressable
                   key={effort.value}
                   accessibilityRole="button"
+                  accessibilityLabel={`${effort.label}. ${effort.detail}`}
                   disabled={saving}
                   onPress={() => finish(effort.value)}
-                  className="min-h-[56px] justify-center active:opacity-70"
+                  className={saving ? "min-h-[60px] flex-row items-center gap-item rounded-control border-hairline border-foreground/10 bg-secondary px-inset opacity-50" : "min-h-[60px] flex-row items-center gap-item rounded-control border-hairline border-foreground/10 bg-secondary px-inset active:bg-foreground/15"}
                 >
-                  {i > 0 ? <RowLine /> : null}
-                  <Text className="font-medium text-[17px] leading-[22px] text-foreground">{effort.label}</Text>
-                  <Text className="font-body text-[15px] leading-[20px] text-muted-foreground">{effort.detail}</Text>
+                  {/* Effort as a small scale: one more mark per step. */}
+                  <View className="flex-row items-end gap-[3px]" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                    {EFFORTS.map((_, step) => (
+                      <View key={step} className={step <= i ? "w-[5px] rounded-full bg-primary" : "w-[5px] rounded-full bg-foreground/15"} style={{ height: 8 + step * 4 }} />
+                    ))}
+                  </View>
+                  <View className="flex-1">
+                    <Text className="font-strong text-[17px] leading-[22px] text-foreground">{effort.label}</Text>
+                    <Text className="font-body text-[13px] leading-[18px] text-muted-foreground">{effort.detail}</Text>
+                  </View>
                 </Pressable>
               ))}
             </View>
+            {saving ? <Text className="mt-item font-body text-[15px] leading-[20px] text-muted-foreground">Registrando…</Text> : null}
             {problem ? <Text className="mt-item font-body text-[15px] leading-[20px] text-destructive">{problem}</Text> : null}
           </View>
         </View>

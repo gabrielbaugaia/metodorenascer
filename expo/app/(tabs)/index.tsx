@@ -1,20 +1,33 @@
 import { useRouter } from "expo-router";
+import type { AndroidSymbol, SFSymbol } from "expo-symbols";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
 
 import { useTabInsets } from "@/components/screen";
+import { IconTile, LetterTile, StatusBadge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Card, FeatureCard } from "@/components/ui/Card";
+import { MetricTile } from "@/components/ui/MetricTile";
+import { getTraining } from "@/lib/api.gen";
 import { tick } from "@/lib/haptics";
 import { type DaySummary, formatSleep, noReadings, type Workout } from "@/lib/health-days";
 import { readable } from "@/lib/layout";
+import { useSession } from "@/lib/supabase-auth";
 import { symbolProps } from "@/lib/symbols";
-import { space, useThemeColors } from "@/lib/theme";
+import { space, tabular, useThemeColors } from "@/lib/theme";
+import { rememberTraining } from "@/lib/training-store";
 import { useHealth } from "@/lib/use-health";
+import { useRemote } from "@/lib/use-remote";
+import { exerciseCount, nextWorkoutKey, workoutLetter } from "@/lib/workout-progress";
+import { useDoneWorkouts } from "@/lib/workout-progress-store";
+import { useActiveWorkout } from "@/lib/workout-session";
 
 const WEEKDAY = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+const SHORT_DAY = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const LETTER = ["D", "S", "T", "Q", "Q", "S", "S"];
-const MONTH = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
-const RULE_HEIGHT = 72;
+const MONTH = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const BAR_HEIGHT = 56;
 
 const parseDay = (key: string) => {
   const [y, m, d] = key.split("-").map(Number);
@@ -25,19 +38,101 @@ const clock = (iso: string) => {
   const d = new Date(iso);
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 };
+const greeting = (hour: number) => (hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite");
 
-type Reading = { symbol: Parameters<typeof symbolProps>[0]; android: NonNullable<Parameters<typeof symbolProps>[1]>["android"]; label: string; value: string | null; unit: string };
+type Reading = { sf: SFSymbol; android: AndroidSymbol; label: string; value: string | null; unit: string };
 
 function readings(day: DaySummary): Reading[] {
   const sleep = day.sleepMinutes === null ? null : formatSleep(day.sleepMinutes);
   return [
-    { symbol: "bed.double.fill", android: "bed", label: "Sono", value: sleep ? `${sleep.hours} h ${String(sleep.minutes).padStart(2, "0")}` : null, unit: "min" },
-    { symbol: "heart.fill", android: "favorite", label: "Frequência em repouso", value: day.restingHr === null ? null : String(day.restingHr), unit: "bpm" },
-    { symbol: "waveform.path.ecg", android: "monitor_heart", label: "Variabilidade (VFC)", value: day.hrvMs === null ? null : String(day.hrvMs), unit: "ms" },
-    { symbol: "flame.fill", android: "local_fire_department", label: "Calorias ativas", value: day.activeKcal === null ? null : thousands(day.activeKcal), unit: "kcal" },
-    { symbol: "timer", android: "timer", label: "Exercício", value: day.exerciseMinutes === null ? null : String(day.exerciseMinutes), unit: "min" },
-    { symbol: "figure.walk", android: "directions_walk", label: "Distância", value: day.distanceKm === null ? null : day.distanceKm.toFixed(1).replace(".", ","), unit: "km" },
+    { sf: "bed.double.fill", android: "bed", label: "Sono", value: sleep ? `${sleep.hours}h${String(sleep.minutes).padStart(2, "0")}` : null, unit: "" },
+    { sf: "heart.fill", android: "favorite", label: "Repouso", value: day.restingHr === null ? null : String(day.restingHr), unit: "bpm" },
+    { sf: "waveform.path.ecg", android: "monitor_heart", label: "VFC", value: day.hrvMs === null ? null : String(day.hrvMs), unit: "ms" },
+    { sf: "flame.fill", android: "local_fire_department", label: "Calorias ativas", value: day.activeKcal === null ? null : thousands(day.activeKcal), unit: "kcal" },
+    { sf: "timer", android: "timer", label: "Exercício", value: day.exerciseMinutes === null ? null : String(day.exerciseMinutes), unit: "min" },
+    { sf: "figure.walk", android: "directions_walk", label: "Distância", value: day.distanceKm === null ? null : day.distanceKm.toFixed(1).replace(".", ","), unit: "km" },
   ];
+}
+
+/** The day's action: the next workout with its way in, or what stands between the student and it. */
+function TodayAction() {
+  const router = useRouter();
+  const { session, loading } = useSession();
+  const training = useRemote(async () => {
+    const data = await getTraining();
+    rememberTraining(data);
+    return data;
+  }, Boolean(session));
+  const live = useActiveWorkout();
+  const done = useDoneWorkouts();
+
+  const plain = (title: string, body: string, action?: { label: string; onPress: () => void }) => (
+    <FeatureCard>
+      <Text className="font-strong text-[17px] leading-[22px] text-foreground">{title}</Text>
+      <Text className="mt-inline font-body text-[15px] leading-[20px] text-muted-foreground">{body}</Text>
+      {action ? (
+        <Button size="large" className="mt-inset" onPress={action.onPress}>
+          {action.label}
+        </Button>
+      ) : null}
+    </FeatureCard>
+  );
+
+  if (loading) return <View accessibilityLabel="Carregando" className="h-[148px] rounded-hero bg-card" />;
+  if (!session || training.status === "signed-out") return plain("Seu treino espera por você", "Entre com a sua conta de aluno.", { label: "Entrar", onPress: () => router.push("/entrar") });
+  const data = training.data;
+  if (!data) {
+    if (training.status === "loading") return <View accessibilityLabel="Carregando" className="h-[148px] rounded-hero bg-card" />;
+    if (training.status === "unavailable") return plain("Treino indisponível aqui", "Os dados da sua conta aparecem no app instalado no celular.");
+    return plain("Não foi possível carregar o treino", "Confira a sua conexão.", { label: "Tentar de novo", onPress: training.reload });
+  }
+  if (!data.hasAccess) return plain("Seu plano não está ativo", "O treino aparece aqui com o plano ativo.", { label: "Ver meu plano", onPress: () => router.push("/plano") });
+  const workouts = data.plan?.workouts ?? [];
+  if (workouts.length === 0) return plain("Seu treino está a caminho", "Ele aparece aqui assim que a Equipe GB publicar.");
+
+  const key = nextWorkoutKey(workouts.map((w) => w.key), done, data.completedThisWeek, live?.key ?? null);
+  const index = Math.max(0, workouts.findIndex((w) => w.key === key));
+  const workout = workouts[index];
+  if (!workout) return null;
+  const inProgress = live?.key === workout.key;
+  const open = () => {
+    tick();
+    router.push({ pathname: "/treino/[key]", params: { key: workout.key } });
+  };
+
+  return (
+    <FeatureCard>
+      <View className="flex-row items-center justify-between">
+        <Text className="font-medium text-[13px] leading-[18px] text-muted-foreground">{inProgress ? "Treino em andamento" : data.doneToday ? "Próximo treino" : "Treino de hoje"}</Text>
+        {data.doneToday && !inProgress ? <StatusBadge state="done" label="Hoje concluído" /> : inProgress ? <StatusBadge state="active" label="Em andamento" /> : null}
+      </View>
+      <View className="mt-item flex-row items-center gap-item">
+        <LetterTile letter={workoutLetter(workout.label, index)} size={52} />
+        <View className="flex-1">
+          <Text className="font-strong text-[22px] leading-[28px] text-foreground">{workout.label}</Text>
+          {workout.focus ? <Text className="font-body text-[15px] leading-[20px] text-muted-foreground">{workout.focus}</Text> : null}
+        </View>
+      </View>
+      <View className="mt-item flex-row flex-wrap gap-stack">
+        <StatusBadge state="neutral" label={exerciseCount(workout.exercises.length)} />
+        {workout.durationMin ? <StatusBadge state="neutral" label={`${Math.round(workout.durationMin)} min`} /> : null}
+      </View>
+      {data.doneToday && !inProgress ? (
+        <Button size="large" variant="secondary" className="mt-inset" icon="figure.run" android="directions_run" onPress={() => router.push("/cardio")}>
+          Registrar cardio
+        </Button>
+      ) : (
+        <Button size="large" className="mt-inset" icon="play.fill" android="play_arrow" onPress={open}>
+          {inProgress ? "Continuar treino" : "Começar treino"}
+        </Button>
+      )}
+      {data.doneToday && !inProgress ? (
+        <Pressable accessibilityRole="button" onPress={open} className="mt-inline min-h-[44px] items-center justify-center active:opacity-70">
+          <Text className="font-medium text-[15px] leading-[20px] text-secondary-foreground">Ver treino</Text>
+        </Pressable>
+      ) : null}
+    </FeatureCard>
+  );
 }
 
 export default function Hoje() {
@@ -58,100 +153,101 @@ export default function Hoje() {
   const isToday = index === last;
   const peak = Math.max(1, ...snapshot.days.map((d) => d.steps ?? 0));
   const storeName = availability.kind === "health-connect" ? "Health Connect" : "app Saúde";
+  const tiles = readings(day);
+  const dayName = isToday ? "Hoje" : (SHORT_DAY[date.getDay()] ?? "");
 
   const header = (
     <View>
-      {example && canConnect ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push("/conectar")}
-          className="mb-group min-h-[52px] flex-row items-center rounded-control bg-card px-inset active:opacity-80"
-        >
-          <SymbolView {...symbolProps("applewatch", { android: "watch" })} size={22} tintColor={colors.primary} />
-          <Text className="ml-item flex-1 font-medium text-[17px] leading-[22px] text-foreground">Conectar meu relógio</Text>
-          <SymbolView {...symbolProps("chevron.right")} size={15} tintColor={colors.mutedForeground} />
-        </Pressable>
-      ) : null}
-      <Text className="font-medium text-[15px] leading-[20px] text-muted-foreground">
-        {isToday ? "Hoje" : WEEKDAY[date.getDay()]}, {date.getDate()} de {MONTH[date.getMonth()]}
+      <Text className="font-medium text-[15px] leading-[20px] text-muted-foreground">{greeting(new Date().getHours())}</Text>
+      <Text accessibilityRole="header" className="font-display text-[28px] leading-[34px] text-foreground" style={{ letterSpacing: -0.4 }}>
+        {SHORT_DAY[new Date().getDay()]}, {new Date().getDate()} de {MONTH[new Date().getMonth()]}
       </Text>
 
-      <View className="mt-stack flex-row items-baseline" accessible accessibilityLabel={day.steps === null ? "Passos sem leitura" : `${day.steps} passos`}>
-        <Text className="font-display text-[76px] leading-[90px] text-foreground" style={{ fontVariant: ["tabular-nums"], letterSpacing: -2 }}>
-          {day.steps === null ? "—" : thousands(day.steps)}
-        </Text>
-        <Text className="ml-stack font-body text-[17px] leading-[22px] text-muted-foreground">passos</Text>
+      <View className="mt-margin">
+        <TodayAction />
       </View>
 
-      {/* The week as a bronze rule: seven days, the chosen one at full strength. */}
-      <View className="mt-inset flex-row" accessibilityRole="tablist">
-        {snapshot.days.map((d, i) => {
-          const selected = i === index;
-          const height = Math.max(4, Math.round(((d.steps ?? 0) / peak) * RULE_HEIGHT));
-          const weekday = parseDay(d.date).getDay();
-          return (
-            <Pressable
-              key={d.date}
-              accessibilityRole="tab"
-              accessibilityState={{ selected }}
-              accessibilityLabel={`${WEEKDAY[weekday]}, ${d.steps === null ? "sem leitura" : `${d.steps} passos`}`}
-              onPress={() => {
-                tick();
-                setPicked(i === last ? null : d.date);
-              }}
-              className="min-h-[44px] flex-1 items-center justify-end active:opacity-70"
-            >
-              <View style={{ height: RULE_HEIGHT, justifyContent: "flex-end" }}>
-                <View className={selected ? "w-[22px] rounded-[6px] bg-primary" : "w-[22px] rounded-[6px] bg-primary/30"} style={{ height }} />
-              </View>
-              <Text className={selected ? "mt-stack font-strong text-[13px] leading-[18px] text-foreground" : "mt-stack font-body text-[13px] leading-[18px] text-muted-foreground"}>
-                {LETTER[weekday]}
-              </Text>
-            </Pressable>
-          );
-        })}
+      {example && canConnect ? (
+        <Pressable accessibilityRole="button" onPress={() => router.push("/conectar")} className="mt-item active:opacity-80">
+          <Card className="min-h-[64px] flex-row items-center gap-item px-inset">
+            <IconTile sf="applewatch" android="watch" />
+            <Text className="flex-1 font-medium text-[17px] leading-[22px] text-foreground">Conectar meu relógio</Text>
+            <SymbolView {...symbolProps("chevron.right")} size={15} tintColor={colors.mutedForeground} />
+          </Card>
+        </Pressable>
+      ) : null}
+
+      <View className="mb-item mt-group flex-row items-center justify-between">
+        <Text accessibilityRole="header" className="font-strong text-[17px] leading-[22px] text-foreground">Atividade</Text>
+        {example ? <StatusBadge state="neutral" label="Exemplo" /> : null}
       </View>
 
-      <View className="mt-group">
-        {readings(day).map((row, i) => (
-          <View key={row.label} className="min-h-[56px] flex-row items-center">
-            <SymbolView {...symbolProps(row.symbol, { android: row.android })} size={22} tintColor={colors.primary} />
-            <View className="ml-inset min-h-[56px] flex-1 flex-row items-center">
-              {i > 0 ? <View className="absolute left-0 right-0 top-0 h-hairline bg-border" /> : null}
-              <Text className="flex-1 font-body text-[17px] leading-[22px] text-foreground">{row.label}</Text>
-              <View className="flex-row items-baseline">
-                <Text className="font-display text-[22px] leading-[28px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
-                  {row.value ?? "—"}
-                </Text>
-                {row.value === null ? null : <Text className="ml-inline font-body text-[13px] leading-[18px] text-muted-foreground">{row.unit}</Text>}
-              </View>
-            </View>
+      <Card className="p-inset">
+        <View className="flex-row items-center gap-item" accessible accessibilityLabel={day.steps === null ? `${dayName}, passos sem leitura` : `${dayName}, ${day.steps} passos`}>
+          <IconTile sf="figure.walk" android="directions_walk" />
+          <View className="flex-1">
+            <Text className="font-medium text-[13px] leading-[18px] text-muted-foreground">Passos · {isToday ? "hoje" : `${WEEKDAY[date.getDay()]}, ${date.getDate()} de ${MONTH[date.getMonth()]}`}</Text>
+            <Text className={day.steps === null ? "font-strong text-[28px] leading-[34px] text-muted-foreground" : "font-strong text-[28px] leading-[34px] text-foreground"} style={tabular}>
+              {day.steps === null ? "—" : thousands(day.steps)}
+            </Text>
+          </View>
+        </View>
+        {/* The week: seven days, the chosen one at full strength and named in bold. */}
+        <View className="mt-item flex-row" accessibilityRole="tablist">
+          {snapshot.days.map((d, i) => {
+            const selected = i === index;
+            const height = Math.max(4, Math.round(((d.steps ?? 0) / peak) * BAR_HEIGHT));
+            const weekday = parseDay(d.date).getDay();
+            return (
+              <Pressable
+                key={d.date}
+                accessibilityRole="tab"
+                accessibilityState={{ selected }}
+                accessibilityLabel={`${WEEKDAY[weekday]}, ${d.steps === null ? "sem leitura" : `${d.steps} passos`}`}
+                onPress={() => {
+                  tick();
+                  setPicked(i === last ? null : d.date);
+                }}
+                className="min-h-[44px] flex-1 items-center justify-end active:opacity-70"
+              >
+                <View style={{ height: BAR_HEIGHT, justifyContent: "flex-end" }}>
+                  <View className={selected ? "w-[18px] rounded-[5px] bg-primary" : "w-[18px] rounded-[5px] bg-foreground/15"} style={{ height }} />
+                </View>
+                <View className={selected ? "mt-stack min-w-[26px] items-center rounded-full bg-foreground px-[6px]" : "mt-stack min-w-[26px] items-center px-[6px]"}>
+                  <Text className={selected ? "font-strong text-[13px] leading-[20px] text-background" : "font-body text-[13px] leading-[20px] text-muted-foreground"}>{LETTER[weekday]}</Text>
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
+      </Card>
+
+      <View className="mt-item gap-item">
+        {[0, 2, 4].map((start) => (
+          <View key={start} className="flex-row gap-item">
+            {tiles.slice(start, start + 2).map((tile) => (
+              <MetricTile key={tile.label} {...tile} />
+            ))}
           </View>
         ))}
       </View>
 
-      <Text className="mb-item mt-group font-strong text-[13px] leading-[18px] text-muted-foreground">Treinos registrados pelo relógio</Text>
+      <Text accessibilityRole="header" className="mb-item mt-group font-strong text-[17px] leading-[22px] text-foreground">Treinos do relógio</Text>
     </View>
   );
 
   const footer = (
-    <View className="mt-pause">
-      <Text className="font-body text-[13px] leading-[18px] text-muted-foreground">
-        {example
-          ? canConnect
-            ? "Exemplo. Estes números dão lugar aos seus quando o relógio for conectado."
-            : `Exemplo. ${availability.reason}`
-          : status === "failed"
-            ? `Não foi possível ler o ${storeName} agora. Puxe para tentar de novo.`
-            : noReadings(snapshot.days)
-              ? `Nenhuma leitura chegou do ${storeName} nesta semana. Confira se a leitura está permitida para o Gabriel Baú nos ajustes do celular. Treino, dieta e check-in funcionam sem o relógio.`
-              : `Lido do ${storeName} às ${clock(snapshot.readAt)}.`}
-      </Text>
-      <Text className="mt-group font-display text-[22px] leading-[28px] text-foreground" style={{ letterSpacing: -0.4 }}>
-        Gabriel Baú
-      </Text>
-      <Text className="font-body text-[13px] leading-[18px] text-muted-foreground">Consultoria</Text>
-    </View>
+    <Text className="mt-inset font-body text-[13px] leading-[18px] text-muted-foreground">
+      {example
+        ? canConnect
+          ? "Números de exemplo até o relógio ser conectado."
+          : `Exemplo. ${availability.reason}`
+        : status === "failed"
+          ? `Não foi possível ler o ${storeName}. Puxe para tentar de novo.`
+          : noReadings(snapshot.days)
+            ? `Nenhuma leitura do ${storeName} nesta semana. Confira a permissão nos ajustes do celular; o restante do app funciona sem o relógio.`
+            : `Atualizado às ${clock(snapshot.readAt)}.`}
+    </Text>
   );
 
   return (
@@ -162,37 +258,35 @@ export default function Hoje() {
         ListHeaderComponent={header}
         ListFooterComponent={footer}
         ListEmptyComponent={
-          <Text className="font-body text-[17px] leading-[22px] text-muted-foreground">Nenhum treino registrado nos últimos sete dias.</Text>
+          <Card className="min-h-[64px] justify-center px-inset">
+            <Text className="font-body text-[15px] leading-[20px] text-muted-foreground">Nenhum treino nos últimos sete dias.</Text>
+          </Card>
         }
+        ItemSeparatorComponent={() => <View className="h-stack" />}
         refreshControl={example ? undefined : <RefreshControl refreshing={status === "reading"} onRefresh={refresh} tintColor={colors.primary} />}
-        contentContainerStyle={{
-          ...readable,
-          ...tabInsets,
-          paddingHorizontal: space.margin,
-        }}
-        renderItem={({ item, index: i }) => {
+        contentContainerStyle={{ ...readable, ...tabInsets, paddingHorizontal: space.margin }}
+        renderItem={({ item }) => {
           const start = new Date(item.start);
           const minutes = Math.max(1, Math.round((new Date(item.end).getTime() - start.getTime()) / 60000));
           return (
-            <View className="min-h-[56px] flex-row items-center">
-              {i > 0 ? <View className="absolute left-0 right-0 top-0 h-hairline bg-border" /> : null}
+            <Card className="min-h-[68px] flex-row items-center gap-item px-inset py-item">
+              <IconTile sf="figure.run" android="directions_run" />
               <View className="flex-1">
                 <Text className="font-medium text-[17px] leading-[22px] text-foreground">{item.kind}</Text>
                 <Text className="font-body text-[13px] leading-[18px] text-muted-foreground">
-                  {WEEKDAY[start.getDay()]}, {clock(item.start)}
+                  {SHORT_DAY[start.getDay()]}, {clock(item.start)}
                 </Text>
               </View>
               <View className="flex-row items-baseline">
-                <Text className="font-display text-[22px] leading-[28px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+                <Text className="font-strong text-[22px] leading-[28px] text-foreground" style={tabular}>
                   {minutes}
                 </Text>
                 <Text className="ml-inline font-body text-[13px] leading-[18px] text-muted-foreground">min</Text>
               </View>
-            </View>
+            </Card>
           );
         }}
       />
-
     </View>
   );
 }

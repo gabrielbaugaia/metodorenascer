@@ -133,7 +133,7 @@ export default function Diario() {
       ) : data && totals ? (
         <View>
           <View className="mt-group flex-row items-baseline">
-            <Text className="font-display text-[68px] leading-[80px] text-foreground" style={{ fontVariant: ["tabular-nums"], letterSpacing: -1.5 }}>{Math.round(totals.calories)}</Text>
+            <Text className="font-strong text-[44px] leading-[52px] text-foreground" style={{ fontVariant: ["tabular-nums"], letterSpacing: -1 }}>{Math.round(totals.calories)}</Text>
             <Text className="ml-stack font-body text-[17px] leading-[22px] text-muted-foreground">{data.targets && data.targets.calories > 0 ? `de ${Math.round(data.targets.calories)} kcal` : "kcal"}</Text>
           </View>
           <Text className="font-body text-[15px] leading-[20px] text-muted-foreground" style={{ fontVariant: ["tabular-nums"] }}>

@@ -36,7 +36,7 @@ export function FloatingTabBar({
   const insets = useSafeAreaInsets();
   useToastClearance(BAR_HEIGHT + BAR_GAP);
   const glass = {
-    backgroundColor: dark ? "rgba(36,36,38,0.82)" : "rgba(255,255,255,0.86)",
+    backgroundColor: dark ? "rgba(30,30,30,0.9)" : "rgba(255,255,255,0.86)",
     borderWidth: 0.5,
     borderColor: dark ? "rgba(255,255,255,0.10)" : "rgba(0,0,0,0.06)",
     ...(Platform.OS === "web"
@@ -110,7 +110,7 @@ export function FloatingTabBar({
               const focused = state.routes[state.index]?.key === route.key;
               const tint = focused
                 ? (options.tabBarActiveTintColor ?? colors.primary)
-                : colors.foreground;
+                : colors.mutedForeground;
               const label =
                 typeof options.tabBarLabel === "string"
                   ? options.tabBarLabel
@@ -145,7 +145,7 @@ export function FloatingTabBar({
                     gap: 2,
                     backgroundColor: focused
                       ? dark
-                        ? "rgba(255,255,255,0.12)"
+                        ? "rgba(237,235,231,0.09)"
                         : "rgba(0,0,0,0.06)"
                       : "transparent",
                   }}

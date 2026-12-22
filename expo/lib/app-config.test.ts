@@ -47,7 +47,7 @@ describe("ficha do app", () => {
   test("ícone e abertura existem e seguem o fundo escuro da marca", () => {
     expect(readFileSync(join(import.meta.dir, "..", config.icon)).length).toBeGreaterThan(1000);
     const splash = options("expo-splash-screen");
-    expect(splash?.["backgroundColor"]).toBe("#07090D");
+    expect(splash?.["backgroundColor"]).toBe("#0B0B0B");
     expect(readFileSync(join(import.meta.dir, "..", String(splash?.["image"]))).length).toBeGreaterThan(1000);
     expect(config.userInterfaceStyle).toBe("dark");
   });

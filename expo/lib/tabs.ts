@@ -20,5 +20,5 @@ export const tabs: AppTab[] = [
 ];
 
 export const accent = palette.dark.primary;
-/** Android's selected-tab pill: the bronze at low strength over graphite. */
-export const accentTint = "#3a2f20";
+/** Android's selected-tab pill: one step above the bar. */
+export const accentTint = "#333333";

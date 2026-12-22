@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#07090D",
+    "backgroundColor": "#0B0B0B",
     "scheme": "pa75d46a24cbd441681c49988ca4fb176",
     "platforms": ["ios", "android", "web"],
     "ios": {
@@ -47,7 +47,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#07090D",
+          "backgroundColor": "#0B0B0B",
           "image": "./assets/icon.png",
           "imageWidth": 160
         }

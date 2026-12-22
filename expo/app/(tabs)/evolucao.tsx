@@ -50,7 +50,7 @@ export default function Evolucao() {
       ) : data && data.currentWeightKg !== null ? (
         <View>
           <View className="mt-group flex-row items-baseline" accessible accessibilityLabel={`Peso atual ${one(data.currentWeightKg)} quilos`}>
-            <Text className="font-display text-[76px] leading-[90px] text-foreground" style={{ fontVariant: ["tabular-nums"], letterSpacing: -2 }}>
+            <Text className="font-strong text-[44px] leading-[52px] text-foreground" style={{ fontVariant: ["tabular-nums"], letterSpacing: -1 }}>
               {one(data.currentWeightKg)}
             </Text>
             <Text className="ml-stack font-body text-[17px] leading-[22px] text-muted-foreground">kg</Text>
@@ -108,7 +108,7 @@ export default function Evolucao() {
             </View>
             {row.item.bodyFatPct !== null ? (
               <View className="mr-stack flex-row items-baseline">
-                <Text className="font-display text-[22px] leading-[28px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+                <Text className="font-strong text-[22px] leading-[28px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
                   {one(row.item.bodyFatPct)}
                 </Text>
                 <Text className="ml-inline font-body text-[13px] leading-[18px] text-muted-foreground">% gordura</Text>
@@ -129,7 +129,7 @@ export default function Evolucao() {
             {index > 0 ? <RowLine /> : null}
             <Text className="flex-1 font-body text-[17px] leading-[22px] text-foreground">{longDate(row.item.date)}</Text>
             <View className="flex-row items-baseline">
-              <Text className="font-display text-[22px] leading-[28px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+              <Text className="font-strong text-[22px] leading-[28px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
                 {one(row.item.weightKg)}
               </Text>
               <Text className="ml-inline font-body text-[13px] leading-[18px] text-muted-foreground">kg</Text>

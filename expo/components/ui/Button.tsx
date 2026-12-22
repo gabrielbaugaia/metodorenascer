@@ -1,34 +1,56 @@
-import { Pressable, type PressableProps } from "react-native";
+import type { AndroidSymbol, SFSymbol } from "expo-symbols";
+import { SymbolView } from "expo-symbols";
+import { ActivityIndicator, Pressable, type PressableProps, Text } from "react-native";
 
+import { symbolProps } from "@/lib/symbols";
+import { useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
-import { Text } from "./Text";
-
-interface ButtonProps extends PressableProps {
-  // Use tinted for secondary actions, not outline.
-  variant?: "default" | "tinted" | "ghost";
+interface ButtonProps extends Omit<PressableProps, "children"> {
+  /** default: the screen's one main action. secondary: a quiet filled action. tinted: an action inside a card. */
+  variant?: "default" | "secondary" | "tinted" | "ghost";
+  size?: "large" | "regular";
+  /** Shows a spinner and stops presses while the action runs. */
+  loading?: boolean;
+  icon?: SFSymbol;
+  android?: AndroidSymbol;
+  className?: string;
   children: string;
 }
 
-const baseStyles = "min-h-[44px] items-center justify-center rounded-control px-4 py-3";
+const sizeStyles = {
+  large: "min-h-[54px] rounded-[16px] px-margin",
+  regular: "min-h-[46px] rounded-control px-inset",
+};
 
-// Tinted pressed state stops at 18% in dark mode: the label falls under 4.5:1 on a card beyond that.
 const variantStyles = {
-  default: "bg-primary active:bg-primary/90",
-  tinted: "bg-primary/15 active:bg-primary/20 dark:active:bg-primary/[0.18]",
+  default: "bg-foreground active:bg-foreground/80",
+  secondary: "border-hairline border-foreground/15 bg-secondary active:bg-foreground/15",
+  tinted: "border-hairline border-primary/40 bg-primary/15 active:bg-primary/25",
   ghost: "active:bg-secondary",
 };
 
-const textVariantStyles = {
-  default: "font-semibold text-primary-foreground",
-  tinted: "font-semibold text-primary",
-  ghost: "text-primary",
+const labelStyles = {
+  default: "text-background",
+  secondary: "text-foreground",
+  tinted: "text-primary",
+  ghost: "text-foreground",
 };
 
-export function Button({ variant = "default", children, className, ...props }: ButtonProps) {
+export function Button({ variant = "default", size = "regular", loading, icon, android, disabled, children, className, ...props }: ButtonProps) {
+  const colors = useThemeColors();
+  const ink = variant === "default" ? colors.background : variant === "tinted" ? colors.primary : colors.foreground;
+  const off = disabled || loading;
   return (
-    <Pressable accessibilityRole="button" className={cn(baseStyles, variantStyles[variant], className)} {...props}>
-      <Text className={textVariantStyles[variant]}>{children}</Text>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled: Boolean(off), busy: Boolean(loading) }}
+      disabled={off}
+      className={cn("flex-row items-center justify-center gap-stack", sizeStyles[size], variantStyles[variant], disabled ? "opacity-50" : "", className)}
+      {...props}
+    >
+      {loading ? <ActivityIndicator size="small" color={ink} /> : icon ? <SymbolView {...symbolProps(icon, { android })} size={size === "large" ? 18 : 16} tintColor={ink} /> : null}
+      <Text className={cn("font-strong", size === "large" ? "text-[17px] leading-[22px]" : "text-[15px] leading-[20px]", labelStyles[variant])}>{children}</Text>
     </Pressable>
   );
 }
