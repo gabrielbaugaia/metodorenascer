@@ -11,8 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { MAX_ELITE_FUNDADOR_MEMBERS, PLAN_TYPES } from "@/lib/planConstants";
 import { useAnalytics } from "@/hooks/useAnalytics";
 
-const STRIPE_TRIAL_LINK = 'https://buy.stripe.com/9B67sKeMW4ru2sp7Gy2B201';
-const STRIPE_DIRECT_LINK = 'https://buy.stripe.com/fZu3cudIS3nqaYVf902B205';
+import { goToPublicPlans } from "@/lib/purchase";
 
 const visiblePlans = [
   {
@@ -79,7 +78,6 @@ const visiblePlans = [
 
 export function PricingSection() {
   const { ref, isVisible } = useScrollAnimation({ threshold: 0.1 });
-  const { createCheckout } = useSubscription();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [embaixadorCount, setEmbaixadorCount] = useState(0);
@@ -114,7 +112,7 @@ export function PricingSection() {
   const handleSelectPlan = async (priceId: string, planName: string) => {
     try {
       trackPlanClicked(planName, priceId);
-      await createCheckout(priceId);
+      goToPublicPlans();
     } catch (error) {
       console.error("Error creating checkout:", error);
       toast.error("Erro ao iniciar checkout. Tente novamente.");
@@ -217,7 +215,7 @@ export function PricingSection() {
                       className="w-full"
                       onClick={() => {
                         trackPlanClicked(plan.name, 'trial');
-                        window.open(STRIPE_TRIAL_LINK, '_blank');
+                        goToPublicPlans();
                       }}
                     >
                       Testar 7 dias grátis
@@ -228,7 +226,7 @@ export function PricingSection() {
                       className="w-full"
                       onClick={() => {
                         trackPlanClicked(plan.name, 'direct');
-                        window.open(STRIPE_DIRECT_LINK, '_blank');
+                        goToPublicPlans();
                       }}
                     >
                       Assinar agora

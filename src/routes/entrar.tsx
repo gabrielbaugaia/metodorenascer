@@ -1,6 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-import Auth from "@/pages/Auth";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
+// /auth é a entrada oficial do aluno; /entrar fica só como endereço antigo.
 export const Route = createFileRoute("/entrar")({
-  component: Auth,
+  beforeLoad: ({ location }) => {
+    throw redirect({ href: `/auth${location.searchStr}`, statusCode: 301 });
+  },
 });

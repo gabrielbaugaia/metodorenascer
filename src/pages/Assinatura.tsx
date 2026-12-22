@@ -26,8 +26,6 @@ import { format, differenceInDays } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { MAX_ELITE_FUNDADOR_MEMBERS, PLAN_TYPES } from "@/lib/planConstants";
 
-const STRIPE_TRIAL_LINK = "https://buy.stripe.com/9B67sKeMW4ru2sp7Gy2B201";
-const STRIPE_DIRECT_LINK = "https://buy.stripe.com/fZu3cudIS3nqaYVf902B205";
 
 interface Subscription {
   id: string;
@@ -142,34 +140,6 @@ export default function Assinatura() {
     return true;
   });
 
-  const handleRenewPlan = async (plan: (typeof plans)[0]) => {
-    if (!user) return;
-
-    setProcessingPlan(plan.id);
-    try {
-      const { data, error } = await supabase.functions.invoke("create-checkout", {
-        body: { priceId: plan.priceId },
-      });
-      if (error) throw error;
-      if (data?.url) window.open(data.url, "_blank");
-    } catch (error) {
-      console.error("Erro ao criar checkout:", error);
-      toast.error("Erro ao processar renovação");
-    } finally {
-      setProcessingPlan(null);
-    }
-  };
-
-  const handleManageSubscription = async () => {
-    try {
-      const { data, error } = await supabase.functions.invoke("customer-portal");
-      if (error) throw error;
-      if (data?.url) window.open(data.url, "_blank");
-    } catch (error) {
-      console.error("Erro ao abrir portal:", error);
-      toast.error("Erro ao abrir gerenciamento de assinatura");
-    }
-  };
 
   const calculateProgress = () => {
     if (!subscription?.current_period_start || !subscription?.current_period_end) return 0;

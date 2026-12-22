@@ -1,12 +1,12 @@
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Linking, Pressable, ScrollView, Text, View } from "react-native";
 
 import { Stepper, Toggle } from "@/components/native";
 import { RowLine, ScreenTitle, SectionTitle, useTabInsets } from "@/components/screen";
 import { GlassButton } from "@/components/ui/GlassButton";
-import { getMe } from "@/lib/api.gen";
+import { getLinks, getMe } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
 import { appVersion } from "@/lib/lovable-api";
 import { askNotificationPermission, useNotificationPermission } from "@/lib/os/notifications";
@@ -38,6 +38,20 @@ export default function Perfil() {
   const reminder = useReminder();
   const permission = useNotificationPermission();
   const [blocked, setBlocked] = useState(false);
+  const [linkFailed, setLinkFailed] = useState(false);
+
+  // Termos e Suporte são páginas públicas do site: abrem sem conta e sem plano ativo.
+  const openSitePage = async (page: "termsUrl" | "supportUrl") => {
+    setLinkFailed(false);
+    try {
+      const links = await getLinks();
+      // Até o site ser publicado com os novos endereços, a resposta traz só a política: o caminho sai dela.
+      const fallback = links.privacyUrl.replace(/\/privacidade$/, page === "termsUrl" ? "/termos" : "/suporte");
+      await Linking.openURL(links[page] || fallback);
+    } catch {
+      setLinkFailed(true);
+    }
+  };
 
   const connected = health.status === "connected" || health.status === "reading" || health.status === "failed";
   const watchAvailable = health.availability.kind !== "unavailable";
@@ -104,8 +118,15 @@ export default function Perfil() {
 
       <SectionTitle>Conta e privacidade</SectionTitle>
       <LinkRow first label="Privacidade" onPress={() => router.push("/privacidade")} />
+      <LinkRow label="Termos de Uso" onPress={() => void openSitePage("termsUrl")} />
+      <LinkRow label="Suporte" detail="Por e-mail" onPress={() => void openSitePage("supportUrl")} />
       {session ? <LinkRow label="Sair" onPress={() => void signOut()} /> : null}
       {session ? <LinkRow label="Excluir conta" destructive onPress={() => router.push("/excluir-conta")} /> : null}
+      {linkFailed ? (
+        <Text className="mt-stack font-body text-[15px] leading-[20px] text-destructive">
+          Não foi possível abrir a página agora. Confira a conexão e tente de novo, ou escreva para suporte@gabrielbau.com.br.
+        </Text>
+      ) : null}
 
       <Text className="mt-pause font-display text-[22px] leading-[28px] text-foreground" style={{ letterSpacing: -0.4 }}>
         Gabriel Baú

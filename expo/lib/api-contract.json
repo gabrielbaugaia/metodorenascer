@@ -505,7 +505,7 @@
       "method": "GET",
       "path": "/api/public/links",
       "file": "src/routes/api/public/links.ts",
-      "summary": "Public pages of the website the app opens: privacy, account deletion, password reset.",
+      "summary": "Public pages of the website the app opens: privacy, terms, support, account deletion, password reset.",
       "public": true,
       "input": null,
       "output": {
@@ -513,6 +513,12 @@
         "type": "object",
         "properties": {
           "privacyUrl": {
+            "type": "string"
+          },
+          "termsUrl": {
+            "type": "string"
+          },
+          "supportUrl": {
             "type": "string"
           },
           "deleteAccountUrl": {
@@ -524,6 +530,8 @@
         },
         "required": [
           "privacyUrl",
+          "termsUrl",
+          "supportUrl",
           "deleteAccountUrl",
           "passwordResetUrl"
         ],
@@ -1525,7 +1533,7 @@
     "src/routes/api/public/checkins.ts": "sha256:13921568c1c44aa889359eee28050ed9844a4a9a4a77f729e66a4213297ef114",
     "src/routes/api/public/evolution.ts": "sha256:0687f47917c7e32d6123a05c48c3f977fb681045e624f84dfda91e257024d17d",
     "src/routes/api/public/health.ts": "sha256:d92979a1b8dcadcc86add22aa73c153aec9e45c61da9f5e954e4a631a29b9d03",
-    "src/routes/api/public/links.ts": "sha256:0e7ded84cbcb9ff3427ffdac88fdef89aaa7dfa91c579898d78b6aaf5ca7f54c",
+    "src/routes/api/public/links.ts": "sha256:c56afbd66c8cdf476d38ca762d3a0161a1c93d0f006b441dd324884d3b93e55f",
     "src/routes/api/public/me.ts": "sha256:fb0193542175bc18ba6deb9b905ff47b93524824e7b8abd040d8b9f1706b8ca4",
     "src/routes/api/public/nutrition.ts": "sha256:b6e1a7b32db26c645247e6e823c0acb7ff9c06d5142f7be292ca82c61965a4b9",
     "src/routes/api/public/training.ts": "sha256:860c82fd3f5d29dba925810de444ccfcaf44c97eb2ce83816f5ec3c6ae43305f",

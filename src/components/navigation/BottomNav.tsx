@@ -43,7 +43,7 @@ const secondaryItems = [
   { icon: HeartPulse, label: "Aeróbico", href: "/cardio" },
   { icon: NotebookPen, label: "Diário", href: "/nutricao-diario" },
   { icon: Activity, label: "Painel", href: "/renascer" },
-  { icon: MessageCircle, label: "Suporte", href: "/suporte" },
+  { icon: MessageCircle, label: "Suporte", href: "/atendimento" },
   { icon: ClipboardList, label: "Minhas Avaliações", href: "/minhas-avaliacoes" },
   { icon: Activity, label: "Movimento", href: "/minhas-avaliacoes-movimento" },
   { icon: User, label: "Meu Perfil", href: "/meu-perfil" },

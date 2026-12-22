@@ -18,7 +18,7 @@ export default function AdminPagamentos() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [subs, setSubs] = useState<Sub[]>([]);
   const [env, setEnv] = useState<{ configured: boolean; webhook_token: boolean; env: string } | null>(null);
-  const [provider, setProvider] = useState("stripe");
+  const [provider, setProvider] = useState("asaas");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -33,7 +33,7 @@ export default function AdminPagamentos() {
     setOrders((o.data as Order[]) ?? []);
     setSubs((s.data as Sub[]) ?? []);
     setEnv(e.data ?? null);
-    setProvider(p.data?.checkout_provider ?? "stripe");
+    setProvider(p.data?.checkout_provider ?? "asaas");
     setLoading(false);
   };
   useEffect(() => { load(); }, []);
@@ -81,7 +81,7 @@ export default function AdminPagamentos() {
             <Badge variant="outline">Ambiente: {env.env === "production" ? "produção" : "teste"}</Badge>
             <Badge variant="outline">Chave: {env.configured ? "configurada" : "ausente"}</Badge>
             <Badge variant="outline">Webhook: {env.webhook_token ? "token salvo" : "token ausente"}</Badge>
-            <Badge variant="outline">Checkout oficial: {provider === "asaas" ? "Asaas" : "Stripe (Asaas só para admin)"}</Badge>
+            <Badge variant="outline">Checkout oficial: {provider === "asaas" ? "Asaas" : "Asaas restrito a administradores"}</Badge>
           </div>
         )}
 

@@ -175,7 +175,7 @@ export default function Mindset() {
             title="Protocolo de mentalidade a caminho"
             description="Seu protocolo ainda não foi gerado. Fale com seu mentor para solicitar."
             ctaLabel="Falar com Mentor"
-            ctaAction={() => navigate("/suporte")}
+            ctaAction={() => navigate("/atendimento")}
           />
         </div>
       </ClientLayout>
@@ -443,7 +443,7 @@ export default function Mindset() {
             variant="outline" 
             className="flex-1" 
             size="default"
-            onClick={() => navigate("/suporte")}
+            onClick={() => navigate("/atendimento")}
           >
             <MessageCircle className="h-4 w-4 mr-2" />
             <span className="text-xs sm:text-sm">FALAR COM MENTOR</span>

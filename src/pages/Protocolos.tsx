@@ -218,7 +218,7 @@ export default function Protocolos() {
                     <p className="text-muted-foreground mb-4">
                       Seu protocolo de treino ainda não foi gerado. Entre em contato com seu mentor para solicitar.
                     </p>
-                    <Button variant="outline" onClick={() => navigate("/suporte")}>
+                    <Button variant="outline" onClick={() => navigate("/atendimento")}>
                       <MessageCircle className="h-4 w-4 mr-2" />
                       Falar com Mentor
                     </Button>
@@ -269,7 +269,7 @@ export default function Protocolos() {
                     <p className="text-muted-foreground mb-4">
                       Seu protocolo nutricional ainda não foi gerado. Entre em contato com seu mentor para solicitar.
                     </p>
-                    <Button variant="outline" onClick={() => navigate("/suporte")}>
+                    <Button variant="outline" onClick={() => navigate("/atendimento")}>
                       <MessageCircle className="h-4 w-4 mr-2" />
                       Falar com Mentor
                     </Button>

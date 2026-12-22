@@ -1,9 +1,10 @@
+import { goToPublicPlans } from "@/lib/purchase";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 import { supabase } from "@/integrations/supabase/client";
-import { LANDING_PRICE_IDS, type LandingPlanSlug } from "@/lib/planConstants";
+import type { LandingPlanSlug } from "@/lib/planConstants";
 import gabrielBauPhoto from "@/assets/gabriel-bau.png";
 import transform1 from "@/assets/transformations/transform-1.jpeg";
 import transform2 from "@/assets/transformations/transform-2.jpeg";
@@ -580,24 +581,9 @@ export function LPPlans() {
     if (loadingSlug) return;
     setLoadingSlug(slug);
     try {
-      // Reaproveita UTM capturados em sessionStorage
-      let utm_data: Record<string, string> = {};
-      try {
-        const raw = sessionStorage.getItem("utm_data");
-        if (raw) utm_data = JSON.parse(raw);
-      } catch {
-        // ignore
-      }
-
-      const { data, error } = await supabase.functions.invoke("create-checkout", {
-        body: { price_id: LANDING_PRICE_IDS[slug], utm_data },
-      });
-
-      if (error) throw error;
-      const url = (data as { url?: string } | null)?.url;
-      if (!url) throw new Error("URL de checkout indisponível");
-
-      window.open(url, "_blank", "noopener,noreferrer");
+      // Compra externa somente pelo Asaas: leva aos planos vigentes.
+      void slug;
+      goToPublicPlans();
     } catch (err) {
       console.error("[LPPlans] checkout error", err);
       const message =

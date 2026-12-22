@@ -1,3 +1,4 @@
+import { PUBLIC_PLANS_PATH } from "@/lib/purchase";
 import type { TablesUpdate } from "@/integrations/supabase/types";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { Link } from "@/lib/router-compat";
@@ -46,8 +47,7 @@ const questions = [
   },
 ];
 
-const CHECKOUT_URL =
-  "https://buy.stripe.com/5kQ7sKbAKcY03wtd0S2B206?utm_source=quiz&utm_medium=funil";
+const CHECKOUT_URL = PUBLIC_PLANS_PATH;
 
 const TOTAL_STEPS = 10; // 0..10
 
@@ -587,9 +587,7 @@ const Quiz = () => {
             </div>
 
             <a
-              href={leadId ? `${CHECKOUT_URL}&client_reference_id=${leadId}` : CHECKOUT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={CHECKOUT_URL}
               onClick={() => updateLeadStatus("clicked_checkout")}
               className="animate-pulse-subtle block w-full bg-foreground text-foreground-foreground text-center px-8 py-4 text-xs uppercase tracking-[0.25em] font-bold rounded-sm hover:opacity-90 transition-opacity"
             >

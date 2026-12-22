@@ -7,7 +7,7 @@ import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdminCheck } from "@/hooks/useAdminCheck";
 
-const STRIPE_DIRECT_LINK = 'https://buy.stripe.com/fZu3cudIS3nqaYVf902B205';
+import { STUDENT_CHECKOUT_PATH, SUPPORT_EMAIL } from "@/lib/purchase";
 
 export default function AcessoBloqueado() {
   const navigate = useNavigate();
@@ -40,18 +40,11 @@ export default function AcessoBloqueado() {
   };
 
   const handleContactAdmin = () => {
-    window.open(
-      "https://wa.me/5511999999999?text=Olá! Meu acesso à Consultoria Gabriel Baú expirou e gostaria de reativar.",
-      "_blank"
-    );
+    window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Reativar meu acesso")}`;
   };
 
   const handlePurchasePlan = () => {
-    if (isFreeExpired) {
-      window.open(STRIPE_DIRECT_LINK, '_blank');
-    } else {
-      navigate("/#preco");
-    }
+    navigate(STUDENT_CHECKOUT_PATH);
   };
 
   return (
@@ -86,7 +79,7 @@ export default function AcessoBloqueado() {
                 variant="outline"
               >
                 <MessageCircle className="w-4 h-4" />
-                Falar com Administrador
+                Falar com o suporte por e-mail
               </Button>
             )}
 

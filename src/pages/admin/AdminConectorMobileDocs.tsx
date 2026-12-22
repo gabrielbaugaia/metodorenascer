@@ -90,7 +90,7 @@ const AdminConectorMobileDocs = () => {
   }
 
   if (!user || !isAdmin) {
-    return <Navigate to="/entrar" replace />;
+    return <Navigate to="/auth" replace />;
   }
 
   return (

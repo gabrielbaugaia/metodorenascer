@@ -46,22 +46,8 @@ export const PLAN_PRICES_CENTS: Record<string, number> = {
   [PLAN_TYPES.ANUAL]: 99700
 };
 
-export const STRIPE_PRICE_IDS: Record<string, string> = {
-  [PLAN_TYPES.ELITE_FUNDADOR]: "price_1ScZqTCuFZvf5xFdZuOBMzpt",
-  [PLAN_TYPES.MENSAL]: "price_1ScZrECuFZvf5xFdfS9W8kvY",
-  [PLAN_TYPES.TRIMESTRAL]: "price_1ScZsTCuFZvf5xFdbW8kJeQF",
-  [PLAN_TYPES.SEMESTRAL]: "price_1ScZtrCuFZvf5xFd8iXDfbEp",
-  [PLAN_TYPES.ANUAL]: "price_1ScZvCCuFZvf5xFdjrs51JQB"
-};
-
-// Landing Premium plan price IDs (Essencial / PRO / Elite — mensal BRL)
-export const LANDING_PRICE_IDS = {
-  essencial: "price_1Thfm1CuFZvf5xFdtxckRlLP",
-  pro: "price_1ThfmJCuFZvf5xFd5UbFqbc2",
-  elite: "price_1ThfmZCuFZvf5xFdkjfFSGEy",
-} as const;
-
-export type LandingPlanSlug = keyof typeof LANDING_PRICE_IDS;
+// Planos da landing premium (apenas identificação; a compra externa é pelo Asaas)
+export type LandingPlanSlug = "essencial" | "pro" | "elite";
 
 // Free duration options for admin invitation
 export const FREE_DURATION_OPTIONS = [

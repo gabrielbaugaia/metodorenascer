@@ -10,6 +10,7 @@ import ev5 from "@/assets/lp-gb/evolucao-05.jpg";
 import ev6 from "@/assets/lp-gb/evolucao-06.jpg";
 import { ConsultoriaPlansSection } from "@/components/landing/ConsultoriaPlansSection";
 import { Button } from "@/components/ui/button";
+import { LegalLinks } from "@/components/legal/LegalLinks";
 
 const INSTAGRAM = "https://www.instagram.com/baugabriel/";
 
@@ -129,6 +130,7 @@ export default function LandingGB() {
       <footer>
         <div className="w">
           <span>© {new Date().getFullYear()} Gabriel Baú Consultoria</span>
+          <LegalLinks />
           <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer">Instagram</a>
         </div>
       </footer>

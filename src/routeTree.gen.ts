@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AcessoBloqueadoRouteImport } from './routes/acesso-bloqueado'
 import { Route as AnamneseRouteImport } from './routes/anamnese'
 import { Route as AssinaturaRouteImport } from './routes/assinatura'
+import { Route as AtendimentoRouteImport } from './routes/atendimento'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CardioRouteImport } from './routes/cardio'
 import { Route as CheckoutRouteImport } from './routes/checkout'
@@ -42,6 +43,7 @@ import { Route as ReceitasRouteImport } from './routes/receitas'
 import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
 import { Route as RenascerRouteImport } from './routes/renascer'
 import { Route as SuporteRouteImport } from './routes/suporte'
+import { Route as TermosRouteImport } from './routes/termos'
 import { Route as TreinoRouteImport } from './routes/treino'
 import { Route as V2RouteImport } from './routes/v2'
 import { Route as VideosRouteImport } from './routes/videos'
@@ -114,6 +116,11 @@ const AnamneseRoute = AnamneseRouteImport.update({
 const AssinaturaRoute = AssinaturaRouteImport.update({
   id: '/assinatura',
   path: '/assinatura',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AtendimentoRoute = AtendimentoRouteImport.update({
+  id: '/atendimento',
+  path: '/atendimento',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -260,6 +267,11 @@ const RenascerRoute = RenascerRouteImport.update({
 const SuporteRoute = SuporteRouteImport.update({
   id: '/suporte',
   path: '/suporte',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermosRoute = TermosRouteImport.update({
+  id: '/termos',
+  path: '/termos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TreinoRoute = TreinoRouteImport.update({
@@ -535,6 +547,7 @@ export interface FileRoutesByFullPath {
   '/acesso-bloqueado': typeof AcessoBloqueadoRoute
   '/anamnese': typeof AnamneseRoute
   '/assinatura': typeof AssinaturaRoute
+  '/atendimento': typeof AtendimentoRoute
   '/auth': typeof AuthRoute
   '/cardio': typeof CardioRoute
   '/checkout': typeof CheckoutRoute
@@ -564,6 +577,7 @@ export interface FileRoutesByFullPath {
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/renascer': typeof RenascerRoute
   '/suporte': typeof SuporteRoute
+  '/termos': typeof TermosRoute
   '/treino': typeof TreinoRoute
   '/v2': typeof V2Route
   '/videos': typeof VideosRoute
@@ -623,6 +637,7 @@ export interface FileRoutesByTo {
   '/acesso-bloqueado': typeof AcessoBloqueadoRoute
   '/anamnese': typeof AnamneseRoute
   '/assinatura': typeof AssinaturaRoute
+  '/atendimento': typeof AtendimentoRoute
   '/auth': typeof AuthRoute
   '/cardio': typeof CardioRoute
   '/checkout': typeof CheckoutRoute
@@ -652,6 +667,7 @@ export interface FileRoutesByTo {
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/renascer': typeof RenascerRoute
   '/suporte': typeof SuporteRoute
+  '/termos': typeof TermosRoute
   '/treino': typeof TreinoRoute
   '/v2': typeof V2Route
   '/videos': typeof VideosRoute
@@ -712,6 +728,7 @@ export interface FileRoutesById {
   '/acesso-bloqueado': typeof AcessoBloqueadoRoute
   '/anamnese': typeof AnamneseRoute
   '/assinatura': typeof AssinaturaRoute
+  '/atendimento': typeof AtendimentoRoute
   '/auth': typeof AuthRoute
   '/cardio': typeof CardioRoute
   '/checkout': typeof CheckoutRoute
@@ -741,6 +758,7 @@ export interface FileRoutesById {
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/renascer': typeof RenascerRoute
   '/suporte': typeof SuporteRoute
+  '/termos': typeof TermosRoute
   '/treino': typeof TreinoRoute
   '/v2': typeof V2Route
   '/videos': typeof VideosRoute
@@ -802,6 +820,7 @@ export interface FileRouteTypes {
     | '/acesso-bloqueado'
     | '/anamnese'
     | '/assinatura'
+    | '/atendimento'
     | '/auth'
     | '/cardio'
     | '/checkout'
@@ -831,6 +850,7 @@ export interface FileRouteTypes {
     | '/redefinir-senha'
     | '/renascer'
     | '/suporte'
+    | '/termos'
     | '/treino'
     | '/v2'
     | '/videos'
@@ -890,6 +910,7 @@ export interface FileRouteTypes {
     | '/acesso-bloqueado'
     | '/anamnese'
     | '/assinatura'
+    | '/atendimento'
     | '/auth'
     | '/cardio'
     | '/checkout'
@@ -919,6 +940,7 @@ export interface FileRouteTypes {
     | '/redefinir-senha'
     | '/renascer'
     | '/suporte'
+    | '/termos'
     | '/treino'
     | '/v2'
     | '/videos'
@@ -978,6 +1000,7 @@ export interface FileRouteTypes {
     | '/acesso-bloqueado'
     | '/anamnese'
     | '/assinatura'
+    | '/atendimento'
     | '/auth'
     | '/cardio'
     | '/checkout'
@@ -1007,6 +1030,7 @@ export interface FileRouteTypes {
     | '/redefinir-senha'
     | '/renascer'
     | '/suporte'
+    | '/termos'
     | '/treino'
     | '/v2'
     | '/videos'
@@ -1067,6 +1091,7 @@ export interface RootRouteChildren {
   AcessoBloqueadoRoute: typeof AcessoBloqueadoRoute
   AnamneseRoute: typeof AnamneseRoute
   AssinaturaRoute: typeof AssinaturaRoute
+  AtendimentoRoute: typeof AtendimentoRoute
   AuthRoute: typeof AuthRoute
   CardioRoute: typeof CardioRoute
   CheckoutRoute: typeof CheckoutRoute
@@ -1096,6 +1121,7 @@ export interface RootRouteChildren {
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
   RenascerRoute: typeof RenascerRoute
   SuporteRoute: typeof SuporteRoute
+  TermosRoute: typeof TermosRoute
   TreinoRoute: typeof TreinoRoute
   V2Route: typeof V2Route
   VideosRoute: typeof VideosRoute
@@ -1179,6 +1205,13 @@ declare module '@tanstack/react-router' {
       path: '/assinatura'
       fullPath: '/assinatura'
       preLoaderRoute: typeof AssinaturaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/atendimento': {
+      id: '/atendimento'
+      path: '/atendimento'
+      fullPath: '/atendimento'
+      preLoaderRoute: typeof AtendimentoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -1382,6 +1415,13 @@ declare module '@tanstack/react-router' {
       path: '/suporte'
       fullPath: '/suporte'
       preLoaderRoute: typeof SuporteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/termos': {
+      id: '/termos'
+      path: '/termos'
+      fullPath: '/termos'
+      preLoaderRoute: typeof TermosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/treino': {
@@ -1763,6 +1803,7 @@ const rootRouteChildren: RootRouteChildren = {
   AcessoBloqueadoRoute: AcessoBloqueadoRoute,
   AnamneseRoute: AnamneseRoute,
   AssinaturaRoute: AssinaturaRoute,
+  AtendimentoRoute: AtendimentoRoute,
   AuthRoute: AuthRoute,
   CardioRoute: CardioRoute,
   CheckoutRoute: CheckoutRoute,
@@ -1792,6 +1833,7 @@ const rootRouteChildren: RootRouteChildren = {
   RedefinirSenhaRoute: RedefinirSenhaRoute,
   RenascerRoute: RenascerRoute,
   SuporteRoute: SuporteRoute,
+  TermosRoute: TermosRoute,
   TreinoRoute: TreinoRoute,
   V2Route: V2Route,
   VideosRoute: VideosRoute,

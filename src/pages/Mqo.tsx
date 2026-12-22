@@ -123,7 +123,7 @@ export default function Mqo() {
     );
   }
 
-  if (!user || !isAdmin) return <Navigate to="/entrar" replace />;
+  if (!user || !isAdmin) return <Navigate to="/auth" replace />;
 
   return (
     <MqoLayout>

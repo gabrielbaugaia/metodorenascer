@@ -137,3 +137,13 @@
 - [ ] Análise das fotos, diário de calorias com foto do prato, receitas, exames e gamificação no app: ainda não construídos.
 - [ ] Venda dentro das lojas (assinatura pela Apple/Google): depende das contas ativas e da decisão de preços.
 - [ ] Conferir cardio, check-in e lista com conta de aluno e no celular; câmera exige nova instalação do app.
+
+## Pedido atual — Fase 1 da base legal pública (somente prévia)
+- [x] `/termos` e `/suporte` públicos; `/privacidade` e `/excluir-conta` com os textos aprovados em 21/12/2026; título, descrição e endereço canônico por rota.
+- [x] Atendimento interno do aluno movido para `/atendimento`; `/entrar` redireciona para `/auth`.
+- [x] Links legais no rodapé da página de vendas, em `/auth` e no Perfil do app.
+- [x] Botões de compra pelo Stripe removidos das telas; compra externa leva aos planos atuais (Asaas). Teste automático impede a volta.
+- [ ] Itens [CONFIRMAR]/[JURÍDICO VALIDAR] e a data de publicação: aguardam jurídico/contábil; os textos não podem ser publicados com eles.
+- [ ] Desligar no servidor as funções antigas do Stripe (checkout e portal): exige alteração no backend em produção, aguarda autorização.
+- [ ] Alinhar textos fora do escopo que contradizem o aprovado (FAQ da página de vendas sobre aviso de 30 dias e dúvidas "pelo app"; chat de atendimento interno x suporte só por e-mail; política cita só OpenAI, mas há leituras pelo Google Gemini).
+- [ ] Publicar: proibido nesta etapa.

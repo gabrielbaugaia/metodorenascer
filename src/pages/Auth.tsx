@@ -1,4 +1,5 @@
 import logoGb from "@/assets/logo-gb.png.asset.json";
+import { LegalLinks } from "@/components/legal/LegalLinks";
 import { useState, useEffect } from "react";
 import { useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
@@ -167,6 +168,11 @@ export default function Auth() {
             </div>
           </CardContent>
         </Card>
+
+        <LegalLinks
+          items={["privacidade", "termos", "suporte"]}
+          className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground"
+        />
       </div>
     </div>
   );

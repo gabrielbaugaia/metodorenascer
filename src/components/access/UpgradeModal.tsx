@@ -7,11 +7,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Crown, Check } from 'lucide-react';
-import { Browser } from '@capacitor/browser';
-import { isNative } from '@/services/platform';
-
-const STRIPE_TRIAL_LINK = 'https://buy.stripe.com/9B67sKeMW4ru2sp7Gy2B201';
-const STRIPE_DIRECT_LINK = 'https://buy.stripe.com/fZu3cudIS3nqaYVf902B205';
+import { STUDENT_CHECKOUT_PATH } from '@/lib/purchase';
 
 const BENEFITS = [
   'Todos os treinos personalizados',
@@ -29,12 +25,8 @@ interface UpgradeModalProps {
 }
 
 export function UpgradeModal({ open, onClose }: UpgradeModalProps) {
-  const handleOpenLink = async (url: string) => {
-    if (isNative) {
-      await Browser.open({ url });
-    } else {
-      window.open(url, '_blank');
-    }
+  const openPlans = () => {
+    window.location.assign(STUDENT_CHECKOUT_PATH);
   };
 
   return (
@@ -64,24 +56,13 @@ export function UpgradeModal({ open, onClose }: UpgradeModalProps) {
         </ul>
 
         <div className="space-y-3">
-          <Button
-            variant="default"
-            className="w-full"
-            onClick={() => handleOpenLink(STRIPE_TRIAL_LINK)}
-          >
-            Testar 7 dias grátis
-          </Button>
-          <Button
-            variant="outline"
-            className="w-full"
-            onClick={() => handleOpenLink(STRIPE_DIRECT_LINK)}
-          >
-            Assinar agora
+          <Button variant="default" className="w-full" onClick={openPlans}>
+            Ver planos atuais
           </Button>
         </div>
 
         <p className="text-center text-xs text-muted-foreground mt-2">
-          Cancele a qualquer momento. Sem compromisso.
+          Compra pela página da consultoria. Cancelamento conforme os Termos de Uso.
         </p>
       </DialogContent>
     </Dialog>

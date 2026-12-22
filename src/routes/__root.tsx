@@ -82,7 +82,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: FONTS_APP },
       { rel: "stylesheet", href: FONTS_V2 },
       { rel: "stylesheet", href: FONTS_EDITORIAL },
-      { rel: "canonical", href: "https://app.gabrielbau.com.br/" },
       { rel: "icon", type: "image/png", href: "/favicon.png" },
     ],
   }),

@@ -228,7 +228,7 @@ export default function AdminConvites() {
               </CardTitle>
               <CardDescription>
                 {inviteResult.requiresPayment 
-                  ? "O cliente receberá o email e precisará completar o pagamento no Stripe para acessar o sistema."
+                  ? "O cliente receberá o email e precisará completar o pagamento pelo checkout Asaas para acessar o sistema."
                   : "O email foi enviado e o link está pronto para compartilhar:"}
               </CardDescription>
             </CardHeader>
@@ -369,12 +369,12 @@ export default function AdminConvites() {
                         <Gift className="h-4 w-4 text-primary" />
                       )}
                       <Label htmlFor="requires_payment" className="font-medium cursor-pointer">
-                        {formData.requires_payment ? "Exigir pagamento Stripe" : "Liberar acesso direto"}
+                        {formData.requires_payment ? "Exigir pagamento" : "Liberar acesso direto"}
                       </Label>
                     </div>
                     <p className="text-xs text-muted-foreground">
                       {formData.requires_payment 
-                        ? "Cliente só acessa após pagar no Stripe" 
+                        ? "Cliente só acessa após pagar pelo checkout Asaas" 
                         : "Cliente acessa imediatamente (pagamento já recebido por fora)"}
                     </p>
                   </div>

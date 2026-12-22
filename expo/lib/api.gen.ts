@@ -110,10 +110,12 @@ export function getEvolution(): Promise<GetEvolutionOutput> {
 
 export interface GetLinksOutput {
   privacyUrl: string;
+  termsUrl: string;
+  supportUrl: string;
   deleteAccountUrl: string;
   passwordResetUrl: string;
 }
-/** Public pages of the website the app opens: privacy, account deletion, password reset. */
+/** Public pages of the website the app opens: privacy, terms, support, account deletion, password reset. */
 export function getLinks(): Promise<GetLinksOutput> {
   return api.get<GetLinksOutput>(`/api/public/links`);
 }

@@ -10,7 +10,7 @@ import {
 import { captureUtmParameters } from "@/hooks/useAnalytics";
 import { useAnalytics } from "@/hooks/useAnalytics";
 
-const STRIPE_TRIAL_LINK = "https://buy.stripe.com/9B67sKeMW4ru2sp7Gy2B201";
+import { goToPublicPlans } from "@/lib/purchase";
 
 export default function Oferta() {
   const { trackEvent } = useAnalytics();
@@ -22,7 +22,7 @@ export default function Oferta() {
 
   const handleCheckout = () => {
     trackEvent("trial_cta_clicked", "oferta");
-    window.open(STRIPE_TRIAL_LINK, "_blank");
+    goToPublicPlans();
   };
 
   const included = [

@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ClientLayout } from "@/components/layout/ClientLayout";
 import { Target, Utensils, TrendingUp, Heart, CreditCard, Lock, Camera, AlertTriangle, Dumbbell, ClipboardCheck, Flame, ArrowRight, ChefHat } from "lucide-react";
 import { toast } from "sonner";
-import { STRIPE_PRICE_IDS } from "@/lib/planConstants";
+import { STUDENT_CHECKOUT_PATH } from "@/lib/purchase";
 import { OnboardingTour } from "@/components/onboarding/OnboardingTour";
 import { PlanSelectionGrid } from "@/components/dashboard/PlanSelectionGrid";
 import { ProtocolRenewalBanner } from "@/components/dashboard/ProtocolRenewalBanner";
@@ -123,7 +123,7 @@ const SUBSCRIPTION_PLANS = [
 
 export default function Dashboard() {
   const { user, loading: authLoading } = useAuth();
-  const { subscribed, loading: subLoading, createCheckout, openCustomerPortal, subscriptionEnd } = useSubscription();
+  const { subscribed, loading: subLoading, subscriptionEnd } = useSubscription();
   const { isAdmin, loading: adminLoading } = useAdminCheck();
   const gabrielBauData = useGabrielBauScore();
   useActivityTracker();
@@ -222,7 +222,6 @@ export default function Dashboard() {
           setPendingPaymentInfo({
             planType: data.plan_type || "mensal",
             planName: data.plan_name || "Plano",
-            priceId: STRIPE_PRICE_IDS[data.plan_type || "mensal"],
           });
         }
       } catch (error) {
@@ -277,13 +276,6 @@ export default function Dashboard() {
     }
   }, [user, subscribed, isAdmin, subLoading, navigate, pendingPaymentInfo, checkingPayment]);
 
-  const handleSelectPlan = async (priceId: string) => {
-    try {
-      await createCheckout(priceId);
-    } catch (error) {
-      toast.error("Não foi possível iniciar o checkout");
-    }
-  };
 
   const isLoading = authLoading || subLoading || checkingAnamnese || checkingPayment;
 
@@ -297,13 +289,7 @@ export default function Dashboard() {
 
   // Pending payment screen
   if (pendingPaymentInfo && !isAdmin) {
-    const handlePayNow = async () => {
-      if (pendingPaymentInfo.priceId) {
-        try { await createCheckout(pendingPaymentInfo.priceId); } catch (error) {
-          toast.error("Não foi possível iniciar o pagamento");
-        }
-      }
-    };
+    const handlePayNow = () => navigate(STUDENT_CHECKOUT_PATH);
     return (
       <ClientLayout>
         <div className="container mx-auto max-w-lg py-12">
@@ -336,7 +322,19 @@ export default function Dashboard() {
   if (!subscribed && !isAdmin) {
     return (
       <ClientLayout>
-        <PlanSelectionGrid plans={SUBSCRIPTION_PLANS} onSelectPlan={handleSelectPlan} />
+        <div className="container mx-auto max-w-lg py-12">
+          <Card>
+            <CardHeader className="text-center">
+              <CardTitle className="text-2xl">Você ainda não tem um plano ativo</CardTitle>
+              <CardDescription>Veja os planos atuais da consultoria para liberar o seu acompanhamento.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button onClick={() => navigate(STUDENT_CHECKOUT_PATH)} variant="default" className="w-full" size="lg">
+                Ver planos atuais
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
       </ClientLayout>
     );
   }

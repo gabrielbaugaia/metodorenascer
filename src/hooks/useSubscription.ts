@@ -108,60 +108,6 @@ export function useSubscription() {
     }
   }, [session?.access_token, user?.id, deriveSubscribedFromLocal]);
 
-  const createCheckout = useCallback(async (priceId?: string, applyReferralDiscount?: boolean) => {
-    // Allow checkout for both authenticated and guest users
-    const headers: Record<string, string> = {};
-    
-    if (session?.access_token) {
-      headers["Authorization"] = `Bearer ${session.access_token}`;
-    }
-
-    // Get UTM data to pass to checkout for attribution
-    const utmData = getStoredUtmData();
-
-    const { data, error } = await supabase.functions.invoke("create-checkout", {
-      headers,
-      body: { 
-        price_id: priceId,
-        apply_referral_discount: applyReferralDiscount ?? false,
-        utm_data: utmData || {}
-      },
-    });
-
-    if (error) throw error;
-    if (data?.url) {
-      if (isNative) {
-        await Browser.open({ url: data.url });
-      } else {
-        window.open(data.url, "_blank");
-      }
-    }
-    
-    return data;
-  }, [session?.access_token]);
-
-  const openCustomerPortal = useCallback(async () => {
-    if (!session?.access_token) {
-      throw new Error("User not authenticated");
-    }
-
-    const { data, error } = await supabase.functions.invoke("customer-portal", {
-      headers: {
-        Authorization: `Bearer ${session.access_token}`,
-      },
-    });
-
-    if (error) throw error;
-    if (data?.url) {
-      if (isNative) {
-        await Browser.open({ url: data.url });
-      } else {
-        window.open(data.url, "_blank");
-      }
-    }
-    
-    return data;
-  }, [session?.access_token]);
 
   const checkedForUser = useRef<string | null>(null);
 
@@ -189,7 +135,5 @@ export function useSubscription() {
   return {
     ...status,
     checkSubscription,
-    createCheckout,
-    openCustomerPortal,
   };
 }

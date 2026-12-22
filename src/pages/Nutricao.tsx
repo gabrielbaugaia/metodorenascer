@@ -348,7 +348,7 @@ export default function Nutricao() {
             description="Verifique sua conexão e tente novamente. Se persistir, fale com o mentor."
             onRetry={() => refetch()}
             secondaryLabel="Falar com Mentor"
-            secondaryAction={() => navigate("/suporte")}
+            secondaryAction={() => navigate("/atendimento")}
           />
         </div>
       </ClientLayout>
@@ -393,7 +393,7 @@ export default function Nutricao() {
             title="Nenhum plano nutricional disponível"
             description="Seu protocolo nutricional será gerado em breve. Fale com seu mentor."
             ctaLabel="Falar com Mentor"
-            ctaAction={() => navigate("/suporte")}
+            ctaAction={() => navigate("/atendimento")}
           />
         ) : !isBlocked ? (
           <>

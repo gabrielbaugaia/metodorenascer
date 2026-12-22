@@ -17,7 +17,7 @@ const faqs = [
   },
   {
     question: "Como funciona o pagamento?",
-    answer: "O pagamento é feito via plataforma Stripe, 100% segura. Após a confirmação, você recebe acesso imediato à plataforma e inicia o processo de anamnese para criar seu plano personalizado, que ficará pronto em até 48 horas.",
+    answer: "O pagamento é processado pelo Asaas, nos meios exibidos no checkout. Após a confirmação, você recebe acesso imediato à plataforma e inicia o processo de anamnese para criar seu plano personalizado, que ficará pronto em até 48 horas.",
   },
   {
     question: "Posso cancelar a qualquer momento?",

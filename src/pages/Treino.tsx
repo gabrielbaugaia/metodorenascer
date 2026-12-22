@@ -241,7 +241,7 @@ export default function Treino() {
                 <RefreshCw className="w-4 h-4 mr-2" />
                 Tentar novamente
               </Button>
-              <Button size="sm" onClick={() => navigate("/suporte")}>
+              <Button size="sm" onClick={() => navigate("/atendimento")}>
                 Falar com Suporte
               </Button>
             </div>
@@ -302,7 +302,7 @@ export default function Treino() {
             title="Nenhum treino disponível"
             description="Seu protocolo de treino será gerado em breve. Fale com seu mentor para mais informações."
             ctaLabel="Falar com Mentor"
-            ctaAction={() => navigate("/suporte")}
+            ctaAction={() => navigate("/atendimento")}
           />
         ) : !isBlocked ? (
           <>
