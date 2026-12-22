@@ -99,6 +99,7 @@ import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicNutritionRouteImport } from './routes/api/public/nutrition'
 import { Route as ApiPublicRecipesRouteImport } from './routes/api/public/recipes'
 import { Route as ApiPublicStudentsRouteImport } from './routes/api/public/students'
+import { Route as ApiPublicSubscriptionRouteImport } from './routes/api/public/subscription'
 import { Route as ApiPublicTrainingRouteImport } from './routes/api/public/training'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicAssessmentsIdRouteImport } from './routes/api/public/assessments.$id'
@@ -559,6 +560,11 @@ const ApiPublicStudentsRoute = ApiPublicStudentsRouteImport.update({
   path: '/api/public/students',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSubscriptionRoute = ApiPublicSubscriptionRouteImport.update({
+  id: '/api/public/subscription',
+  path: '/api/public/subscription',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicTrainingRoute = ApiPublicTrainingRouteImport.update({
   id: '/api/public/training',
   path: '/api/public/training',
@@ -680,6 +686,7 @@ export interface FileRoutesByFullPath {
   '/api/public/nutrition': typeof ApiPublicNutritionRoute
   '/api/public/recipes': typeof ApiPublicRecipesRouteWithChildren
   '/api/public/students': typeof ApiPublicStudentsRoute
+  '/api/public/subscription': typeof ApiPublicSubscriptionRoute
   '/api/public/training': typeof ApiPublicTrainingRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/admin/blog/': typeof AdminBlogIndexRoute
@@ -778,6 +785,7 @@ export interface FileRoutesByTo {
   '/api/public/nutrition': typeof ApiPublicNutritionRoute
   '/api/public/recipes': typeof ApiPublicRecipesRouteWithChildren
   '/api/public/students': typeof ApiPublicStudentsRoute
+  '/api/public/subscription': typeof ApiPublicSubscriptionRoute
   '/api/public/training': typeof ApiPublicTrainingRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/admin/blog': typeof AdminBlogIndexRoute
@@ -877,6 +885,7 @@ export interface FileRoutesById {
   '/api/public/nutrition': typeof ApiPublicNutritionRoute
   '/api/public/recipes': typeof ApiPublicRecipesRouteWithChildren
   '/api/public/students': typeof ApiPublicStudentsRoute
+  '/api/public/subscription': typeof ApiPublicSubscriptionRoute
   '/api/public/training': typeof ApiPublicTrainingRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/admin/blog/': typeof AdminBlogIndexRoute
@@ -977,6 +986,7 @@ export interface FileRouteTypes {
     | '/api/public/nutrition'
     | '/api/public/recipes'
     | '/api/public/students'
+    | '/api/public/subscription'
     | '/api/public/training'
     | '/api/public/version'
     | '/admin/blog/'
@@ -1075,6 +1085,7 @@ export interface FileRouteTypes {
     | '/api/public/nutrition'
     | '/api/public/recipes'
     | '/api/public/students'
+    | '/api/public/subscription'
     | '/api/public/training'
     | '/api/public/version'
     | '/admin/blog'
@@ -1173,6 +1184,7 @@ export interface FileRouteTypes {
     | '/api/public/nutrition'
     | '/api/public/recipes'
     | '/api/public/students'
+    | '/api/public/subscription'
     | '/api/public/training'
     | '/api/public/version'
     | '/admin/blog/'
@@ -1272,6 +1284,7 @@ export interface RootRouteChildren {
   ApiPublicNutritionRoute: typeof ApiPublicNutritionRoute
   ApiPublicRecipesRoute: typeof ApiPublicRecipesRouteWithChildren
   ApiPublicStudentsRoute: typeof ApiPublicStudentsRoute
+  ApiPublicSubscriptionRoute: typeof ApiPublicSubscriptionRoute
   ApiPublicTrainingRoute: typeof ApiPublicTrainingRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   AdminBlogIndexRoute: typeof AdminBlogIndexRoute
@@ -1911,6 +1924,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicStudentsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/subscription': {
+      id: '/api/public/subscription'
+      path: '/api/public/subscription'
+      fullPath: '/api/public/subscription'
+      preLoaderRoute: typeof ApiPublicSubscriptionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/training': {
       id: '/api/public/training'
       path: '/api/public/training'
@@ -2078,6 +2098,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicNutritionRoute: ApiPublicNutritionRoute,
   ApiPublicRecipesRoute: ApiPublicRecipesRouteWithChildren,
   ApiPublicStudentsRoute: ApiPublicStudentsRoute,
+  ApiPublicSubscriptionRoute: ApiPublicSubscriptionRoute,
   ApiPublicTrainingRoute: ApiPublicTrainingRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   AdminBlogIndexRoute: AdminBlogIndexRoute,

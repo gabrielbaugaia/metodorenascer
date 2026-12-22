@@ -122,11 +122,11 @@ const TUTORIALS: Record<string, { title: string; steps: TutorialStep[] }> = {
     ],
   },
   suporte: {
-    title: "Como usar o Suporte",
+    title: "Como usar o Acompanhamento",
     steps: [
       {
-        title: "Envie mensagem ao Gabriel Baú",
-        description: "Use o chat da Equipe GB para tirar dúvidas sobre treino, nutrição ou mindset. Suas mensagens são respondidas com base no seu perfil e histórico.",
+        title: "Envie a sua mensagem",
+        description: "Use o acompanhamento interno da Equipe GB para dúvidas sobre treino, nutrição ou mindset. As respostas são automáticas, com base no seu perfil e histórico. Conta, acesso e pagamento: suporte@gabrielbau.com.br.",
         icon: MessageCircle,
       },
       {

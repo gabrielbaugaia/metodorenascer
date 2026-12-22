@@ -91,8 +91,8 @@ const faqs = [
     answer: "Na seção 'Receitas', você pode selecionar ingredientes disponíveis e nosso sistema irá sugerir receitas fitness personalizadas para você."
   },
   {
-    question: "O suporte funciona 24 horas?",
-    answer: "O Gabriel Baú e a Equipe GB respondem conforme as condições do seu plano. Não é um canal de emergência."
+    question: "Este espaço é o suporte oficial?",
+    answer: "Não. Aqui é o acompanhamento interno do seu plano, com respostas automáticas sobre treino, nutrição e mindset. O suporte oficial, para conta, acesso, pagamento e privacidade, é somente pelo e-mail suporte@gabrielbau.com.br. Não é um canal de emergência."
   },
   {
     question: "Como funciona o acompanhamento de evolução?",
@@ -100,7 +100,7 @@ const faqs = [
   },
   {
     question: "Posso cancelar minha assinatura?",
-    answer: "Sim, você pode gerenciar sua assinatura a qualquer momento através da seção 'Assinatura' no menu lateral."
+    answer: "Sim, a qualquer tempo, pelo canal onde você comprou. O acesso segue até o fim do período já pago e não há renovação depois do cancelamento. Compras feitas pela Apple ou pelo Google são canceladas na própria loja. Dúvidas: suporte@gabrielbau.com.br."
   },
   {
     question: "Como os vídeos de exercícios funcionam?",
@@ -586,8 +586,11 @@ export default function Suporte() {
       <div className="max-w-5xl mx-auto space-y-8">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold uppercase">Suporte</h1>
-            <p className="text-muted-foreground">Fale com o Gabriel Baú e a Equipe GB ou consulte o FAQ</p>
+            <h1 className="text-3xl font-bold uppercase">Acompanhamento</h1>
+            <p className="text-muted-foreground">
+              Espaço interno do seu plano, com respostas automáticas da Equipe GB. Suporte oficial, para conta, acesso e pagamento:{" "}
+              <a className="underline" href="mailto:suporte@gabrielbau.com.br">suporte@gabrielbau.com.br</a>.
+            </p>
           </div>
           <PageTutorial pageId="suporte" />
         </div>
@@ -598,7 +601,7 @@ export default function Suporte() {
           <TabsList className="grid w-full grid-cols-2 max-w-md">
             <TabsTrigger value="chat" className="gap-2">
               <MessageCircle className="h-4 w-4" />
-              Fale com o Gabriel Baú
+              Acompanhamento
             </TabsTrigger>
             <TabsTrigger value="faq" className="gap-2">
               <HelpCircle className="h-4 w-4" />
@@ -634,7 +637,7 @@ export default function Suporte() {
                         <div>
                           <h3 className="font-semibold uppercase">Olá, {profile?.full_name?.split(' ')[0] || 'Bem-vindo'}!</h3>
                           <p className="text-sm text-muted-foreground">
-                            Aqui é o Gabriel Baú. Você pode me perguntar sobre seu treino, nutrição, mindset ou qualquer dúvida relacionada que estou aqui para cuidar de você.
+                            Este é o acompanhamento interno da Equipe GB, com respostas automáticas. Pergunte sobre o seu treino, nutrição ou mindset. Para conta, acesso e pagamento, escreva para suporte@gabrielbau.com.br.
                           </p>
                         </div>
                       </div>

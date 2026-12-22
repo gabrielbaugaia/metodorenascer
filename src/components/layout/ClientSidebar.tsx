@@ -84,7 +84,7 @@ const clientMoreItems = [
   { title: "Painel de dados", url: "/renascer", icon: Activity },
   { title: "Meu Perfil", url: "/meu-perfil", icon: User },
   { title: "Configurações", url: "/configuracoes", icon: Settings },
-  { title: "Suporte", url: "/atendimento", icon: MessageCircle },
+  { title: "Acompanhamento", url: "/atendimento", icon: MessageCircle },
   { title: "Assinatura", url: "/assinatura", icon: CreditCard },
 ];
 

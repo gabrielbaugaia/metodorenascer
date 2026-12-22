@@ -6,6 +6,35 @@ export { ApiError } from "./lovable-api";
 
 setTokenProvider(getAccessToken);
 
+// An enum value in a response that this build was not generated with reaches screens as this literal.
+export const UNKNOWN_ENUM_VALUE = "__unknown__";
+
+interface EnumShape {
+  enum?: unknown[];
+  props?: Record<string, EnumShape>;
+  items?: EnumShape;
+  anyOf?: Record<string, EnumShape>;
+}
+
+function _knownEnums(value: unknown, shape: EnumShape): unknown {
+  if (shape.enum) return shape.enum.includes(value) ? value : UNKNOWN_ENUM_VALUE;
+  if (shape.anyOf) {
+    const branch = shape.anyOf[value === null ? "null" : Array.isArray(value) ? "array" : typeof value];
+    return branch ? _knownEnums(value, branch) : value;
+  }
+  if (Array.isArray(value)) {
+    const items = shape.items;
+    return items ? value.map((item) => _knownEnums(item, items)) : value;
+  }
+  if (value !== null && typeof value === "object" && shape.props) {
+    const record = value as Record<string, unknown>;
+    for (const [key, prop] of Object.entries(shape.props)) {
+      if (Object.prototype.hasOwnProperty.call(record, key)) record[key] = _knownEnums(record[key], prop);
+    }
+  }
+  return value;
+}
+
 export interface AddFoodsInput {
   meal: "breakfast" | "lunch" | "dinner" | "snack";
   /**
@@ -63,6 +92,17 @@ export interface CompleteWorkoutInput {
   durationMinutes: number;
   effort?: "leve" | "moderado" | "intenso" | "maximo";
   note?: string;
+  sessionId?: string;
+  performedOn?: string;
+  /**
+   * @maxItems 300
+   */
+  sets?: {
+    exerciseName: string;
+    setNumber: number;
+    weightKg: number;
+    reps: number;
+  }[];
 }
 export interface CompleteWorkoutOutput {
   completedThisWeek: number;
@@ -354,6 +394,28 @@ export function getNutrition(): Promise<GetNutritionOutput> {
   return api.get<GetNutritionOutput>(`/api/public/nutrition`);
 }
 
+export interface GetSubscriptionInput {
+  platform?: "ios" | "android";
+}
+export interface GetSubscriptionOutput {
+  status: "active" | "inactive" | "expired" | "__unknown__";
+  source: "admin" | "asaas" | "apple" | "google" | "team" | "none" | "__unknown__";
+  planName: string | null;
+  endsAt: string | null;
+  purchasesReady: boolean;
+  plans: {
+    slug: string;
+    name: string;
+    intro: string;
+    features: string[];
+    productId: string | null;
+  }[];
+}
+/** Whether the student's plan is active, where it was bought, and the plans the store sells in the app. Prices come from the store, never from here. */
+export function getSubscription(input: GetSubscriptionInput = {}): Promise<GetSubscriptionOutput> {
+  return api.get<GetSubscriptionOutput>(`/api/public/subscription` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"status":{"enum":["active","inactive","expired"]},"source":{"enum":["admin","asaas","apple","google","team","none"]}}}) as GetSubscriptionOutput);
+}
+
 export interface GetTrainingOutput {
   hasAccess: boolean;
   plan: {
@@ -372,6 +434,11 @@ export interface GetTrainingOutput {
         rest: string | null;
         tips: string | null;
         videoUrl: string | null;
+        lastLoad: {
+          weightKg: number;
+          reps: number;
+          date: string;
+        } | null;
       }[];
     }[];
   } | null;
@@ -441,6 +508,8 @@ export interface LogCardioInput {
   avgHr?: number;
   fasting?: boolean;
   note?: string;
+  clientId?: string;
+  performedOn?: string;
 }
 export interface LogCardioOutput {
   id: string;
@@ -612,4 +681,18 @@ export interface UploadCheckinPhotoOutput {
 /** Stores one evolution photo (front, side or back) in the student's private folder. */
 export function uploadCheckinPhoto(input: UploadCheckinPhotoInput): Promise<UploadCheckinPhotoOutput> {
   return api.put<UploadCheckinPhotoOutput>(`/api/public/checkins`, input);
+}
+
+export interface ValidateStorePurchaseInput {
+  platform: "ios" | "android";
+  productId: string;
+  proof: string;
+}
+export interface ValidateStorePurchaseOutput {
+  status: "active" | "__unknown__";
+  planName: string | null;
+}
+/** Confirms with Apple or Google a purchase made in the app before any access is given. Refuses everything until store validation is configured on the server. */
+export function validateStorePurchase(input: ValidateStorePurchaseInput): Promise<ValidateStorePurchaseOutput> {
+  return api.post<ValidateStorePurchaseOutput>(`/api/public/subscription`, input).then((data) => _knownEnums(data, {"props":{"status":{"enum":["active"]}}}) as ValidateStorePurchaseOutput);
 }

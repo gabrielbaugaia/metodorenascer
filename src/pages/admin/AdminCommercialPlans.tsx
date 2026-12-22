@@ -405,14 +405,6 @@ export default function AdminCommercialPlans() {
                   placeholder="97.00"
                 />
               </div>
-              <div>
-                <Label>Stripe Price ID</Label>
-                <Input 
-                  value={formData.stripe_price_id}
-                  onChange={e => setFormData({ ...formData, stripe_price_id: e.target.value })}
-                  placeholder="price_xxxxx"
-                />
-              </div>
             </div>
 
             {/* Modules Access */}

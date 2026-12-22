@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { MAX_ELITE_FUNDADOR_MEMBERS, PLAN_TYPES } from "@/lib/planConstants";
+import { PLAN_TYPES } from "@/lib/planConstants";
 
 
 interface Subscription {
@@ -40,45 +40,6 @@ interface Profile {
   cashback_balance: number | null;
   full_name: string;
 }
-
-const plans = [
-  {
-    id: PLAN_TYPES.ELITE_FUNDADOR,
-    name: "ELITE FUNDADOR",
-    price: 4990,
-    priceDisplay: "R$ 49,90",
-    period: "/mês",
-    priceId: "price_1ScZqTCuFZvf5xFdZuOBMzpt",
-    features: ["Treino personalizado", "Nutrição personalizada", "Mindset", "Suporte 24h"],
-    popular: false,
-    dualCta: true,
-    color: "primary",
-  },
-  {
-    id: PLAN_TYPES.TRIMESTRAL,
-    name: "TRIMESTRAL",
-    price: 49700,
-    priceDisplay: "R$ 497,00",
-    period: "/3 meses",
-    priceId: "price_1ScZsTCuFZvf5xFdbW8kJeQF",
-    features: ["Treino personalizado", "Nutrição personalizada", "Mindset", "Suporte 24h", "Economia de 16%"],
-    popular: true,
-    dualCta: false,
-    color: "primary",
-  },
-  {
-    id: PLAN_TYPES.ANUAL,
-    name: "ANUAL",
-    price: 99700,
-    priceDisplay: "R$ 997,00",
-    period: "/ano",
-    priceId: "price_1ScZvCCuFZvf5xFdjrs51JQB",
-    features: ["Treino personalizado", "Nutrição personalizada", "Mindset", "Suporte 24h", "Economia de 58%"],
-    popular: false,
-    dualCta: false,
-    color: "muted",
-  },
-];
 
 export default function Assinatura() {
   const navigate = useNavigate();
@@ -133,12 +94,6 @@ export default function Assinatura() {
     }
   };
 
-  const availablePlans = plans.filter((plan) => {
-    if (plan.id === PLAN_TYPES.ELITE_FUNDADOR && embaixadorCount >= MAX_ELITE_FUNDADOR_MEMBERS) {
-      return false;
-    }
-    return true;
-  });
 
 
   const calculateProgress = () => {

@@ -1,17 +1,40 @@
-import { useSyncExternalStore } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Crypto from "expo-crypto";
+import { useEffect, useSyncExternalStore } from "react";
 
-// The workout in progress: sets done, when it started and when the current rest ends. Kept while the app is open,
-// so leaving the screen to watch a video or answer a message does not restart it.
-export type WorkoutSession = { key: string; startedAt: number; done: Record<number, number>; restEndsAt: number | null; restFor: number };
+import { saoPauloDay } from "./day";
+import { type LoggedSet, restoreSession, startSession, withMoreRest, withRestEnded, withSetDone, withSetUndone, type WorkoutSession } from "./workout-state";
 
+export type { WorkoutSession } from "./workout-state";
+
+// The workout in progress is kept on the phone, so closing the app or locking the screen does not lose it.
+const KEY = "workout.session.v1";
 let session: WorkoutSession | null = null;
+let loaded: Promise<void> | null = null;
 const listeners = new Set<() => void>();
+
 const publish = (next: WorkoutSession | null) => {
   session = next;
   listeners.forEach((l) => l());
+  void (next ? AsyncStorage.setItem(KEY, JSON.stringify(next)) : AsyncStorage.removeItem(KEY)).catch(() => {});
 };
 
+function load(): Promise<void> {
+  loaded ??= AsyncStorage.getItem(KEY)
+    .then((raw) => {
+      // A session started while the saved one was still loading wins.
+      if (session) return;
+      session = restoreSession(raw, Date.now());
+      listeners.forEach((l) => l());
+    })
+    .catch(() => {});
+  return loaded;
+}
+
 export function useWorkoutSession(key: string): WorkoutSession | null {
+  useEffect(() => {
+    void load();
+  }, []);
   const current = useSyncExternalStore(
     (l) => {
       listeners.add(l);
@@ -23,27 +46,22 @@ export function useWorkoutSession(key: string): WorkoutSession | null {
 }
 
 /** Marks one more set of an exercise as done and starts its rest. Starts the session on the first set. */
-export function completeSet(key: string, exercise: number, restSeconds: number, rest: boolean) {
-  const base = session?.key === key ? session : { key, startedAt: Date.now(), done: {}, restEndsAt: null, restFor: 0 };
-  publish({
-    ...base,
-    done: { ...base.done, [exercise]: (base.done[exercise] ?? 0) + 1 },
-    restEndsAt: rest ? Date.now() + restSeconds * 1000 : null,
-    restFor: restSeconds,
-  });
+export function completeSet(key: string, exercise: number, restSeconds: number, rest: boolean, load: LoggedSet = { weightKg: null, reps: null }) {
+  const now = Date.now();
+  const base = session?.key === key ? session : startSession(key, Crypto.randomUUID(), saoPauloDay(new Date(now)), now);
+  publish(withSetDone(base, exercise, restSeconds, rest, load, now));
 }
 
 export function undoSet(key: string, exercise: number) {
-  if (session?.key !== key) return;
-  publish({ ...session, done: { ...session.done, [exercise]: Math.max(0, (session.done[exercise] ?? 0) - 1) }, restEndsAt: null });
+  if (session?.key === key) publish(withSetUndone(session, exercise));
 }
 
 export function addRest(seconds: number) {
-  if (session?.restEndsAt) publish({ ...session, restEndsAt: session.restEndsAt + seconds * 1000 });
+  if (session?.restEndsAt) publish(withMoreRest(session, seconds));
 }
 
 export function endRest() {
-  if (session?.restEndsAt) publish({ ...session, restEndsAt: null });
+  if (session?.restEndsAt) publish(withRestEnded(session));
 }
 
 export function clearWorkoutSession() {

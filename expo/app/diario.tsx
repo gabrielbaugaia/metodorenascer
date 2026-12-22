@@ -13,7 +13,7 @@ import { addFoods, type AddFoodsInput, ApiError, getFoodDay, type GetFoodDayOutp
 import { success, tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { typedNumber } from "@/lib/number-input";
-import { photoPickerAvailable, pickPhoto } from "@/lib/photo-picker";
+import { photoPickerAvailable, pickPhoto, PHOTO_PROBLEM } from "@/lib/photo-picker";
 import { accentDeep, space, useThemeColors } from "@/lib/theme";
 import { useRemote } from "@/lib/use-remote";
 
@@ -54,8 +54,7 @@ export default function Diario() {
     tick();
     setProblem(null);
     const picked = await pickPhoto(from).catch(() => ({ kind: "unavailable" as const }));
-    if (picked.kind === "denied") return setProblem("O acesso à câmera está desligado. Ligue em Ajustes ou escolha uma foto da galeria.");
-    if (picked.kind === "unavailable") return setProblem("A câmera chega na próxima atualização do app instalado.");
+    if (picked.kind === "denied" || picked.kind === "unavailable" || picked.kind === "too-large") return setProblem(PHOTO_PROBLEM[picked.kind]);
     if (picked.kind !== "picked") return;
     setWorking("scan");
     setFound(null);
@@ -64,7 +63,15 @@ export default function Diario() {
       if (result.foods.length === 0) setProblem("Não encontrei alimentos nessa foto. Tente outra, com o prato inteiro e boa luz.");
       else setFound(result.foods);
     } catch (error) {
-      setProblem(error instanceof ApiError && error.status === 400 ? "A foto não pôde ser lida. Escolha outra." : "Não foi possível ler a foto agora. Tente de novo em instantes.");
+      setProblem(
+        error instanceof ApiError && error.status === 413
+          ? "Esta foto é grande demais para enviar. Escolha outra ou tire uma nova pelo app."
+          : error instanceof ApiError && error.status === 400
+            ? "A foto não pôde ser lida. Escolha outra."
+            : error instanceof ApiError && error.status === 401
+              ? "Sua sessão terminou. Entre de novo em Perfil."
+              : "Não foi possível ler a foto agora. Tente de novo em instantes.",
+      );
     } finally {
       setWorking(null);
     }

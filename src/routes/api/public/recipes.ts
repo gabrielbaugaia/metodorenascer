@@ -110,19 +110,20 @@ export const Route = createFileRoute("/api/public/recipes")({
               ? (data as { recipe: string }).recipe
               : "";
           if (!content) throw apiError(503, "Receita indisponível agora");
-          if (access.level === "trial" && usage.data) {
-            const counted = await supabase
+          if (access.level === "trial") {
+            // The student cannot create their own usage row, so the count is written by the server after the token is verified.
+            const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+            const counted = await supabaseAdmin
               .from("trial_usage")
-              .update({
-                used_recipe_count: used + 1,
-                updated_at: new Date().toISOString(),
-              })
-              .eq("user_id", userId);
-            if (counted.error)
-              console.error(
-                "[api] generateRecipe: usage not counted",
-                counted.error.code,
+              .upsert(
+                { user_id: userId, used_recipe_count: used + 1, updated_at: new Date().toISOString() },
+                { onConflict: "user_id" },
               );
+            if (counted.error) {
+              console.error("[api] generateRecipe: usage not counted", counted.error.code);
+              // Without the count the limit of the trial cannot hold, so the recipe is not handed out.
+              throw apiError(503, "Receita indisponível agora");
+            }
           }
           // The team's content standard: no markdown asterisks reach the student.
           const clean = content

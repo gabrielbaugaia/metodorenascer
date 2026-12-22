@@ -216,11 +216,11 @@ export default function Protocolos() {
                     <Dumbbell className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
                     <h3 className="text-lg font-semibold mb-2">Nenhum protocolo de treino</h3>
                     <p className="text-muted-foreground mb-4">
-                      Seu protocolo de treino ainda não foi gerado. Entre em contato com seu mentor para solicitar.
+                      Seu protocolo de treino ainda não foi gerado. Abra o acompanhamento para solicitar.
                     </p>
                     <Button variant="outline" onClick={() => navigate("/atendimento")}>
                       <MessageCircle className="h-4 w-4 mr-2" />
-                      Falar com Mentor
+                      Abrir acompanhamento
                     </Button>
                   </CardContent>
                 </Card>
@@ -267,11 +267,11 @@ export default function Protocolos() {
                     <Apple className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
                     <h3 className="text-lg font-semibold mb-2">Nenhum protocolo nutricional</h3>
                     <p className="text-muted-foreground mb-4">
-                      Seu protocolo nutricional ainda não foi gerado. Entre em contato com seu mentor para solicitar.
+                      Seu protocolo nutricional ainda não foi gerado. Abra o acompanhamento para solicitar.
                     </p>
                     <Button variant="outline" onClick={() => navigate("/atendimento")}>
                       <MessageCircle className="h-4 w-4 mr-2" />
-                      Falar com Mentor
+                      Abrir acompanhamento
                     </Button>
                   </CardContent>
                 </Card>

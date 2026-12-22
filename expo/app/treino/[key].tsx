@@ -1,22 +1,31 @@
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
-import { FlatList, Linking, Modal, Pressable, Text, View } from "react-native";
+import * as Crypto from "expo-crypto";
+import { FlatList, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Countdown, LiveTime } from "@/components/native";
 import { remoteState, RowLine } from "@/components/screen";
 import { GlassButton } from "@/components/ui/GlassButton";
+import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, completeWorkout, type CompleteWorkoutInput, getTraining, type GetTrainingOutput } from "@/lib/api.gen";
+import { saoPauloDay } from "@/lib/day";
 import { success, tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
+import { BackendUnavailableError } from "@/lib/lovable-api";
+import { typedNumber } from "@/lib/number-input";
+import { useNotificationPermission } from "@/lib/os/notifications";
+import { keepForLater } from "@/lib/outbox-store";
+import { notifications } from "@/lib/reminders";
 import { symbolProps } from "@/lib/symbols";
 import { accentDeep, space, useThemeColors } from "@/lib/theme";
 import { lastTraining, rememberTraining } from "@/lib/training-store";
 import { useRemote } from "@/lib/use-remote";
 import { parseRestSeconds, parseSetCount, sessionMinutes } from "@/lib/workout-math";
 import { addRest, clearWorkoutSession, completeSet, endRest, undoSet, useWorkoutSession } from "@/lib/workout-session";
+import { setsToSend } from "@/lib/workout-state";
 
 type Exercise = NonNullable<GetTrainingOutput["plan"]>["workouts"][number]["exercises"][number];
 type Effort = NonNullable<CompleteWorkoutInput["effort"]>;
@@ -39,6 +48,8 @@ export default function TreinoDoDia() {
   const [asking, setAsking] = useState(false);
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  // What the student typed for the next set of each exercise; it rides along when the set is marked.
+  const [typed, setTyped] = useState<Record<number, { kg: string; reps: string }>>({});
   const cached = lastTraining();
   const training = useRemote(async () => {
     const data = cached ?? (await getTraining());
@@ -54,9 +65,23 @@ export default function TreinoDoDia() {
   const setsOf = (exercise: Exercise) => parseSetCount(exercise.sets);
   const finished = workout ? workout.exercises.filter((exercise, i) => (live?.done[i] ?? 0) >= setsOf(exercise)).length : 0;
 
+  // The rest also rings as a notification, for when the phone is locked or another app is in front.
+  // Only where notifications were already allowed: nothing is asked here.
+  const permission = useNotificationPermission();
+  notifications.useSchedule(
+    live?.restEndsAt != null && permission.allowed
+      ? [{ id: "descanso", kind: "descanso", title: "Descanso terminado", body: "Hora da próxima série.", at: new Date(live.restEndsAt) }]
+      : [],
+    { scope: "descanso" },
+  );
+
   const markSet = (exercise: Exercise, index: number) => {
     tick();
-    completeSet(key, index, parseRestSeconds(exercise.rest), !data?.doneToday);
+    const entry = typed[index];
+    completeSet(key, index, parseRestSeconds(exercise.rest), !data?.doneToday, {
+      weightKg: entry ? typedNumber(entry.kg) : null,
+      reps: entry ? typedNumber(entry.reps) : null,
+    });
     toast.show({ message: "Série registrada", action: { label: "Desfazer", onPress: () => undoSet(key, index) } });
   };
 
@@ -64,26 +89,45 @@ export default function TreinoDoDia() {
     if (!workout || saving) return;
     setSaving(true);
     setProblem(null);
-    try {
-      const result = await completeWorkout({
-        workoutLabel: workout.focus ? `${workout.label} — ${workout.focus}` : workout.label,
-        // With sets marked, the record carries what was really done; without them, the plan as written.
-        exercisesCompleted: live ? finished : workout.exercises.length,
-        durationMinutes: live ? Math.min(600, sessionMinutes(live.startedAt, Date.now())) : Math.max(1, Math.round(workout.durationMin ?? 45)),
-        effort,
-      });
-      if (data) rememberTraining({ ...data, doneToday: true, completedThisWeek: result.completedThisWeek });
+    const sets = live ? setsToSend(live, workout.exercises) : [];
+    const record: CompleteWorkoutInput = {
+      workoutLabel: workout.focus ? `${workout.label} — ${workout.focus}` : workout.label,
+      // With sets marked, the record carries what was really done; without them, the plan as written.
+      exercisesCompleted: live ? finished : workout.exercises.length,
+      durationMinutes: live ? Math.max(1, Math.min(600, sessionMinutes(live.startedAt, Date.now()))) : Math.max(1, Math.round(workout.durationMin ?? 45)),
+      effort,
+      // The same identifier goes with every attempt, so the workout is stored once.
+      sessionId: live?.sessionId ?? Crypto.randomUUID(),
+      performedOn: live?.day ?? saoPauloDay(),
+      ...(sets.length > 0 ? { sets } : {}),
+    };
+    const done = (message: string, completedThisWeek?: number) => {
+      if (data) rememberTraining({ ...data, doneToday: true, completedThisWeek: completedThisWeek ?? data.completedThisWeek + (data.doneToday ? 0 : 1) });
       success();
       clearWorkoutSession();
       setAsking(false);
-      toast.show({ message: "Treino registrado" });
+      toast.show({ message });
       router.back();
+    };
+    try {
+      const result = await completeWorkout(record);
+      done("Treino registrado", result.completedThisWeek);
     } catch (error) {
-      setProblem(
-        error instanceof ApiError && error.status === 409
-          ? "O treino de hoje já estava registrado."
-          : "Não foi possível registrar agora. Confira a conexão e tente de novo.",
-      );
+      if (error instanceof ApiError) {
+        setProblem(
+          error.status === 409
+            ? "O treino de hoje já estava registrado."
+            : error.status === 403
+              ? "Seu plano não está ativo para registrar o treino."
+              : "Não foi possível registrar agora. Tente de novo em instantes.",
+        );
+      } else if (error instanceof BackendUnavailableError) {
+        setProblem("O registro funciona no app instalado no celular.");
+      } else {
+        // No answer from the server: the workout stays on the phone and is sent when the connection returns.
+        await keepForLater("workout", record.sessionId ?? "", record);
+        done("Sem conexão: o treino ficou guardado e será enviado sozinho");
+      }
     } finally {
       setSaving(false);
     }
@@ -118,11 +162,12 @@ export default function TreinoDoDia() {
   );
 
   return (
-    <View className="flex-1 bg-background">
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"} className="bg-background">
       <Stack.Screen options={{ headerShown: true, title: "", headerBackTitle: "Treino", headerShadowVisible: false, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.primary }} />
       <FlatList<Exercise>
         data={workout?.exercises ?? []}
         keyExtractor={(_, i) => String(i)}
+        keyboardShouldPersistTaps="handled"
         ListHeaderComponent={header}
         contentContainerStyle={{ ...readable, paddingHorizontal: space.margin, paddingTop: space.inset, paddingBottom: insets.bottom + ACTION_HEIGHT + (resting ? REST_HEIGHT : 0) + space.pause }}
         renderItem={({ item, index }) => (
@@ -136,6 +181,33 @@ export default function TreinoDoDia() {
             </View>
             {item.rest ? <Text className="mt-inline font-body text-[15px] leading-[20px] text-muted-foreground">Descanso {item.rest}</Text> : null}
             {item.tips ? <Text className="mt-inline font-body text-[15px] leading-[20px] text-muted-foreground">{item.tips}</Text> : null}
+            {item.lastLoad ? (
+              <Text className="mt-inline font-body text-[15px] leading-[20px] text-muted-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+                Última vez: {String(item.lastLoad.weightKg).replace(".", ",")} kg × {item.lastLoad.reps}
+              </Text>
+            ) : null}
+            {(live?.done[index] ?? 0) < setsOf(item) ? (
+              <View className="mt-stack flex-row items-center gap-stack">
+                <Input
+                  accessibilityLabel={`Carga de ${item.name} em quilos`}
+                  value={typed[index]?.kg ?? ""}
+                  onChangeText={(kg) => setTyped((current) => ({ ...current, [index]: { kg, reps: current[index]?.reps ?? "" } }))}
+                  keyboardType="decimal-pad"
+                  placeholder="Carga (kg)"
+                  placeholderTextColor={colors.mutedForeground}
+                  className="w-[128px] font-body text-[17px]"
+                />
+                <Input
+                  accessibilityLabel={`Repetições de ${item.name}`}
+                  value={typed[index]?.reps ?? ""}
+                  onChangeText={(reps) => setTyped((current) => ({ ...current, [index]: { kg: current[index]?.kg ?? "", reps } }))}
+                  keyboardType="number-pad"
+                  placeholder="Reps"
+                  placeholderTextColor={colors.mutedForeground}
+                  className="w-[96px] font-body text-[17px]"
+                />
+              </View>
+            ) : null}
             <View className="mt-stack flex-row items-center">
               {(live?.done[index] ?? 0) >= setsOf(item) ? (
                 <View accessible accessibilityLabel="Todas as séries feitas" className="min-h-[44px] flex-1 flex-row items-center">
@@ -231,6 +303,6 @@ export default function TreinoDoDia() {
           </View>
         </View>
       </Modal>
-    </View>
+    </KeyboardAvoidingView>
   );
 }

@@ -74,52 +74,6 @@ function DashboardSkeleton() {
   );
 }
 
-const SUBSCRIPTION_PLANS = [
-  {
-    name: "Embaixador",
-    price: "49,90",
-    period: "/mês",
-    badge: "25 VAGAS",
-    priceId: "price_1ScZqTCuFZvf5xFdZuOBMzpt",
-    features: ["Treino personalizado", "Receitas exclusivas", "Fale com Mentor 24h", "Dashboard de progresso", "Análise de fotos", "Preço vitalício"],
-    popular: true,
-  },
-  {
-    name: "Mensal",
-    price: "197",
-    period: "/mês",
-    priceId: "price_1ScZrECuFZvf5xFdfS9W8kvY",
-    features: ["Treino personalizado", "Receitas exclusivas", "Fale com Mentor 24h", "Dashboard de progresso", "Análise de fotos"],
-    popular: false,
-  },
-  {
-    name: "Trimestral",
-    price: "497",
-    period: "/3 meses",
-    priceId: "price_1ScZsTCuFZvf5xFdbW8kJeQF",
-    savings: "Economize R$94",
-    features: ["Tudo do Mensal", "Check-ins semanais", "Ajustes de protocolo", "Consultoria nutricional"],
-    popular: false,
-  },
-  {
-    name: "Semestral",
-    price: "697",
-    period: "/6 meses",
-    priceId: "price_1ScZtrCuFZvf5xFd8iXDfbEp",
-    savings: "Economize R$485",
-    features: ["Tudo do Trimestral", "Plano nutricional avançado", "Suporte prioritário"],
-    popular: false,
-  },
-  {
-    name: "Anual",
-    price: "997",
-    period: "/ano",
-    priceId: "price_1ScZvCCuFZvf5xFdjrs51JQB",
-    savings: "Economize R$1.367",
-    features: ["Tudo do Semestral", "Mentoria exclusiva", "Comunidade VIP"],
-    popular: false,
-  },
-];
 
 export default function Dashboard() {
   const { user, loading: authLoading } = useAuth();

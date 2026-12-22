@@ -1,0 +1,1020 @@
+{
+ "capturedAt": "2026-12-22",
+ "note": "Leitura das regras de acesso no banco em uso (somente leitura). Atualize com a mesma consulta após qualquer migração.",
+ "tables": [
+  {
+   "table": "account_deletion_requests",
+   "rls": true,
+   "policies": [
+    {
+     "name": "Admins can update deletion requests",
+     "cmd": "UPDATE",
+     "roles": "{authenticated}",
+     "using": "( SELECT has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) AS has_role)",
+     "check": "( SELECT has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) AS has_role)"
+    },
+    {
+     "name": "Admins can view deletion requests",
+     "cmd": "SELECT",
+     "roles": "{authenticated}",
+     "using": "( SELECT has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) AS has_role)",
+     "check": null
+    }
+   ]
+  },
+  {
+   "table": "active_workout_sessions",
+   "rls": true,
+   "policies": [
+    {
+     "name": "Admins can manage all sessions",
+     "cmd": "ALL",
+     "roles": "{public}",
+     "using": "has_role(auth.uid(), 'admin'::app_role)",
+     "check": null
+    },
+    {
+     "name": "Admins can view all sessions",
+     "cmd": "SELECT",
+     "roles": "{public}",
+     "using": "has_role(auth.uid(), 'admin'::app_role)",
+     "check": null
+    },
+    {
+     "name": "Users can insert own sessions",
+     "cmd": "INSERT",
+     "roles": "{public}",
+     "using": null,
+     "check": "(auth.uid() = user_id)"
+    },
+    {
+     "name": "Users can update own sessions",
+     "cmd": "UPDATE",
+     "roles": "{public}",
+     "using": "(auth.uid() = user_id)",
+     "check": null
+    },
+    {
+     "name": "Users can view own sessions",
+     "cmd": "SELECT",
+     "roles": "{public}",
+     "using": "(auth.uid() = user_id)",
+     "check": null
+    }
+   ]
+  },
+  {
+   "table": "asaas_customers",
+   "rls": true,
+   "policies": [
+    {
+     "name": "own or admin",
+     "cmd": "SELECT",
+     "roles": "{authenticated}",
+     "using": "((user_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))",
+     "check": null
+    }
+   ]
+  },
+  {
+   "table": "asaas_payment_orders",
+   "rls": true,
+   "policies": [
+    {
+     "name": "own or admin",
+     "cmd": "SELECT",
+     "roles": "{authenticated}",
+     "using": "((user_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))",
+     "check": null
+    }
+   ]
+  },
+  {
+   "table": "asaas_subscriptions",
+   "rls": true,
+   "policies": [
+    {
+     "name": "own or admin",
+     "cmd": "SELECT",
+     "roles": "{authenticated}",
+     "using": "((user_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))",
+     "check": null
+    }
+   ]
+  },
+  {
+   "table": "cardio_sessions",
+   "rls": true,
+   "policies": [
+    {
+     "name": "Admins can manage all cardio sessions",
+     "cmd": "ALL",
+     "roles": "{authenticated}",
+     "using": "has_role(auth.uid(), 'admin'::app_role)",
+     "check": null
+    },
+    {
+     "name": "Users can delete own cardio sessions",
+     "cmd": "DELETE",
+     "roles": "{authenticated}",
+     "using": "(auth.uid() = user_id)",
+     "check": null
+    },
+    {
+     "name": "Users can insert own cardio sessions",
+     "cmd": "INSERT",
+     "roles": "{authenticated}",
+     "using": null,
+     "check": "(auth.uid() = user_id)"
+    },
+    {
+     "name": "Users can update own cardio sessions",
+     "cmd": "UPDATE",
+     "roles": "{authenticated}",
+     "using": "(auth.uid() = user_id)",
+     "check": null
+    },
+    {
+     "name": "Users can view own cardio sessions",
+     "cmd": "SELECT",
+     "roles": "{authenticated}",
+     "using": "(auth.uid() = user_id)",
+     "check": null
+    }
+   ]
+  },
+  {
+   "table": "checkins",
+   "rls": true,
+   "policies": [
+    {
+     "name": "Admins can view all checkins",
+     "cmd": "SELECT",
+     "roles": "{public}",
+     "using": "has_role(auth.uid(), 'admin'::app_role)",
+     "check": null
+    },
+    {
+     "name": "Users can insert own checkins",
+     "cmd": "INSERT",
+     "roles": "{public}",
+     "using": null,
+     "check": "(auth.uid() = user_id)"
+    },
+    {
+     "name": "Users can update own checkins",
+     "cmd": "UPDATE",
+     "roles": "{public}",
+     "using": "(auth.uid() = user_id)",
+     "check": "(auth.uid() = user_id)"
+    },
+    {
+     "name": "Users can view own checkins",
+     "cmd": "SELECT",
+     "roles": "{public}",
+     "using": "(auth.uid() = user_id)",
+     "check": null
+    }
+   ]
+  },
+  {
+   "table": "client_documents",
+   "rls": true,
+   "policies": [
+    {
+     "name": "Admins manage client documents",
+     "cmd": "ALL",
+     "roles": "{authenticated}",
+     "using": "has_role(auth.uid(), 'admin'::app_role)",
+     "check": "has_role(auth.uid(), 'admin'::app_role)"
+    }
+   ]
+  },
+  {
+   "table": "entitlements",
+   "rls": true,
+   "policies": [
+    {
+     "name": "Admins can manage all entitlements",
+     "cmd": "ALL",
+     "roles": "{public}",
+     "using": "has_role(auth.uid(), 'admin'::app_role)",
+     "check": null
+    },
+    {
+     "name": "Service role can manage entitlements",
+     "cmd": "ALL",
+     "roles": "{service_role}",
+     "using": "true",
+     "check": "true"
+    },
+    {
+     "name": "Users can view own entitlements",
+     "cmd": "SELECT",
+     "roles": "{public}",
+     "using": "(auth.uid() = user_id)",
+     "check": null
+    }
+   ]
+  },
+  {
+   "table": "food_logs",
+   "rls": true,
+   "policies": [
+    {
+     "name": "Admins can manage all food logs",
+     "cmd": "ALL",
+     "roles": "{public}",
+     "using": "has_role(auth.uid(), 'admin'::app_role)",
+     "check": null
+    },
+    {
+     "name": "Users can delete own food logs",
+     "cmd": "DELETE",
+     "roles": "{public}",
+     "using": "(auth.uid() = user_id)",
+     "check": null
+    },
+    {
+     "name": "Users can insert own food logs",
+     "cmd": "INSERT",
+     "roles": "{public}",
+     "using": null,
+     "check": "(auth.uid() = user_id)"
+    },
+    {
+     "name": "Users can update own food logs",
+     "cmd": "UPDATE",
+     "roles": "{public}",
+     "using": "(auth.uid() = user_id)",
+     "check": null
+    },
+    {
+     "name": "Users can view own food logs",
+     "cmd": "SELECT",
+     "roles": "{public}",
+     "using": "(auth.uid() = user_id)",
+     "check": null
+    }
+   ]
+  },
+  {
+   "table": "health_daily",
+   "rls": true,
+   "policies": [
+    {
+     "name": "Admins can manage all health_daily",
+     "cmd": "ALL",
+     "roles": "{public}",
+     "using": "has_role(auth.uid(), 'admin'::app_role)",
+     "check": null
+    },
+    {
+     "name": "Users can delete own health_daily",
+     "cmd": "DELETE",
+     "roles": "{public}",
+     "using": "(auth.uid() = user_id)",
+     "check": null
+    },
+    {
+     "name": "Users can insert own health_daily",
+     "cmd": "INSERT",
+     "roles": "{public}",
+     "using": null,
+     "check": "(auth.uid() = user_id)"
+    },
+    {
+     "name": "Users can update own health_daily",
+     "cmd": "UPDATE",
+     "roles": "{public}",
+     "using": "(auth.uid() = user_id)",
+     "check": null
+    },
+    {
+     "name": "Users can view own health_daily",
+     "cmd": "SELECT",
+     "roles": "{public}",
+     "using": "(auth.uid() = user_id)",
+     "check": null
+    }
+   ]
+  },
+  {
+   "table": "movement_assessment_media",
+   "rls": true,
+   "policies": [
+    {
+     "name": "Admins manage movement media",
+     "cmd": "ALL",
+     "roles": "{authenticated}",
+     "using": "has_role(auth.uid(), 'admin'::app_role)",
+     "check": "has_role(auth.uid(), 'admin'::app_role)"
+    },
+    {
+     "name": "Students read own published movement media",
+     "cmd": "SELECT",
+     "roles": "{authenticated}",
+     "using": "((user_id = auth.uid()) AND (EXISTS ( SELECT 1\n   FROM movement_assessments a\n  WHERE ((a.id = movement_assessment_media.assessment_id) AND (a.user_id = auth.uid()) AND (a.status = 'published'::text)))))",
+     "check": null
+    }
+   ]
+  },
+  {
+   "table": "movement_assessments",
+   "rls": true,
+   "policies": [
+    {
+     "name": "Admins manage movement assessments",
+     "cmd": "ALL",
+     "roles": "{authenticated}",
+     "using": "has_role(auth.uid(), 'admin'::app_role)",
+     "check": "has_role(auth.uid(), 'admin'::app_role)"
+    },
+    {
+     "name": "Students read own published movement",
+     "cmd": "SELECT",
+     "roles": "{authenticated}",
+     "using": "((user_id = auth.uid()) AND (status = 'published'::text))",
+     "check": null
+    }
+   ]
+  },
+  {
+   "table": "photos",
+   "rls": true,
+   "policies": [
+    {
+     "name": "Admins can view all photos",
+     "cmd": "SELECT",
+     "roles": "{public}",
+     "using": "has_role(auth.uid(), 'admin'::app_role)",
+     "check": null
+    },
+    {
+     "name": "Users can delete own photos",
+     "cmd": "DELETE",
+     "roles": "{public}",
+     "using": "(auth.uid() = user_id)",
+     "check": null
+    },
+    {
+     "name": "Users can insert own photos",
+     "cmd": "INSERT",
+     "roles": "{public}",
+     "using": null,
+     "check": "(auth.uid() = user_id)"
+    },
+    {
+     "name": "Users can view own photos",
+     "cmd": "SELECT",
+     "roles": "{public}",
+     "using": "(auth.uid() = user_id)",
+     "check": null
+    }
+   ]
+  },
+  {
+   "table": "physical_assessment_photos",
+   "rls": true,
+   "policies": [
+    {
+     "name": "Admins manage assessment photos",
+     "cmd": "ALL",
+     "roles": "{authenticated}",
+     "using": "has_role(auth.uid(), 'admin'::app_role)",
+     "check": "has_role(auth.uid(), 'admin'::app_role)"
+    },
+    {
+     "name": "Students read own published photos",
+     "cmd": "SELECT",
+     "roles": "{authenticated}",
+     "using": "((user_id = auth.uid()) AND (EXISTS ( SELECT 1\n   FROM physical_assessments a\n  WHERE ((a.id = physical_assessment_photos.assessment_id) AND (a.status = 'published'::text)))))",
+     "check": null
+    }
+   ]
+  },
+  {
+   "table": "physical_assessments",
+   "rls": true,
+   "policies": [
+    {
+     "name": "Admins manage assessments",
+     "cmd": "ALL",
+     "roles": "{authenticated}",
+     "using": "has_role(auth.uid(), 'admin'::app_role)",
+     "check": "has_role(auth.uid(), 'admin'::app_role)"
+    },
+    {
+     "name": "Students read own published assessments",
+     "cmd": "SELECT",
+     "roles": "{authenticated}",
+     "using": "((user_id = auth.uid()) AND (status = 'published'::text))",
+     "check": null
+    }
+   ]
+  },
+  {
+   "table": "profiles",
+   "rls": true,
+   "policies": [
+    {
+     "name": "Admins can update all profiles",
+     "cmd": "UPDATE",
+     "roles": "{public}",
+     "using": "has_role(auth.uid(), 'admin'::app_role)",
+     "check": "has_role(auth.uid(), 'admin'::app_role)"
+    },
+    {
+     "name": "Admins can view all profiles",
+     "cmd": "SELECT",
+     "roles": "{public}",
+     "using": "has_role(auth.uid(), 'admin'::app_role)",
+     "check": null
+    },
+    {
+     "name": "Users can insert own profile",
+     "cmd": "INSERT",
+     "roles": "{public}",
+     "using": null,
+     "check": "(auth.uid() = id)"
+    },
+    {
+     "name": "Users can update own profile",
+     "cmd": "UPDATE",
+     "roles": "{public}",
+     "using": "(auth.uid() = id)",
+     "check": null
+    },
+    {
+     "name": "Users can view own profile",
+     "cmd": "SELECT",
+     "roles": "{public}",
+     "using": "(auth.uid() = id)",
+     "check": null
+    }
+   ]
+  },
+  {
+   "table": "protocolos",
+   "rls": true,
+   "policies": [
+    {
+     "name": "Admins can manage all protocols",
+     "cmd": "ALL",
+     "roles": "{public}",
+     "using": "has_role(auth.uid(), 'admin'::app_role)",
+     "check": null
+    },
+    {
+     "name": "Admins can view all protocols",
+     "cmd": "SELECT",
+     "roles": "{public}",
+     "using": "has_role(auth.uid(), 'admin'::app_role)",
+     "check": null
+    },
+    {
+     "name": "Users can insert own protocols",
+     "cmd": "INSERT",
+     "roles": "{public}",
+     "using": null,
+     "check": "(auth.uid() = user_id)"
+    },
+    {
+     "name": "Users can view own protocols",
+     "cmd": "SELECT",
+     "roles": "{public}",
+     "using": "(auth.uid() = user_id)",
+     "check": null
+    }
+   ]
+  },
+  {
+   "table": "saved_recipes",
+   "rls": true,
+   "policies": [
+    {
+     "name": "Users can delete own recipes",
+     "cmd": "DELETE",
+     "roles": "{public}",
+     "using": "(auth.uid() = user_id)",
+     "check": null
+    },
+    {
+     "name": "Users can insert own recipes",
+     "cmd": "INSERT",
+     "roles": "{public}",
+     "using": null,
+     "check": "(auth.uid() = user_id)"
+    },
+    {
+     "name": "Users can update own recipes",
+     "cmd": "UPDATE",
+     "roles": "{public}",
+     "using": "(auth.uid() = user_id)",
+     "check": null
+    },
+    {
+     "name": "Users can view own recipes",
+     "cmd": "SELECT",
+     "roles": "{public}",
+     "using": "(auth.uid() = user_id)",
+     "check": null
+    }
+   ]
+  },
+  {
+   "table": "subscriptions",
+   "rls": true,
+   "policies": [
+    {
+     "name": "Admins can insert subscriptions",
+     "cmd": "INSERT",
+     "roles": "{public}",
+     "using": null,
+     "check": "has_role(auth.uid(), 'admin'::app_role)"
+    },
+    {
+     "name": "Admins can update subscriptions",
+     "cmd": "UPDATE",
+     "roles": "{public}",
+     "using": "has_role(auth.uid(), 'admin'::app_role)",
+     "check": null
+    },
+    {
+     "name": "Admins can view all subscriptions",
+     "cmd": "SELECT",
+     "roles": "{public}",
+     "using": "has_role(auth.uid(), 'admin'::app_role)",
+     "check": null
+    },
+    {
+     "name": "Service role can insert subscriptions",
+     "cmd": "INSERT",
+     "roles": "{service_role}",
+     "using": null,
+     "check": "true"
+    },
+    {
+     "name": "Service role can update subscriptions",
+     "cmd": "UPDATE",
+     "roles": "{service_role}",
+     "using": "true",
+     "check": null
+    },
+    {
+     "name": "Users can insert own subscription",
+     "cmd": "INSERT",
+     "roles": "{authenticated}",
+     "using": null,
+     "check": "(auth.uid() = user_id)"
+    },
+    {
+     "name": "Users can view own subscription",
+     "cmd": "SELECT",
+     "roles": "{public}",
+     "using": "(auth.uid() = user_id)",
+     "check": null
+    },
+    {
+     "name": "Users can view their subscription",
+     "cmd": "SELECT",
+     "roles": "{public}",
+     "using": "(auth.uid() = user_id)",
+     "check": null
+    }
+   ]
+  },
+  {
+   "table": "trial_usage",
+   "rls": true,
+   "policies": [
+    {
+     "name": "Admins can manage all trial_usage",
+     "cmd": "ALL",
+     "roles": "{public}",
+     "using": "has_role(auth.uid(), 'admin'::app_role)",
+     "check": null
+    },
+    {
+     "name": "Service role can manage trial_usage",
+     "cmd": "ALL",
+     "roles": "{service_role}",
+     "using": "true",
+     "check": null
+    },
+    {
+     "name": "Users can update own trial_usage",
+     "cmd": "UPDATE",
+     "roles": "{public}",
+     "using": "(auth.uid() = user_id)",
+     "check": null
+    },
+    {
+     "name": "Users can view own trial_usage",
+     "cmd": "SELECT",
+     "roles": "{public}",
+     "using": "(auth.uid() = user_id)",
+     "check": null
+    }
+   ]
+  },
+  {
+   "table": "user_roles",
+   "rls": true,
+   "policies": [
+    {
+     "name": "Admins can manage roles",
+     "cmd": "ALL",
+     "roles": "{public}",
+     "using": "has_role(auth.uid(), 'admin'::app_role)",
+     "check": null
+    },
+    {
+     "name": "Users can view own role",
+     "cmd": "SELECT",
+     "roles": "{public}",
+     "using": "(auth.uid() = user_id)",
+     "check": null
+    }
+   ]
+  },
+  {
+   "table": "user_streaks",
+   "rls": true,
+   "policies": [
+    {
+     "name": "Admins can view all streaks",
+     "cmd": "SELECT",
+     "roles": "{public}",
+     "using": "(EXISTS ( SELECT 1\n   FROM user_roles\n  WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = 'admin'::app_role))))",
+     "check": null
+    },
+    {
+     "name": "Users can insert their own streaks",
+     "cmd": "INSERT",
+     "roles": "{public}",
+     "using": null,
+     "check": "(auth.uid() = user_id)"
+    },
+    {
+     "name": "Users can update their own streaks",
+     "cmd": "UPDATE",
+     "roles": "{public}",
+     "using": "(auth.uid() = user_id)",
+     "check": null
+    },
+    {
+     "name": "Users can view their own streaks",
+     "cmd": "SELECT",
+     "roles": "{public}",
+     "using": "(auth.uid() = user_id)",
+     "check": null
+    }
+   ]
+  },
+  {
+   "table": "workout_completions",
+   "rls": true,
+   "policies": [
+    {
+     "name": "Admins can view all completions",
+     "cmd": "SELECT",
+     "roles": "{public}",
+     "using": "has_role(auth.uid(), 'admin'::app_role)",
+     "check": null
+    },
+    {
+     "name": "Users can delete own completions",
+     "cmd": "DELETE",
+     "roles": "{public}",
+     "using": "(auth.uid() = user_id)",
+     "check": null
+    },
+    {
+     "name": "Users can insert own completions",
+     "cmd": "INSERT",
+     "roles": "{public}",
+     "using": null,
+     "check": "(auth.uid() = user_id)"
+    },
+    {
+     "name": "Users can view own completions",
+     "cmd": "SELECT",
+     "roles": "{public}",
+     "using": "(auth.uid() = user_id)",
+     "check": null
+    }
+   ]
+  },
+  {
+   "table": "workout_set_logs",
+   "rls": true,
+   "policies": [
+    {
+     "name": "Admins can manage all set logs",
+     "cmd": "ALL",
+     "roles": "{public}",
+     "using": "has_role(auth.uid(), 'admin'::app_role)",
+     "check": null
+    },
+    {
+     "name": "Admins can view all set logs",
+     "cmd": "SELECT",
+     "roles": "{public}",
+     "using": "has_role(auth.uid(), 'admin'::app_role)",
+     "check": null
+    },
+    {
+     "name": "Users can insert own set logs",
+     "cmd": "INSERT",
+     "roles": "{public}",
+     "using": null,
+     "check": "(auth.uid() = user_id)"
+    },
+    {
+     "name": "Users can view own set logs",
+     "cmd": "SELECT",
+     "roles": "{public}",
+     "using": "(auth.uid() = user_id)",
+     "check": null
+    }
+   ]
+  }
+ ],
+ "buckets": [
+  {
+   "id": "assessment-photos",
+   "public": false,
+   "limit": 15728640
+  },
+  {
+   "id": "blog-assets",
+   "public": true,
+   "limit": null
+  },
+  {
+   "id": "body-photos",
+   "public": false,
+   "limit": null
+  },
+  {
+   "id": "client-documents",
+   "public": false,
+   "limit": 20971520
+  },
+  {
+   "id": "ecg-records",
+   "public": false,
+   "limit": null
+  },
+  {
+   "id": "exercise-gifs",
+   "public": true,
+   "limit": null
+  },
+  {
+   "id": "fitness-screenshots",
+   "public": false,
+   "limit": null
+  },
+  {
+   "id": "movement-media",
+   "public": false,
+   "limit": 209715200
+  },
+  {
+   "id": "mqo-materials",
+   "public": false,
+   "limit": null
+  },
+  {
+   "id": "reels-videos",
+   "public": true,
+   "limit": null
+  },
+  {
+   "id": "sis-media",
+   "public": false,
+   "limit": null
+  }
+ ],
+ "storage": [
+  {
+   "name": "Admins can access all SIS media",
+   "cmd": "ALL",
+   "roles": "{authenticated}",
+   "using": "((bucket_id = 'sis-media'::text) AND has_role(auth.uid(), 'admin'::app_role))",
+   "check": "((bucket_id = 'sis-media'::text) AND has_role(auth.uid(), 'admin'::app_role))"
+  },
+  {
+   "name": "Admins can delete body photos",
+   "cmd": "DELETE",
+   "roles": "{authenticated}",
+   "using": "((bucket_id = 'body-photos'::text) AND has_role(auth.uid(), 'admin'::app_role))",
+   "check": null
+  },
+  {
+   "name": "Admins can read body-photos",
+   "cmd": "SELECT",
+   "roles": "{authenticated}",
+   "using": "((bucket_id = 'body-photos'::text) AND has_role(auth.uid(), 'admin'::app_role))",
+   "check": null
+  },
+  {
+   "name": "Admins can update body photos",
+   "cmd": "UPDATE",
+   "roles": "{authenticated}",
+   "using": "((bucket_id = 'body-photos'::text) AND has_role(auth.uid(), 'admin'::app_role))",
+   "check": "((bucket_id = 'body-photos'::text) AND has_role(auth.uid(), 'admin'::app_role))"
+  },
+  {
+   "name": "Admins can upload body photos",
+   "cmd": "INSERT",
+   "roles": "{authenticated}",
+   "using": null,
+   "check": "((bucket_id = 'body-photos'::text) AND has_role(auth.uid(), 'admin'::app_role))"
+  },
+  {
+   "name": "Admins can view all body photos",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "using": "((bucket_id = 'body-photos'::text) AND has_role(auth.uid(), 'admin'::app_role))",
+   "check": null
+  },
+  {
+   "name": "Admins can view all ecg files",
+   "cmd": "SELECT",
+   "roles": "{authenticated}",
+   "using": "((bucket_id = 'ecg-records'::text) AND has_role(auth.uid(), 'admin'::app_role))",
+   "check": null
+  },
+  {
+   "name": "Admins can view all fitness screenshots",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "using": "((bucket_id = 'fitness-screenshots'::text) AND has_role(auth.uid(), 'admin'::app_role))",
+   "check": null
+  },
+  {
+   "name": "Admins delete client-documents",
+   "cmd": "DELETE",
+   "roles": "{authenticated}",
+   "using": "((bucket_id = 'client-documents'::text) AND has_role(auth.uid(), 'admin'::app_role))",
+   "check": null
+  },
+  {
+   "name": "Admins delete draft movement files",
+   "cmd": "DELETE",
+   "roles": "{authenticated}",
+   "using": "((bucket_id = 'movement-media'::text) AND has_role(auth.uid(), 'admin'::app_role) AND (EXISTS ( SELECT 1\n   FROM movement_assessments a\n  WHERE (((a.id)::text = (storage.foldername(objects.name))[2]) AND ((a.user_id)::text = (storage.foldername(objects.name))[1]) AND (a.status = 'draft'::text)))))",
+   "check": null
+  },
+  {
+   "name": "Admins insert draft movement files",
+   "cmd": "INSERT",
+   "roles": "{authenticated}",
+   "using": null,
+   "check": "((bucket_id = 'movement-media'::text) AND has_role(auth.uid(), 'admin'::app_role) AND (EXISTS ( SELECT 1\n   FROM movement_assessments a\n  WHERE (((a.id)::text = (storage.foldername(objects.name))[2]) AND ((a.user_id)::text = (storage.foldername(objects.name))[1]) AND (a.status = 'draft'::text)))))"
+  },
+  {
+   "name": "Admins manage assessment photo files",
+   "cmd": "ALL",
+   "roles": "{authenticated}",
+   "using": "((bucket_id = 'assessment-photos'::text) AND has_role(auth.uid(), 'admin'::app_role))",
+   "check": "((bucket_id = 'assessment-photos'::text) AND has_role(auth.uid(), 'admin'::app_role))"
+  },
+  {
+   "name": "Admins read client-documents",
+   "cmd": "SELECT",
+   "roles": "{authenticated}",
+   "using": "((bucket_id = 'client-documents'::text) AND has_role(auth.uid(), 'admin'::app_role))",
+   "check": null
+  },
+  {
+   "name": "Admins read movement files",
+   "cmd": "SELECT",
+   "roles": "{authenticated}",
+   "using": "((bucket_id = 'movement-media'::text) AND has_role(auth.uid(), 'admin'::app_role))",
+   "check": null
+  },
+  {
+   "name": "Admins upload client-documents",
+   "cmd": "INSERT",
+   "roles": "{authenticated}",
+   "using": null,
+   "check": "((bucket_id = 'client-documents'::text) AND has_role(auth.uid(), 'admin'::app_role))"
+  },
+  {
+   "name": "Students read own published assessment photo files",
+   "cmd": "SELECT",
+   "roles": "{authenticated}",
+   "using": "((bucket_id = 'assessment-photos'::text) AND (EXISTS ( SELECT 1\n   FROM (physical_assessment_photos p\n     JOIN physical_assessments a ON ((a.id = p.assessment_id)))\n  WHERE ((p.storage_path = objects.name) AND (p.user_id = auth.uid()) AND (a.status = 'published'::text)))))",
+   "check": null
+  },
+  {
+   "name": "Students read published movement files",
+   "cmd": "SELECT",
+   "roles": "{authenticated}",
+   "using": "((bucket_id = 'movement-media'::text) AND (EXISTS ( SELECT 1\n   FROM (movement_assessment_media m\n     JOIN movement_assessments a ON ((a.id = m.assessment_id)))\n  WHERE ((m.storage_path = objects.name) AND (m.user_id = auth.uid()) AND (a.user_id = auth.uid()) AND (a.status = 'published'::text)))))",
+   "check": null
+  },
+  {
+   "name": "Users can delete own SIS media",
+   "cmd": "DELETE",
+   "roles": "{authenticated}",
+   "using": "((bucket_id = 'sis-media'::text) AND ((storage.foldername(name))[1] = (auth.uid())::text))",
+   "check": null
+  },
+  {
+   "name": "Users can delete own body photos",
+   "cmd": "DELETE",
+   "roles": "{public}",
+   "using": "((bucket_id = 'body-photos'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))",
+   "check": null
+  },
+  {
+   "name": "Users can update own body photos",
+   "cmd": "UPDATE",
+   "roles": "{public}",
+   "using": "((bucket_id = 'body-photos'::text) AND (auth.uid() IS NOT NULL) AND ((storage.foldername(name))[1] = (auth.uid())::text))",
+   "check": "((bucket_id = 'body-photos'::text) AND (auth.uid() IS NOT NULL) AND ((storage.foldername(name))[1] = (auth.uid())::text))"
+  },
+  {
+   "name": "Users can update own fitness screenshots",
+   "cmd": "UPDATE",
+   "roles": "{public}",
+   "using": "((bucket_id = 'fitness-screenshots'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))",
+   "check": null
+  },
+  {
+   "name": "Users can upload own SIS media",
+   "cmd": "INSERT",
+   "roles": "{authenticated}",
+   "using": null,
+   "check": "((bucket_id = 'sis-media'::text) AND ((storage.foldername(name))[1] = (auth.uid())::text))"
+  },
+  {
+   "name": "Users can upload own body photos",
+   "cmd": "INSERT",
+   "roles": "{public}",
+   "using": null,
+   "check": "((bucket_id = 'body-photos'::text) AND (auth.uid() IS NOT NULL) AND ((storage.foldername(name))[1] = (auth.uid())::text))"
+  },
+  {
+   "name": "Users can upload own ecg files",
+   "cmd": "INSERT",
+   "roles": "{authenticated}",
+   "using": null,
+   "check": "((bucket_id = 'ecg-records'::text) AND ((storage.foldername(name))[1] = (auth.uid())::text))"
+  },
+  {
+   "name": "Users can upload own fitness screenshots",
+   "cmd": "INSERT",
+   "roles": "{public}",
+   "using": null,
+   "check": "((bucket_id = 'fitness-screenshots'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))"
+  },
+  {
+   "name": "Users can view own SIS media",
+   "cmd": "SELECT",
+   "roles": "{authenticated}",
+   "using": "((bucket_id = 'sis-media'::text) AND ((storage.foldername(name))[1] = (auth.uid())::text))",
+   "check": null
+  },
+  {
+   "name": "Users can view own body photos",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "using": "((bucket_id = 'body-photos'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))",
+   "check": null
+  },
+  {
+   "name": "Users can view own ecg files",
+   "cmd": "SELECT",
+   "roles": "{authenticated}",
+   "using": "((bucket_id = 'ecg-records'::text) AND ((storage.foldername(name))[1] = (auth.uid())::text))",
+   "check": null
+  },
+  {
+   "name": "Users can view own fitness screenshots",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "using": "((bucket_id = 'fitness-screenshots'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))",
+   "check": null
+  },
+  {
+   "name": "hyrox_private_documents_read",
+   "cmd": "SELECT",
+   "roles": "{authenticated}",
+   "using": "((bucket_id = 'client-documents'::text) AND (EXISTS ( SELECT 1\n   FROM (hyrox_documents d\n     JOIN hyrox_programs p ON ((p.id = d.program_id)))\n  WHERE ((d.storage_path = objects.name) AND (p.user_id = auth.uid()) AND (p.status = 'published'::text)))))",
+   "check": null
+  },
+  {
+   "name": "hyrox_student_photo_upload",
+   "cmd": "INSERT",
+   "roles": "{authenticated}",
+   "using": null,
+   "check": "((bucket_id = 'client-documents'::text) AND ((storage.foldername(name))[1] = 'hyrox'::text) AND ((storage.foldername(name))[2] = (auth.uid())::text) AND (EXISTS ( SELECT 1\n   FROM hyrox_programs p\n  WHERE ((p.user_id = auth.uid()) AND (p.status = 'published'::text) AND hyrox_can_record(p.id)))))"
+  }
+ ]
+}

@@ -14,7 +14,7 @@ const BENEFITS = [
   'Plano nutricional completo',
   'Biblioteca de receitas ilimitada',
   'Mindset e desenvolvimento pessoal',
-  'Suporte prioritário com mentor',
+  'Acompanhamento prioritário',
 ];
 
 interface UpgradeModalProps {

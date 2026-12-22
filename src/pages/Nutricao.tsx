@@ -345,9 +345,9 @@ export default function Nutricao() {
         <div className="py-10">
           <PageErrorState
             title="Não foi possível carregar seu plano"
-            description="Verifique sua conexão e tente novamente. Se persistir, fale com o mentor."
+            description="Verifique sua conexão e tente novamente. Se persistir, escreva para suporte@gabrielbau.com.br."
             onRetry={() => refetch()}
-            secondaryLabel="Falar com Mentor"
+            secondaryLabel="Abrir acompanhamento"
             secondaryAction={() => navigate("/atendimento")}
           />
         </div>
@@ -391,8 +391,8 @@ export default function Nutricao() {
           <EmptyState
             icon={Utensils}
             title="Nenhum plano nutricional disponível"
-            description="Seu protocolo nutricional será gerado em breve. Fale com seu mentor."
-            ctaLabel="Falar com Mentor"
+            description="Seu protocolo nutricional será gerado em breve."
+            ctaLabel="Abrir acompanhamento"
             ctaAction={() => navigate("/atendimento")}
           />
         ) : !isBlocked ? (

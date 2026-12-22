@@ -3,6 +3,7 @@ import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 import { loadPhoneAccess, saoPauloDay } from "@/lib/phone/access.server";
+import { performedDay } from "@/lib/phone/sync";
 
 const Kind = z.enum(["rua", "esteira", "bike", "eliptico", "natacao", "caminhada", "outro"]);
 const Session = z.object({
@@ -72,16 +73,20 @@ export const Route = createFileRoute("/api/public/cardio")({
           avgHr: z.number().int().min(30).max(240).optional(),
           fasting: z.boolean().optional(),
           note: z.string().trim().max(500).optional(),
+          // Sent by the phone so a session saved offline and sent again is stored once, on the day it happened.
+          clientId: z.uuid().optional(),
+          performedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
         }),
         output: Session,
         handler: async ({ input, supabase, userId }) => {
           const access = await loadPhoneAccess(supabase, userId);
           if (access.level === "none") throw apiError(403, "Plano sem acesso ao cardio");
           if (input.durationMin === undefined && input.distanceKm === undefined) throw apiError(400, "Informe a duração ou a distância");
-          const today = saoPauloDay();
+          const today = performedDay(input.performedOn, saoPauloDay());
           const inserted = await supabase
             .from("cardio_sessions")
             .insert({
+              ...(input.clientId ? { id: input.clientId } : {}),
               user_id: userId,
               session_date: today,
               cardio_type: input.kind,
@@ -94,7 +99,15 @@ export const Route = createFileRoute("/api/public/cardio")({
             })
             .select(COLUMNS)
             .single();
-          if (inserted.error) throw inserted.error;
+          if (inserted.error) {
+            // The same session arriving again: answer with what is stored and add nothing to the day's totals.
+            if (input.clientId && inserted.error.code === "23505") {
+              const stored = await supabase.from("cardio_sessions").select(COLUMNS).eq("id", input.clientId).eq("user_id", userId).maybeSingle();
+              if (stored.error) throw stored.error;
+              if (stored.data) return toSession(stored.data, today);
+            }
+            throw inserted.error;
+          }
 
           // As on the web: the session adds to the day's exercise totals and keeps the activity record.
           if (input.durationMin !== undefined || input.kcal !== undefined) {

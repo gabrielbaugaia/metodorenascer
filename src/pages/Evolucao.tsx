@@ -570,7 +570,7 @@ export default function Evolucao() {
                   <X className="h-4 w-4" />
                 </Button>
               </div>
-              <CardDescription>Análise gerada pelo seu mentor com base nas suas fotos</CardDescription>
+              <CardDescription>Análise da Equipe GB com base nas suas fotos</CardDescription>
             </CardHeader>
             <CardContent>
               {isStructuredAnalysis && typeof aiAnalysis === 'object' ? (

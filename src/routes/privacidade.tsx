@@ -123,8 +123,8 @@ function Privacidade() {
           e documentos enviados, capturas do relógio, fotos de refeição, vídeos
           ou imagens de movimento, exames, avaliações e dados de treino, dieta,
           check-in e saúde sincronizados. O arquivo ou trecho necessário pode
-          ser enviado a serviços da OpenAI para leitura e organização dessas
-          informações.
+          ser enviado a serviços da OpenAI e do Google (Gemini) para leitura e
+          organização dessas informações.
         </p>
         <p>
           Informações lidas de exames, avaliações e movimento só orientam
@@ -163,8 +163,14 @@ function Privacidade() {
             senha.
           </li>
           <li>
-            OpenAI: leitura automatizada de imagens e documentos, na situação da
-            seção 4.
+            OpenAI: leitura automatizada de documentos anexados e de imagens de
+            movimento, na situação da seção 4.
+          </li>
+          <li>
+            Google (Gemini): leitura automatizada de capturas do relógio, fotos
+            de refeição, fotos de evolução e de composição corporal, e apoio à
+            organização de treino, dieta, receitas e do acompanhamento interno,
+            na situação da seção 4.
           </li>
           <li>
             WhatsApp, da Meta: apenas se você usar esse canal por iniciativa

@@ -242,7 +242,7 @@ export default function Treino() {
                 Tentar novamente
               </Button>
               <Button size="sm" onClick={() => navigate("/atendimento")}>
-                Falar com Suporte
+                Abrir acompanhamento
               </Button>
             </div>
           </Card>
@@ -300,8 +300,8 @@ export default function Treino() {
           <EmptyState
             icon={Target}
             title="Nenhum treino disponível"
-            description="Seu protocolo de treino será gerado em breve. Fale com seu mentor para mais informações."
-            ctaLabel="Falar com Mentor"
+            description="Seu protocolo de treino será gerado em breve. Abra o acompanhamento para mais informações."
+            ctaLabel="Abrir acompanhamento"
             ctaAction={() => navigate("/atendimento")}
           />
         ) : !isBlocked ? (

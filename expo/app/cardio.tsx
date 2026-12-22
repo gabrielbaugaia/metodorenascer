@@ -1,4 +1,5 @@
 import { Stack } from "expo-router";
+import * as Crypto from "expo-crypto";
 import { useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -8,11 +9,14 @@ import { NO_ACCESS, Notice, remoteState, RowLine, ScreenTitle, SectionTitle } fr
 import { GlassButton } from "@/components/ui/GlassButton";
 import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
-import { listCardio, logCardio, type ListCardioOutput, type LogCardioInput } from "@/lib/api.gen";
+import { ApiError, listCardio, logCardio, type ListCardioOutput, type LogCardioInput } from "@/lib/api.gen";
+import { saoPauloDay } from "@/lib/day";
 import { longDate, one } from "@/lib/format";
 import { success, tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
+import { BackendUnavailableError } from "@/lib/lovable-api";
 import { typedNumber } from "@/lib/number-input";
+import { keepForLater } from "@/lib/outbox-store";
 import { accentDeep, space, useThemeColors } from "@/lib/theme";
 import { useRemote } from "@/lib/use-remote";
 
@@ -54,21 +58,45 @@ export default function Cardio() {
     if (distanceKm !== null && (distanceKm < 0.1 || distanceKm > 300)) return setProblem("A distância fica entre 0,1 e 300 km.");
     setSaving(true);
     setProblem(null);
-    try {
-      const session = await logCardio({
-        kind,
-        fasting,
-        ...(durationMin !== null ? { durationMin: Math.round(durationMin) } : {}),
-        ...(distanceKm !== null ? { distanceKm } : {}),
-      });
-      if (data) cardio.set({ ...data, sessions: [session, ...data.sessions] });
+    // The same identifier goes with every attempt, so the session is stored once.
+    const clientId = Crypto.randomUUID();
+    const record: LogCardioInput = {
+      kind,
+      fasting,
+      clientId,
+      performedOn: saoPauloDay(),
+      ...(durationMin !== null ? { durationMin: Math.round(durationMin) } : {}),
+      ...(distanceKm !== null ? { distanceKm } : {}),
+    };
+    const clear = (message: string) => {
       setMinutes("");
       setDistance("");
       setFasting(false);
       success();
-      toast.show({ message: "Cardio registrado" });
-    } catch {
-      setProblem("Não foi possível registrar agora. Confira a conexão e tente de novo.");
+      toast.show({ message });
+    };
+    try {
+      const session = await logCardio(record);
+      if (data) cardio.set({ ...data, sessions: [session, ...data.sessions] });
+      clear("Cardio registrado");
+    } catch (error) {
+      if (error instanceof ApiError) {
+        setProblem(error.status === 403 ? "Seu plano não está ativo para registrar cardio." : "Não foi possível registrar agora. Tente de novo em instantes.");
+      } else if (error instanceof BackendUnavailableError) {
+        setProblem("O registro funciona no app instalado no celular.");
+      } else {
+        // No answer from the server: the session stays on the phone and is sent when the connection returns.
+        await keepForLater("cardio", clientId, record);
+        if (data)
+          cardio.set({
+            ...data,
+            sessions: [
+              { id: clientId, date: record.performedOn ?? "", kind, durationMin: record.durationMin ?? null, distanceKm: record.distanceKm ?? null, kcal: null, avgHr: null, fasting },
+              ...data.sessions,
+            ],
+          });
+        clear("Sem conexão: o cardio ficou guardado e será enviado sozinho");
+      }
     } finally {
       setSaving(false);
     }

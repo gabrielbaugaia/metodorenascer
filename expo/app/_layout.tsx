@@ -21,6 +21,7 @@ import { LovableApiGate } from "../components/lovable-api-gate";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
+import { OutboxSync } from "../lib/outbox-store";
 import { ReminderSync } from "../lib/reminders";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
@@ -96,6 +97,7 @@ export default function RootLayout() {
                 <ReduceMotionSync />
                 <OSBridge />
                 <ReminderSync />
+                <OutboxSync />
                 <StatusBar style="light" />
                 <LovableApiGate>
                   <ExpandHost>

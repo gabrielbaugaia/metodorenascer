@@ -13,7 +13,7 @@ import { success, tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
 import { typedNumber } from "@/lib/number-input";
-import { type PickedPhoto, photoPickerAvailable, pickPhoto } from "@/lib/photo-picker";
+import { type PickedPhoto, photoPickerAvailable, pickPhoto, PHOTO_PROBLEM } from "@/lib/photo-picker";
 import { accentDeep, space, useThemeColors } from "@/lib/theme";
 
 type View3 = keyof CreateCheckinInput["photos"];
@@ -40,8 +40,7 @@ export default function Checkin() {
     setProblem(null);
     const result = await pickPhoto(from).catch(() => ({ kind: "unavailable" as const }));
     if (result.kind === "picked") setPhotos((current) => ({ ...current, [view]: result.photo }));
-    if (result.kind === "denied") setProblem("O acesso à câmera está desligado. Ligue em Ajustes ou escolha uma foto da galeria.");
-    if (result.kind === "unavailable") setProblem("A câmera chega na próxima atualização do app instalado.");
+    if (result.kind === "denied" || result.kind === "unavailable" || result.kind === "too-large") setProblem(PHOTO_PROBLEM[result.kind]);
   };
 
   const send = async () => {
@@ -70,8 +69,12 @@ export default function Checkin() {
           ? "O envio funciona no app instalado no celular."
           : error instanceof ApiError && error.status === 403
             ? "Seu plano não está ativo para enviar check-in."
-            : error instanceof ApiError && error.status === 400
-              ? "Uma das fotos não pôde ser lida. Escolha a foto de novo."
+            : error instanceof ApiError && error.status === 413
+              ? "Uma das fotos é grande demais para enviar. Escolha essa foto de novo."
+              : error instanceof ApiError && error.status === 401
+                ? "Sua sessão terminou. Entre de novo em Perfil; as fotos continuam aqui enquanto esta tela estiver aberta."
+                : error instanceof ApiError && error.status === 400
+                  ? "Uma das fotos não pôde ser lida. Escolha a foto de novo."
               : "Não foi possível enviar agora. Suas fotos continuam aqui: confira a conexão e tente de novo.",
       );
     } finally {

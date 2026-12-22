@@ -173,8 +173,8 @@ export default function Mindset() {
           <PageEmptyState
             icon={Brain}
             title="Protocolo de mentalidade a caminho"
-            description="Seu protocolo ainda não foi gerado. Fale com seu mentor para solicitar."
-            ctaLabel="Falar com Mentor"
+            description="Seu protocolo ainda não foi gerado. Abra o acompanhamento para solicitar."
+            ctaLabel="Abrir acompanhamento"
             ctaAction={() => navigate("/atendimento")}
           />
         </div>
@@ -446,7 +446,7 @@ export default function Mindset() {
             onClick={() => navigate("/atendimento")}
           >
             <MessageCircle className="h-4 w-4 mr-2" />
-            <span className="text-xs sm:text-sm">FALAR COM MENTOR</span>
+            <span className="text-xs sm:text-sm">ACOMPANHAMENTO</span>
           </Button>
           {isFull && (
             <Button 

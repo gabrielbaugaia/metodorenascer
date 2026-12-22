@@ -3,18 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Database } from "@/integrations/supabase/types";
 
-import { deletionFolders, needsBillingReview } from "./deletion";
-
-// Private buckets whose first folder is the owner's user id.
-const USER_BUCKETS = [
-  "body-photos",
-  "assessment-photos",
-  "client-documents",
-  "ecg-records",
-  "fitness-screenshots",
-  "movement-media",
-  "sis-media",
-] as const;
+import { deletionFolders, needsBillingReview, UNLINKED_USER_TABLES, USER_BUCKETS } from "./deletion";
 
 async function listFiles(bucket: string, folder: string, depth = 0): Promise<string[]> {
   if (depth > 4) throw new Error("File nesting requires manual deletion");
@@ -46,6 +35,16 @@ async function removeUserFiles(userId: string): Promise<void> {
       if (error) throw error;
     }
   }
+}
+
+// Rows the account deletion would leave behind, erased first. Payment records are never touched here.
+async function removeUnlinkedRows(userId: string): Promise<void> {
+  for (const table of UNLINKED_USER_TABLES) {
+    const { error } = await supabaseAdmin.from(table as "user_streaks").delete().eq("user_id", userId);
+    if (error) throw error;
+  }
+  const referrals = await supabaseAdmin.from("referrals").delete().or(`referrer_id.eq.${userId},referred_user_id.eq.${userId}`);
+  if (referrals.error) throw referrals.error;
 }
 
 /**
@@ -96,6 +95,7 @@ export async function deleteStudentAccount(
   }
 
   try {
+    await removeUnlinkedRows(userId);
     await removeUserFiles(userId);
     const { error } = await supabaseAdmin.auth.admin.deleteUser(userId);
     if (error) throw error;

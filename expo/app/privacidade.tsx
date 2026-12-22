@@ -36,7 +36,10 @@ const SECTIONS: { title: string; lines: string[] }[] = [
   },
   {
     title: "Leitura automática",
-    lines: ["Parte das leituras de imagens e documentos do acompanhamento é automática, como descrito na política completa. Ela não substitui avaliação profissional."],
+    lines: [
+      "Parte das leituras de imagens e documentos do acompanhamento é automática, como descrito na política completa. Ela não substitui avaliação profissional.",
+      "Para essas leituras, o arquivo ou trecho necessário pode ser enviado a serviços do Google (Gemini), como na foto do prato, nas fotos do check-in e nas receitas, e da OpenAI, como nos documentos anexados e nas imagens de movimento.",
+    ],
   },
   {
     title: "Excluir",

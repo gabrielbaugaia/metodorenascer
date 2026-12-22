@@ -24,7 +24,6 @@ import {
   Crown, 
   CheckCircle2, 
   Edit, 
-  ExternalLink,
   DollarSign,
   Users,
   TrendingUp,
@@ -232,10 +231,6 @@ export default function AdminPlanosVenda() {
             <h1 className="text-3xl font-display font-bold">Gerenciar Planos de Venda</h1>
             <p className="text-muted-foreground">Configure preços, features e status dos planos</p>
           </div>
-          <Button variant="outline" onClick={() => window.open("https://dashboard.stripe.com/products", "_blank")}>
-            <ExternalLink className="h-4 w-4 mr-2" />
-            Abrir Stripe
-          </Button>
         </div>
 
         {/* Overview Stats */}
@@ -362,9 +357,6 @@ export default function AdminPlanosVenda() {
                 </div>
 
                 <div className="pt-4 border-t space-y-2">
-                  <p className="text-xs text-muted-foreground">
-                    Price ID: <code className="bg-muted px-1 rounded">{plan.priceId}</code>
-                  </p>
                   
                   <div className="flex gap-2">
                     <Button 
@@ -390,39 +382,13 @@ export default function AdminPlanosVenda() {
           ))}
         </div>
 
-        {/* Info Card */}
-        <Card className="bg-muted/30">
-          <CardContent className="py-6">
-            <div className="flex items-start gap-4">
-              <div className="p-3 rounded-lg bg-blue-500/20">
-                <ExternalLink className="h-6 w-6 text-blue-400" />
-              </div>
-              <div>
-                <h3 className="font-semibold mb-1">Alteração de Preços</h3>
-                <p className="text-sm text-muted-foreground">
-                  Para alterar os preços dos planos, acesse o painel do Stripe e edite os produtos/preços diretamente. 
-                  Após criar novos Price IDs, atualize-os aqui para manter a sincronização.
-                </p>
-                <Button 
-                  variant="link" 
-                  className="px-0 mt-2"
-                  onClick={() => window.open("https://dashboard.stripe.com/products", "_blank")}
-                >
-                  Acessar Stripe Dashboard
-                  <ExternalLink className="h-4 w-4 ml-1" />
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
         {/* Edit Dialog */}
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Editar Plano</DialogTitle>
               <DialogDescription>
-                Edite as informações do plano. Alterações de preço devem ser feitas no Stripe.
+                Edite as informações do plano. A cobrança externa é feita pelo Asaas; o Stripe ficou apenas como histórico.
               </DialogDescription>
             </DialogHeader>
 
@@ -455,15 +421,6 @@ export default function AdminPlanosVenda() {
                       step="0.01"
                       value={editingPlan.price}
                       onChange={(e) => setEditingPlan({ ...editingPlan, price: parseFloat(e.target.value) || 0 })}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="priceId">Price ID (Stripe)</Label>
-                    <Input
-                      id="priceId"
-                      value={editingPlan.priceId}
-                      onChange={(e) => setEditingPlan({ ...editingPlan, priceId: e.target.value })}
-                      placeholder="price_xxx"
                     />
                   </div>
                 </div>

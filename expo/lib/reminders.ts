@@ -6,6 +6,8 @@ import { defineNotifications } from "./os/notifications";
 // Every kind of notification the app sends, declared once.
 export const notifications = defineNotifications({
   treino: { label: "Lembrete de treino", interruption: "active" },
+  // Rings when the rest between sets ends while the phone is locked or the app is in the background.
+  descanso: { label: "Fim do descanso", interruption: "active", whileOpen: "silent" },
 });
 
 export type Reminder = { enabled: boolean; hour: number };
