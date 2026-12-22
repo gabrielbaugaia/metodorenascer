@@ -3,7 +3,7 @@ import { FlatList, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { stackHeader } from "@/components/choice";
-import { NO_ACCESS, Notice, remoteState, RowLine, ScreenTitle, SectionTitle } from "@/components/screen";
+import { NoAccessNotice, Notice, remoteState, RowLine, ScreenTitle, SectionTitle } from "@/components/screen";
 import { getAchievements, type GetAchievementsOutput } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
 import { space, useThemeColors } from "@/lib/theme";
@@ -26,7 +26,7 @@ export default function Conquistas() {
       {pending ? (
         pending
       ) : data && !data.hasAccess ? (
-        <Notice {...NO_ACCESS} />
+        <NoAccessNotice />
       ) : data ? (
         <View>
           <View className="mt-group flex-row items-baseline">

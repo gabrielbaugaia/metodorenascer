@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
 
-import { NO_ACCESS, Notice, remoteState, RowLine, ScreenTitle, SectionTitle, SignInNotice, useTabInsets } from "@/components/screen";
+import { NoAccessNotice, Notice, remoteState, RowLine, ScreenTitle, SectionTitle, SignInNotice, useTabInsets } from "@/components/screen";
 import { getTraining, type GetTrainingOutput } from "@/lib/api.gen";
 import { tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
@@ -37,7 +37,7 @@ export default function Treino() {
       ) : pending ? (
         pending
       ) : data && !data.hasAccess ? (
-        <Notice {...NO_ACCESS} />
+        <NoAccessNotice />
       ) : !plan || plan.workouts.length === 0 ? (
         <Notice title="Seu treino está a caminho" body="Assim que a Equipe GB publicar o seu treino, ele aparece aqui." />
       ) : (

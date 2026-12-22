@@ -4,7 +4,7 @@ import { FlatList, KeyboardAvoidingView, Platform, Pressable, Text, View } from 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { stackHeader } from "@/components/choice";
-import { NO_ACCESS, Notice, remoteState, RowLine, ScreenTitle, SectionTitle } from "@/components/screen";
+import { NoAccessNotice, Notice, remoteState, RowLine, ScreenTitle, SectionTitle } from "@/components/screen";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
@@ -112,7 +112,7 @@ export default function Receitas() {
       {pending ? (
         pending
       ) : data && !data.hasAccess ? (
-        <Notice {...NO_ACCESS} />
+        <NoAccessNotice />
       ) : data ? (
         <View>
           <SectionTitle>Ingredientes</SectionTitle>

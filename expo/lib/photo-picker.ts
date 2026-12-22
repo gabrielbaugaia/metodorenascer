@@ -17,11 +17,7 @@ export type PickResult =
   | { kind: "unavailable" }
   | { kind: "too-large" };
 
-export const PHOTO_PROBLEM: Record<"denied" | "unavailable" | "too-large", string> = {
-  denied: "O acesso à câmera está desligado. Ligue em Ajustes ou escolha uma foto da galeria.",
-  unavailable: "A câmera chega na próxima atualização do app instalado.",
-  "too-large": "Esta foto é grande demais para enviar. Escolha outra ou tire uma nova pelo app.",
-};
+export { PHOTO_PROBLEM } from "./problem-text";
 
 /** Takes a photo or picks one from the library, shrunk to a JPEG small enough to send in one request. */
 export async function pickPhoto(from: "camera" | "library"): Promise<PickResult> {

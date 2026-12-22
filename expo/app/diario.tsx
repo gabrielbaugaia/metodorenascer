@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { stackHeader } from "@/components/choice";
 import { SegmentedControl } from "@/components/native";
-import { NO_ACCESS, Notice, remoteState, RowLine, ScreenTitle, SectionTitle } from "@/components/screen";
+import { NoAccessNotice, Notice, remoteState, RowLine, ScreenTitle, SectionTitle } from "@/components/screen";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
@@ -13,6 +13,7 @@ import { addFoods, type AddFoodsInput, ApiError, getFoodDay, type GetFoodDayOutp
 import { success, tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { typedNumber } from "@/lib/number-input";
+import { mealScanProblem } from "@/lib/problem-text";
 import { photoPickerAvailable, pickPhoto, PHOTO_PROBLEM } from "@/lib/photo-picker";
 import { accentDeep, space, useThemeColors } from "@/lib/theme";
 import { useRemote } from "@/lib/use-remote";
@@ -63,15 +64,7 @@ export default function Diario() {
       if (result.foods.length === 0) setProblem("Não encontrei alimentos nessa foto. Tente outra, com o prato inteiro e boa luz.");
       else setFound(result.foods);
     } catch (error) {
-      setProblem(
-        error instanceof ApiError && error.status === 413
-          ? "Esta foto é grande demais para enviar. Escolha outra ou tire uma nova pelo app."
-          : error instanceof ApiError && error.status === 400
-            ? "A foto não pôde ser lida. Escolha outra."
-            : error instanceof ApiError && error.status === 401
-              ? "Sua sessão terminou. Entre de novo em Perfil."
-              : "Não foi possível ler a foto agora. Tente de novo em instantes.",
-      );
+      setProblem(mealScanProblem(error instanceof ApiError ? error.status : null));
     } finally {
       setWorking(null);
     }
@@ -136,7 +129,7 @@ export default function Diario() {
       {pending ? (
         pending
       ) : data && !data.hasAccess ? (
-        <Notice {...NO_ACCESS} />
+        <NoAccessNotice />
       ) : data && totals ? (
         <View>
           <View className="mt-group flex-row items-baseline">

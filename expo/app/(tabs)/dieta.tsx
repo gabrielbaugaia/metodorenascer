@@ -3,7 +3,7 @@ import { useState } from "react";
 import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
 
 import { SegmentedControl } from "@/components/native";
-import { NO_ACCESS, Notice, remoteState, RowLine, ScreenTitle, SectionTitle, SignInNotice, useTabInsets } from "@/components/screen";
+import { NoAccessNotice, Notice, remoteState, RowLine, ScreenTitle, SectionTitle, SignInNotice, useTabInsets } from "@/components/screen";
 import { getNutrition, type GetNutritionOutput } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
 import { useSession } from "@/lib/supabase-auth";
@@ -37,7 +37,7 @@ export default function Dieta() {
       ) : pending ? (
         pending
       ) : data && !data.hasAccess ? (
-        <Notice {...NO_ACCESS} />
+        <NoAccessNotice />
       ) : !plan || !day ? (
         <Notice title="Sua dieta está a caminho" body="Assim que a Equipe GB publicar o seu plano alimentar, ele aparece aqui." />
       ) : (

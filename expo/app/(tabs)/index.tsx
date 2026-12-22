@@ -5,7 +5,7 @@ import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
 
 import { useTabInsets } from "@/components/screen";
 import { tick } from "@/lib/haptics";
-import { type DaySummary, formatSleep, type Workout } from "@/lib/health-days";
+import { type DaySummary, formatSleep, noReadings, type Workout } from "@/lib/health-days";
 import { readable } from "@/lib/layout";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
@@ -143,7 +143,9 @@ export default function Hoje() {
             : `Exemplo. ${availability.reason}`
           : status === "failed"
             ? `Não foi possível ler o ${storeName} agora. Puxe para tentar de novo.`
-            : `Lido do ${storeName} às ${clock(snapshot.readAt)}.`}
+            : noReadings(snapshot.days)
+              ? `Nenhuma leitura chegou do ${storeName} nesta semana. Confira se a leitura está permitida para o Gabriel Baú nos ajustes do celular. Treino, dieta e check-in funcionam sem o relógio.`
+              : `Lido do ${storeName} às ${clock(snapshot.readAt)}.`}
       </Text>
       <Text className="mt-group font-display text-[22px] leading-[28px] text-foreground" style={{ letterSpacing: -0.4 }}>
         Gabriel Baú

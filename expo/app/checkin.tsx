@@ -13,6 +13,7 @@ import { success, tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
 import { typedNumber } from "@/lib/number-input";
+import { checkinSendProblem } from "@/lib/problem-text";
 import { type PickedPhoto, photoPickerAvailable, pickPhoto, PHOTO_PROBLEM } from "@/lib/photo-picker";
 import { accentDeep, space, useThemeColors } from "@/lib/theme";
 
@@ -64,19 +65,7 @@ export default function Checkin() {
       // The check-in opens next, where the photos can be compared.
       router.replace({ pathname: "/analise/[id]", params: { id: created.id } });
     } catch (error) {
-      setProblem(
-        error instanceof BackendUnavailableError
-          ? "O envio funciona no app instalado no celular."
-          : error instanceof ApiError && error.status === 403
-            ? "Seu plano não está ativo para enviar check-in."
-            : error instanceof ApiError && error.status === 413
-              ? "Uma das fotos é grande demais para enviar. Escolha essa foto de novo."
-              : error instanceof ApiError && error.status === 401
-                ? "Sua sessão terminou. Entre de novo em Perfil; as fotos continuam aqui enquanto esta tela estiver aberta."
-                : error instanceof ApiError && error.status === 400
-                  ? "Uma das fotos não pôde ser lida. Escolha a foto de novo."
-              : "Não foi possível enviar agora. Suas fotos continuam aqui: confira a conexão e tente de novo.",
-      );
+      setProblem(checkinSendProblem(error instanceof BackendUnavailableError ? "unavailable" : error instanceof ApiError ? error.status : null));
     } finally {
       setProgress(null);
     }

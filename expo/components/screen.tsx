@@ -79,6 +79,9 @@ export function remoteState<T>(remote: Remote<T>, what: string): ReactNode | und
   if (remote.status === "ready" && remote.data !== null) return undefined;
   if (remote.status === "loading") return <ListSkeleton />;
   if (remote.status === "signed-out") return <SignInNotice what={what} />;
+  if (remote.status === "not-found") {
+    return <Notice title={`Não encontramos ${what.toLowerCase()}`} body="Este registro não existe mais nesta conta ou foi substituído por uma versão mais nova. Volte e abra a lista de novo." />;
+  }
   if (remote.status === "unavailable") {
     return <Notice title="Indisponível nesta visualização" body="Os dados da sua conta aparecem no app instalado no celular." />;
   }
@@ -93,5 +96,11 @@ export function remoteState<T>(remote: Remote<T>, what: string): ReactNode | und
 
 export const NO_ACCESS = {
   title: "Seu plano não está ativo",
-  body: "Fale com a Equipe GB para reativar o seu acompanhamento. Assim que o plano estiver ativo, o conteúdo aparece aqui.",
+  body: "Assim que o plano estiver ativo, o conteúdo aparece aqui. Dúvidas sobre acesso ou pagamento: suporte@gabrielbau.com.br.",
 };
+
+/** What a student-only screen shows without an active plan, with the way to see the plan's situation. */
+export function NoAccessNotice() {
+  const router = useRouter();
+  return <Notice {...NO_ACCESS} action={{ label: "Ver meu plano", onPress: () => router.push("/plano") }} />;
+}

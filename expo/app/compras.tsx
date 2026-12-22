@@ -3,7 +3,7 @@ import { SymbolView } from "expo-symbols";
 import { Pressable, SectionList, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { NO_ACCESS, Notice, remoteState, RowLine, ScreenTitle } from "@/components/screen";
+import { NoAccessNotice, Notice, remoteState, RowLine, ScreenTitle } from "@/components/screen";
 import { useToast } from "@/components/ui/Toast";
 import { getNutrition } from "@/lib/api.gen";
 import { tick } from "@/lib/haptics";
@@ -46,7 +46,7 @@ export default function Compras() {
       {pending ? (
         pending
       ) : nutrition.data && !nutrition.data.hasAccess ? (
-        <Notice {...NO_ACCESS} />
+        <NoAccessNotice />
       ) : all.length === 0 ? (
         <Notice title="Sem itens por enquanto" body="A lista aparece aqui assim que a Equipe GB publicar o seu plano alimentar." />
       ) : (

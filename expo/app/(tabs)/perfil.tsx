@@ -1,16 +1,17 @@
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
-import { Linking, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { Stepper, Toggle } from "@/components/native";
 import { RowLine, ScreenTitle, SectionTitle, useTabInsets } from "@/components/screen";
 import { GlassButton } from "@/components/ui/GlassButton";
-import { getLinks, getMe } from "@/lib/api.gen";
+import { getMe } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
 import { appVersion } from "@/lib/lovable-api";
 import { askNotificationPermission, useNotificationPermission } from "@/lib/os/notifications";
 import { setReminder, useReminder } from "@/lib/reminders";
+import { openSitePage } from "@/lib/site-links";
 import { signOut, useSession } from "@/lib/supabase-auth";
 import { symbolProps } from "@/lib/symbols";
 import { accentDeep, space, useThemeColors } from "@/lib/theme";
@@ -44,10 +45,7 @@ export default function Perfil() {
   const openSitePage = async (page: "termsUrl" | "supportUrl") => {
     setLinkFailed(false);
     try {
-      const links = await getLinks();
-      // Até o site ser publicado com os novos endereços, a resposta traz só a política: o caminho sai dela.
-      const fallback = links.privacyUrl.replace(/\/privacidade$/, page === "termsUrl" ? "/termos" : "/suporte");
-      await Linking.openURL(links[page] || fallback);
+      await openSitePage(page);
     } catch {
       setLinkFailed(true);
     }

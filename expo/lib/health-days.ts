@@ -76,3 +76,8 @@ export function formatSleep(minutes: number): { hours: number; minutes: number }
   const whole = Math.max(0, Math.round(minutes));
   return { hours: Math.floor(whole / 60), minutes: whole % 60 };
 }
+
+/** True when no day of the period has any reading: the watch is connected but nothing came, usually because the reading was not allowed. */
+export function noReadings(days: readonly DaySummary[]): boolean {
+  return days.every((d) => [d.steps, d.activeKcal, d.sleepMinutes, d.restingHr, d.hrvMs, d.exerciseMinutes, d.distanceKm].every((value) => value === null));
+}

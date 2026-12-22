@@ -1,6 +1,6 @@
-import { expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 
-import { averageByDay, dayKey, formatSleep, lastDays, minutesByEndDay } from "./health-days";
+import { averageByDay, dayKey, formatSleep, lastDays, minutesByEndDay, noReadings } from "./health-days";
 
 test("a night's sleep counts on the day the person woke up", () => {
   const out = minutesByEndDay([
@@ -28,4 +28,12 @@ test("instant readings average per local day", () => {
 test("sleep is told in hours and minutes", () => {
   expect(formatSleep(432)).toEqual({ hours: 7, minutes: 12 });
   expect(dayKey(new Date(2026, 0, 5))).toBe("2026-01-05");
+});
+
+describe("relógio conectado sem leituras", () => {
+  const empty = { date: "2026-12-21", steps: null, activeKcal: null, sleepMinutes: null, restingHr: null, hrvMs: null, exerciseMinutes: null, distanceKm: null };
+  test("semana inteira sem dado é reconhecida, e um único dado já basta para não avisar", () => {
+    expect(noReadings([empty, { ...empty, date: "2026-12-22" }])).toBe(true);
+    expect(noReadings([empty, { ...empty, date: "2026-12-22", steps: 0 }])).toBe(false);
+  });
 });

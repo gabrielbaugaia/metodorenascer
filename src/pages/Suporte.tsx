@@ -84,7 +84,7 @@ const faqs = [
   },
   {
     question: "Posso alterar meu protocolo?",
-    answer: "Sim! A qualquer momento você pode falar com o Gabriel Baú para solicitar ajustes no seu protocolo de acordo com suas necessidades ou preferências."
+    answer: "As revisões e os ajustes seguem o que cada plano inclui. Para pedir um ajuste, escreva para suporte@gabrielbau.com.br e a Equipe GB avalia conforme o seu plano."
   },
   {
     question: "Como faço para gerar receitas?",
@@ -108,7 +108,7 @@ const faqs = [
   },
   {
     question: "O que fazer se não tiver vídeo para um exercício?",
-    answer: "Caso algum exercício ainda não tenha vídeo demonstrativo, você pode perguntar ao Gabriel Baú como executar corretamente ou pesquisar pelo nome do exercício."
+    answer: "Caso algum exercício ainda não tenha vídeo demonstrativo, você pode perguntar aqui no acompanhamento como executar ou pesquisar pelo nome do exercício."
   }
 ];
 

@@ -9,6 +9,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { getLinks } from "@/lib/api.gen";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
+import { passwordResetProblem, PASSWORD_RESET_SENT, signInProblem, SUPPORT_EMAIL } from "@/lib/problem-text";
+import { openSitePage } from "@/lib/site-links";
 import { signIn } from "@/lib/supabase-auth";
 import { accentDeep, space, useThemeColors } from "@/lib/theme";
 
@@ -33,8 +35,8 @@ export default function Entrar() {
       await signIn(address, secret);
       success();
       router.back();
-    } catch {
-      setMessage({ text: "E-mail ou senha não conferem. Confira os dados e tente de novo.", error: true });
+    } catch (error) {
+      setMessage({ text: signInProblem(error), error: true });
     } finally {
       setBusy(false);
     }
@@ -49,11 +51,19 @@ export default function Entrar() {
       const { passwordResetUrl } = await getLinks();
       const { error } = await supabase.auth.resetPasswordForEmail(address, { redirectTo: passwordResetUrl });
       if (error) throw error;
-      setMessage({ text: "Se este e-mail tiver uma conta, o link para criar uma nova senha chega em instantes.", error: false });
-    } catch {
-      setMessage({ text: "Não foi possível enviar o link agora. Tente de novo em alguns minutos.", error: true });
+      setMessage({ text: PASSWORD_RESET_SENT, error: false });
+    } catch (error) {
+      setMessage({ text: passwordResetProblem(error), error: true });
     } finally {
       setBusy(false);
+    }
+  };
+
+  const openPage = async (page: "termsUrl" | "supportUrl") => {
+    try {
+      await openSitePage(page);
+    } catch {
+      setMessage({ text: `Não foi possível abrir a página agora. Confira a conexão ou escreva para ${SUPPORT_EMAIL}.`, error: true });
     }
   };
 
@@ -116,8 +126,19 @@ export default function Entrar() {
         </Pressable>
 
         <Text className="mt-group font-body text-[13px] leading-[18px] text-muted-foreground">
-          A conta é criada pela Equipe GB quando o seu acompanhamento começa.
+          A conta é criada pela Equipe GB quando o seu acompanhamento começa. Não consegue entrar? Escreva para {SUPPORT_EMAIL}.
         </Text>
+        <View className="mt-stack flex-row flex-wrap gap-x-group">
+          <Pressable accessibilityRole="link" onPress={() => router.push("/privacidade")} className="min-h-[44px] justify-center active:opacity-70">
+            <Text className="font-medium text-[15px] leading-[20px] text-primary">Privacidade</Text>
+          </Pressable>
+          <Pressable accessibilityRole="link" onPress={() => void openPage("termsUrl")} className="min-h-[44px] justify-center active:opacity-70">
+            <Text className="font-medium text-[15px] leading-[20px] text-primary">Termos de Uso</Text>
+          </Pressable>
+          <Pressable accessibilityRole="link" onPress={() => void openPage("supportUrl")} className="min-h-[44px] justify-center active:opacity-70">
+            <Text className="font-medium text-[15px] leading-[20px] text-primary">Suporte</Text>
+          </Pressable>
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );

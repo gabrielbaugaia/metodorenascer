@@ -3,11 +3,12 @@ import { useCallback, useRef, useState } from "react";
 
 import { ApiError } from "./api.gen";
 import { BackendUnavailableError } from "./lovable-api";
+import { remoteStatus } from "./problem-text";
 
 export type Remote<T> = {
   data: T | null;
-  /** `signed-out` when the session ended on the server; `unavailable` where this copy of the app has no server. */
-  status: "loading" | "ready" | "failed" | "unavailable" | "signed-out";
+  /** `signed-out` when the session ended on the server; `unavailable` where this copy of the app has no server; `not-found` when the item does not exist for this account. */
+  status: "loading" | "ready" | "failed" | "unavailable" | "signed-out" | "not-found";
   reload: () => void;
   set: (next: T) => void;
 };
@@ -29,12 +30,7 @@ export function useRemote<T>(load: () => Promise<T>, enabled: boolean): Remote<T
       },
       (error: unknown) => {
         if (run.current !== mine) return;
-        const status =
-          error instanceof BackendUnavailableError
-            ? "unavailable"
-            : error instanceof ApiError && error.status === 401
-              ? "signed-out"
-              : "failed";
+        const status = remoteStatus(error instanceof BackendUnavailableError ? "unavailable" : error instanceof ApiError ? error.status : null);
         // A reload that fails keeps what was already on screen.
         setState((s) => (s.data !== null && status === "failed" ? s : { data: null, status }));
       },
