@@ -1,6 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-import CheckoutSuccess from "@/pages/CheckoutSuccess";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
+// Endereço de uma versão antiga: leva à entrada oficial do aluno.
 export const Route = createFileRoute("/checkout-success")({
-  component: CheckoutSuccess,
+  beforeLoad: () => {
+    throw redirect({ to: "/auth", statusCode: 301 });
+  },
 });

@@ -1,6 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-import Auth from "@/pages/Auth";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
+// Endereço de uma versão antiga: leva à entrada oficial do aluno.
 export const Route = createFileRoute("/landing-classica")({
-  component: Auth,
+  beforeLoad: () => {
+    throw redirect({ to: "/auth", statusCode: 301 });
+  },
 });

@@ -145,5 +145,12 @@
 - [x] Botões de compra pelo Stripe removidos das telas; compra externa leva aos planos atuais (Asaas). Teste automático impede a volta.
 - [ ] Itens [CONFIRMAR]/[JURÍDICO VALIDAR] e a data de publicação: aguardam jurídico/contábil; os textos não podem ser publicados com eles.
 - [ ] Desligar no servidor as funções antigas do Stripe (checkout e portal): exige alteração no backend em produção, aguarda autorização.
-- [ ] Alinhar textos fora do escopo que contradizem o aprovado (FAQ da página de vendas sobre aviso de 30 dias e dúvidas "pelo app"; chat de atendimento interno x suporte só por e-mail; política cita só OpenAI, mas há leituras pelo Google Gemini).
+- [ ] Texto legal a confirmar pelo proprietário: a política cita só OpenAI, mas há leituras pelo Google Gemini; chat de atendimento interno x suporte só por e-mail.
 - [ ] Publicar: proibido nesta etapa.
+
+## Pedido atual — limpeza para a publicação nas lojas
+- [x] Páginas de venda antigas removidas; `/landing-app`, `/landing-classica`, `/quiz`, `/v2` e `/checkout-success` levam a `/auth`, e `/oferta` aos planos atuais.
+- [x] Cancelamento do Start alinhado à regra aprovada (a qualquer tempo, acesso até o fim do período pago) nos planos, no checkout e nas perguntas frequentes.
+- [x] Resumo de privacidade do app e descrição das lojas atualizados com check-in com fotos, cardio e lista de compras.
+- [ ] Projeto antigo "Gabriel Baú Connect" (pastas `android/`, `ios/`, telas `/connect`): remoção aguarda resposta do proprietário sobre alunos que ainda o usam.
+- [ ] Funções antigas do Stripe no servidor: desligar só depois de publicar o site, pois o site publicado ainda as chama.

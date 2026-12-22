@@ -4,12 +4,9 @@ import { useAnalytics } from "./useAnalytics";
 
 const routeToPageName: Record<string, string> = {
   "/": "landing_app",
-  "/quiz": "quiz_renascer",
-  "/oferta": "oferta_vendas",
   "/auth": "auth",
   "/assinatura": "planos",
   "/pagamento": "checkout",
-  "/checkout-success": "checkout_success",
   "/anamnese": "anamnese",
   "/dashboard": "dashboard",
   "/treino": "treino",

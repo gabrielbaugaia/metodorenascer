@@ -12,7 +12,8 @@ const SECTIONS: { title: string; lines: string[] }[] = [
     title: "O que o app usa",
     lines: [
       "Sua conta: nome, e-mail e senha protegida.",
-      "Seu acompanhamento: treino, dieta, treinos registrados, peso dos check-ins e avaliações físicas.",
+      "Seu acompanhamento: treino, dieta, treinos e cardio registrados, lista de compras, peso e fotos dos check-ins e avaliações físicas.",
+      "Câmera e fotos: usadas só quando você escolhe enviar as fotos do check-in, vistas por você e pela Equipe GB.",
       "Dados do relógio, se você conectar: passos, distância, sono, frequência cardíaca em repouso, variabilidade, calorias ativas, minutos de exercício e treinos.",
     ],
   },
@@ -29,12 +30,20 @@ const SECTIONS: { title: string; lines: string[] }[] = [
     title: "Onde ficam",
     lines: [
       "Os dados da conta ficam no servidor da consultoria, acessíveis a você e à Equipe GB.",
-      "A sessão fica no armazenamento protegido do celular. O lembrete de treino é agendado no próprio aparelho.",
+      "A sessão fica no armazenamento protegido do celular. O lembrete de treino e as marcações da lista de compras ficam no próprio aparelho.",
     ],
+  },
+  {
+    title: "Leitura automática",
+    lines: ["Parte das leituras de imagens e documentos do acompanhamento é automática, como descrito na política completa. Ela não substitui avaliação profissional."],
   },
   {
     title: "Excluir",
     lines: ["Em Perfil, Excluir conta apaga a conta e os dados do acompanhamento. Registros de pagamento são mantidos pelo prazo legal."],
+  },
+  {
+    title: "Contato",
+    lines: ["Dúvidas sobre privacidade e seus dados: suporte@gabrielbau.com.br."],
   },
 ];
 

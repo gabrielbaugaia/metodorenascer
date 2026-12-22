@@ -5,7 +5,7 @@ export const CONSULTORIA_PLANS = [
     nutrition: { personalizedDiet: true, monthlyAdjustments: 0 },
     intro: "Seu treino individualizado, com dados para acompanhar cada etapa.",
     cta: "Começar com Start",
-    payment: "Cartão de crédito recorrente. R$ 197 por mês. Cancelamento com aviso de 30 dias.",
+    payment: "Cartão de crédito recorrente. R$ 197 por mês. Cancele quando quiser: o acesso segue até o fim do período pago.",
     features: [
       "Treino individualizado no app, para sua rotina e estrutura disponível",
       "Registro e histórico de séries, repetições e cargas",
@@ -66,5 +66,5 @@ export const CONSULTORIA_COMPARISON = [
   { feature: "Contato", values: ["App", "App", "App + WhatsApp²"] },
   { feature: "Pagamento", values: ["Cartão", "Pix ou cartão", "Pix ou cartão"] },
   { feature: "Renovação", values: ["Automática", "Você renova", "Você renova"] },
-  { feature: "Cancelamento / fidelidade", values: ["Aviso de 30 dias", "Sem fidelidade", "Sem recorrência"] },
+  { feature: "Cancelamento / fidelidade", values: ["A qualquer tempo", "Sem fidelidade", "Sem recorrência"] },
 ];

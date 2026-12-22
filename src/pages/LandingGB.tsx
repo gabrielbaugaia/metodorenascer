@@ -15,10 +15,10 @@ import { LegalLinks } from "@/components/legal/LegalLinks";
 const INSTAGRAM = "https://www.instagram.com/baugabriel/";
 
 const FAQ: [string, string][] = [
-  ["Como tiro dúvidas com você?", "Pelo próprio app. O canal e a frequência das revisões variam conforme o plano escolhido."],
+  ["Como tiro dúvidas com você?", "O acompanhamento e as revisões acontecem pelo app, conforme o plano escolhido. Para conta, acesso e pagamento, o suporte é pelo e-mail suporte@gabrielbau.com.br."],
   ["E se eu tiver dor ou restrição de movimento?", "Você informa na avaliação e o treino é montado respeitando isso. Dor importante ou condição clínica é encaminhada para avaliação profissional antes de prescrever."],
   ["Preciso de academia completa?", "Não. Você informa os equipamentos que tem e o plano é feito para a sua estrutura real."],
-  ["Como funciona o cancelamento?", "No Start (cartão recorrente), o cancelamento exige aviso de 30 dias. Evolution e Premium são pagos mês a mês por Pix ou cartão, sem renovação automática: basta não renovar."],
+  ["Como funciona o cancelamento?", "Você cancela a qualquer momento pelo canal onde comprou. No Start (cartão recorrente), a renovação é encerrada e o acesso continua até o fim do período já pago. Evolution e Premium são pagos mês a mês por Pix ou cartão, sem renovação automática: basta não renovar. Na primeira compra online, há 7 dias para arrependimento."],
 ];
 
 export default function LandingGB() {

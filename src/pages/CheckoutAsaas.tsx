@@ -11,7 +11,7 @@ import { useStartPromotion } from "@/hooks/useStartPromotion";
 
 const PLANS = CONSULTORIA_PLANS;
 const MODES = [
-  { id: "subscription", label: "Cartão de crédito recorrente", hint: "Cobrança mensal automática. Cancelamento com aviso de 30 dias." },
+  { id: "subscription", label: "Cartão de crédito recorrente", hint: "Cobrança mensal automática. Cancele quando quiser." },
   { id: "pix", label: "Pix", hint: "Pagamento do mês, sem renovação automática" },
   { id: "card", label: "Cartão de crédito", hint: "Pagamento do mês, sem renovação automática" },
 ];
@@ -82,7 +82,7 @@ export default function CheckoutAsaas() {
 
           <p className="text-sm text-muted-foreground">
             {plan === "start" && promo
-              ? `Cartão de crédito recorrente. R$ ${promo.price} por mês enquanto a assinatura estiver ativa (restam ${promo.remaining} de ${promo.limit} vagas). Cancelamento com aviso de 30 dias.`
+              ? `Cartão de crédito recorrente. R$ ${promo.price} por mês enquanto a assinatura estiver ativa (restam ${promo.remaining} de ${promo.limit} vagas). Cancele quando quiser: o acesso segue até o fim do período pago.`
               : selectedPlan!.payment}
           </p>
 

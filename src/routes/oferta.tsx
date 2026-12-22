@@ -1,6 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-import Oferta from "@/pages/Oferta";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
+// Oferta antiga: os planos atuais ficam na página de vendas.
 export const Route = createFileRoute("/oferta")({
-  component: Oferta,
+  beforeLoad: () => {
+    throw redirect({ to: "/", hash: "preco", statusCode: 301 });
+  },
 });
