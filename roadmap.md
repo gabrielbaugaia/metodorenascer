@@ -133,8 +133,10 @@
 - [x] Treino: marcar cada série, intervalo de descanso automático (+15 s / pular) e tempo real de treino no registro.
 - [x] Cardio à parte do treino de força (registro e últimas sessões); lista de compras com itens marcáveis; check-in com peso e fotos de frente, lado e costas.
 - [x] 28 testes do servidor e 11 do app aprovados; telas abertas na Quick view sem conta de aluno. Revisão automática apontou 1 item de baixa gravidade cujo relatório se perdeu antes da leitura: repetir a revisão.
-- [ ] Anamnese no app e visão de administrador por aluno: ainda não construídas.
-- [ ] Análise das fotos, diário de calorias com foto do prato, receitas, exames e gamificação no app: ainda não construídos.
+- [x] Anamnese no app (salva no perfil e pede os primeiros planos), diário de hoje com foto do prato, receitas, conquistas, análise das fotos do check-in e lista de alunos para o administrador. 7 testes novos do servidor e 2 do app; telas abertas na Quick view sem conta.
+- [ ] Exames e documentos no app: hoje só o administrador lê esses registros; liberar ao aluno exige decisão do proprietário sobre o que ele pode ver.
+- [ ] Administrador abrir treino e dieta de um aluno pelo app: hoje a lista mostra só o resumo; o detalhe segue no painel da web.
+- [ ] Conferir anamnese, diário, receitas, conquistas e análise com conta de aluno e no celular.
 - [ ] Venda dentro das lojas (assinatura pela Apple/Google): depende das contas ativas e da decisão de preços.
 - [ ] Conferir cardio, check-in e lista com conta de aluno e no celular; câmera exige nova instalação do app.
 
