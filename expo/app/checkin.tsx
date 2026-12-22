@@ -95,7 +95,8 @@ export default function Checkin() {
 
         <Card className="mt-margin items-center px-inset py-margin">
           <Text className="font-medium text-[13px] leading-[18px] text-muted-foreground">Peso de hoje</Text>
-          <View className="mt-inline flex-row items-baseline justify-center">
+          <View className="mt-inline flex-row items-baseline justify-center gap-stack">
+            <View className="w-[28px]" />
             <TextInput
               accessibilityLabel="Peso de hoje em quilos"
               value={weight}
@@ -104,10 +105,10 @@ export default function Checkin() {
               placeholder="0,0"
               placeholderTextColor={colors.mutedForeground}
               maxLength={6}
-              className="min-h-[56px] min-w-[120px] text-center font-strong text-[40px] text-foreground"
+              className="min-h-[56px] w-[150px] text-center font-strong text-[40px] text-foreground"
               style={tabular}
             />
-            <Text className="font-body text-[17px] leading-[22px] text-muted-foreground">kg</Text>
+            <Text className="w-[28px] font-body text-[17px] leading-[22px] text-muted-foreground">kg</Text>
           </View>
         </Card>
 

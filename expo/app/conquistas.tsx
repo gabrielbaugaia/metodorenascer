@@ -25,6 +25,9 @@ const SYMBOL: Record<MedalKind, { sf: SFSymbol; android: AndroidSymbol }> = {
   tempo: { sf: "calendar", android: "calendar_today" },
 };
 
+// A medal whose name already states the rule ("25 Treinos") does not repeat it underneath.
+const sameText = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
 function Total({ label, value }: { label: string; value: number }) {
   return (
     <Card accessible accessibilityLabel={`${label}: ${value}`} className="min-h-[76px] flex-1 justify-between p-item">
@@ -64,7 +67,7 @@ export default function Conquistas() {
                   <IconTile {...SYMBOL[medalKind(next.id)]} size={52} />
                   <View className="flex-1">
                     <Text className="font-strong text-[20px] leading-[26px] text-foreground">{next.name}</Text>
-                    <Text className="font-body text-[15px] leading-[20px] text-muted-foreground">{medalRule(next)}</Text>
+                    {sameText(next.name, medalRule(next)) ? null : <Text className="font-body text-[15px] leading-[20px] text-muted-foreground">{medalRule(next)}</Text>}
                   </View>
                 </View>
                 <View className="mb-stack mt-inset flex-row items-baseline justify-between">
@@ -137,7 +140,7 @@ export default function Conquistas() {
                 </View>
               )}
               <Text className={item.unlocked ? "mt-item font-strong text-[15px] leading-[20px] text-foreground" : "mt-item font-strong text-[15px] leading-[20px] text-secondary-foreground"}>{item.name}</Text>
-              <Text className="font-body text-[13px] leading-[18px] text-muted-foreground">{medalRule(item)}</Text>
+              {sameText(item.name, medalRule(item)) ? null : <Text className="font-body text-[13px] leading-[18px] text-muted-foreground">{medalRule(item)}</Text>}
             </View>
             <View className="mt-item">
               {item.unlocked ? (

@@ -258,7 +258,7 @@ export default function Hoje() {
   // One state at a time: unavailable here, not connected, reading, connected without readings, or the real figures.
   const watch =
     health.availability.kind === "unavailable" ? (
-      watchCard("applewatch", "watch", "Relógio", health.availability.reason)
+      watchCard("applewatch", "watch", "Indisponível aqui", health.availability.reason)
     ) : health.status === "disconnected" ? (
       watchCard("applewatch", "watch", "Relógio não conectado", "Passos, sono e frequência aparecem aqui.", { label: "Conectar relógio", onPress: () => router.push("/conectar") })
     ) : !snapshot ? (

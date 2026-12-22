@@ -199,5 +199,14 @@ Etapa 2 — Entrar, Dieta, Diário, Lista de compras, Receitas e coerência (fei
 - [ ] Conferência em aparelho: teclado sobre os campos de Entrar e do Diário, pedido de câmera, leitura real de foto do prato.
 - [ ] Nome do app nas lojas e no Perfil segue "Gabriel Baú" (ficha das lojas não foi tocada).
 
-Etapa 3 — Evolução, Check-in, Avaliação, Perfil, Plano, Conquistas, Anamnese, Conectar e demais
-- [ ] Ainda com o layout anterior.
+Etapa 3 — Leitura do dia, Evolução, Check-in, Avaliação, Perfil, Plano, Anamnese, Conquistas, legais (feita na prévia)
+- [x] Hoje: "Leitura do dia" com o próximo passo e uma linha por parte do acompanhamento, só com dados reais (`expo/lib/day-reading.ts`, 5 testes). Números de exemplo do relógio removidos; cada estado do relógio tem a sua tela.
+- [x] Evolução com linha de peso real, check-ins comparados e avaliações em cartões; leitura das fotos em três achados, checklist de 30 dias e texto recolhido; Avaliação em grade; Check-in com peso em destaque e três fotos em grade.
+- [x] Perfil em linhas com ícone, nome com capitalização na exibição, plano sem "GRATUITO"; corrigido Termos/Suporte, que não abriam.
+- [x] Plano: fonte do "ativo até 16/12" era um período antigo vencido exibido para um acesso liberado pela equipe; corrigido no app (`expo/lib/store/plan-text.ts`) e no servidor (`src/lib/phone/store.ts`), com testes. Sem compra configurada, a tela só compara os planos.
+- [x] Anamnese em seções, pendências nomeadas por campo (`anamnesePending`, 4 testes).
+- [x] Conquistas auditadas com os registros reais: 23 treinos, 3 check-ins e 7 de 14 conferem. Sequência passa a contar treinos e respeitar o descanso do plano (`trainingStreaks`, 3 testes) — vale só após publicar.
+- [x] Testes: app 104 em 20 arquivos, site 191 em 21; tipos e lint sem erros; Quick view 390 px sem estouro nem erros. Checklist em `docs/prontidao-teste-oficial.md`.
+- [ ] Build físico em iPhone e Android: não testado; o app não está pronto para teste oficial antes disso.
+- [ ] Publicar o site para as correções de cálculo do servidor valerem: aguarda autorização.
+- [ ] Anamnese não recebe de volta o texto de medicamentos; Avaliação não recebe documentos: dependem de o servidor entregar esses dados.
